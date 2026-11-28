@@ -52,6 +52,11 @@
       matchUpdateTypes: ["major"],
     },
     {
+      allowedVersions: "!/^2\\.3\\.0$/",
+      description: "Radiance 2.3.0 cannot load LTX-2.5 or MiniMax-H3; take the next release",
+      matchPackageNames: ["docker.io/stilldeadcode/radiance"],
+    },
+    {
       automerge: true,
       description: "Studio releases every verified commit as YYYY.M.D.N; deploy each release without review",
       groupName: "Studio",
