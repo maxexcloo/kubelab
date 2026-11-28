@@ -32,6 +32,10 @@ spec:
         route:
           group_by: [alertname]
           receiver: owner
+          routes:
+            - matchers:
+                - alertname="FileBackupOverdue"
+              repeat_interval: 24h
         receivers:
           - name: owner
             email_configs:
@@ -88,10 +92,10 @@ spec:
                     kube_cronjob_status_last_successful_time{cronjob=~".+-backup"}
                     or on (cluster, namespace, cronjob)
                     kube_cronjob_created{cronjob=~".+-backup"}
-                  ) > 30 * 3600
+                  ) > 54 * 3600
                 for: 5m
                 annotations:
-                  summary: File backup for {{ $labels.namespace }} is more than 30 hours old
+                  summary: File backup for {{ $labels.namespace }} is more than 54 hours old
               - alert: BackupWorkloadStranded
                 expr: |
                   kube_deployment_annotations{annotation_backup_excloo_dev_resume_state!=""}
