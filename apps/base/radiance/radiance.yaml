@@ -79,6 +79,22 @@ models:
     max-num-seqs: 2
     num-speculative-tokens: 3
     vision-tower-placement: ram
+  inkling-2-mini:
+    lora-dir: ""
+    model: /models/radiance/inkling-2-mini-iq4r-v4.rad
+    aliases: [chat/inkling-2-mini]
+    tp: 2
+    control-vector: off
+    control-vector-variant: uncensored
+    draft-window: adaptive
+    kv-cache-dtype: i8
+    # The container declares no training context; 200000 is what it was converted for.
+    max-model-len: 200000
+    max-num-seqs: 8
+    mixed-step-target-ms: 150
+    num-speculative-tokens: 7
+    prefix-cache-mib: 4096
+    vision-tower-placement: ram
   krea-2-turbo-iq8r:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 1
@@ -86,26 +102,17 @@ models:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 2
     tp-wire: wht6
-  # LTX-2.5 takes one card, its Gemma 4 text encoder held in host memory, with room for one LoRA
-  # slot at rank 16 (Radiance README).
-  ltx-2.5-distilled-iq8r:
-    model: /models/radiance/ltx-2.5-distilled-iq8r.rad
-    tp: 1
-    max-lora-rank: 16
-    max-loras: 1
-    vision-tower-placement: ram
-  ltx-2.5-iq8r:
-    model: /models/radiance/ltx-2.5-iq8r.rad
-    tp: 1
-    max-lora-rank: 16
-    max-loras: 1
-    vision-tower-placement: ram
   minimax-h3-i8:
     model: /models/radiance/.v2/minimax-h3-i8.rad
     tp: 2
     max-lora-rank: 16
     max-loras: 1
     vision-tower-placement: ram
+  moss-image-sft-bf16dit:
+    model: /models/radiance/.v2/moss-image-sft-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
   # A Qwen-Image request holds two sequences of max-model-len tokens, and the model's own 33600
   # is more than the cards. 8192 on one card holds three references with their prompt; Studio sends
   # four to the -refs entry, whose 20480 on two cards holds four.
@@ -149,10 +156,12 @@ models:
     model: /models/radiance/.v2/qwen3.8-27b-uncensored-iq8r.rad
     aliases: [chat/qwen3.8-27b-uncensored]
     tp: 2
+    draft-short-from: 6
     kv-cache-dtype: i8
     max-model-len: 262144
     max-num-seqs: 8
     mixed-step-target-ms: 150
+    num-speculative-tokens: 11
     prefix-cache-mib: 8192
     reasoning-effort-map: high=xhigh
   # Its experts do not fit the cards: the hottest stay there and the rest stream from host memory.
