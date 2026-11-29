@@ -87,8 +87,7 @@ models:
     control-vector-variant: uncensored
     draft-window: adaptive
     kv-cache-dtype: i8
-    # The container declares no training context; 200000 is what it was converted for.
-    max-model-len: 200000
+    max-model-len: 262144
     max-num-seqs: 8
     mixed-step-target-ms: 150
     num-speculative-tokens: 7
