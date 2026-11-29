@@ -4,7 +4,6 @@ namespace: kubernetes-mcp
 resources:
   - helm-release.yaml
   - namespace.yaml
-  - network-policy.yaml
   - source.yaml
 replacements:
   # The chart source lives in the namespace the release references.
@@ -17,4 +16,13 @@ replacements:
         fieldPaths:
           - metadata.namespace
 components:
+  - ../../components/bifrost-ingress
   - ../../components/default-deny
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/ingress/0/ports/0/port
+        value: 8080
+    target:
+      kind: NetworkPolicy
+      name: kubernetes-mcp
