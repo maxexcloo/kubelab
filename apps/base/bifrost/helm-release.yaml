@@ -527,7 +527,34 @@ spec:
           - id: dsh
             name: DeepSeek Harness
             value: env.VIRTUAL_KEY_DSH
-            mcp_configs: *agent-mcp
+            # The agent servers plus hosted web search, scrape and crawl.
+            mcp_configs:
+              - mcp_client_name: actual_budget
+                tools_to_execute: ["*"]
+              - mcp_client_name: actual_budget_read
+                tools_to_execute: ["*"]
+              - mcp_client_name: firecrawl
+                tools_to_execute: ["*"]
+              - mcp_client_name: home_assistant
+                tools_to_execute: ["*"]
+              - mcp_client_name: home_assistant_read
+                tools_to_execute: ["*"]
+              - mcp_client_name: immich
+                tools_to_execute: ["*"]
+              - mcp_client_name: karakeep
+                tools_to_execute: ["*"]
+              - mcp_client_name: kubernetes
+                tools_to_execute: ["*"]
+              - mcp_client_name: larapaper
+                tools_to_execute: ["*"]
+              - mcp_client_name: reactive_resume
+                tools_to_execute: ["*"]
+              - mcp_client_name: tavily
+                tools_to_execute: ["*"]
+              - mcp_client_name: unifi_network
+                tools_to_execute: ["*"]
+              - mcp_client_name: unifi_network_read
+                tools_to_execute: ["*"]
             # Agents reach the models themselves; cloud/auto is for chat.
             provider_configs:
               - &abliteration
@@ -756,6 +783,16 @@ spec:
             connectionType: http
             endpointSlug: actual-budget-read
             toolsToExecute: ["*"]
+          - name: firecrawl
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: https://mcp.firecrawl.dev/v2/mcp
+            connectionType: http
+            endpointSlug: firecrawl
+            headers:
+              Authorization: env.FIRECRAWL_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
           - name: home_assistant
             isCodeModeClient: true
             authType: none
@@ -835,6 +872,16 @@ spec:
             toolExecutionTimeout: 1860
             # Re-list Studio's tools so a deploy that adds or changes one reaches chats.
             toolSyncInterval: 10m
+            toolsToExecute: ["*"]
+          - name: tavily
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: https://mcp.tavily.com/mcp/
+            connectionType: http
+            endpointSlug: tavily
+            headers:
+              Authorization: env.TAVILY_MCP_AUTHORIZATION
             toolsToExecute: ["*"]
           - name: unifi_network
             isCodeModeClient: true
