@@ -43,7 +43,7 @@ spec:
                   - ROUTE_HOST
                 value: $(ROUTE_HOST),$(ROUTE_ALIAS_HOST),studio.studio.svc.cluster.local
               # Studio's assistant writes through Bifrost with its own key (external-secrets.yaml).
-              STUDIO_ASSISTANT_CLOUD_MODEL: cloud/auto
+              STUDIO_ASSISTANT_CLOUD_MODEL: cloud/deepseek-flash
               STUDIO_ASSISTANT_UNCENSORED_CLOUD_MODEL: cloud/deepseek-flash-uncensored
               STUDIO_ASSISTANT_URL: http://bifrost.bifrost.svc.cluster.local:8080
               # Settings › Workers benchmarks Radiance's text model with this image, taking its

@@ -81,10 +81,6 @@ endpoints:
           prompt: 0
           completion: 0
           context: &context 131072
-        cloud/auto:
-          prompt: 0.1
-          completion: 0.35
-          context: *context
         cloud/deepseek-flash:
           prompt: 0.1
           completion: 0.35
@@ -124,10 +120,6 @@ endpoints:
         cloud/mimo-flash:
           prompt: 0.14
           completion: 0.28
-          context: *context
-        cloud/uncensored:
-          prompt: 0.12
-          completion: 0.45
           context: *context
         local/:
           prompt: 0
