@@ -1,7 +1,7 @@
 apiVersion: builtin
 kind: ReplacementTransformer
 metadata:
-  name: cliproxyapi-callback-alias
+  name: pocket-id-callback-alias
 replacements:
   - source:
       kind: HelmRelease
