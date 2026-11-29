@@ -36,4 +36,4 @@ replacements:
 transformers:
   - ../../transformers/pocket-id-icon-private
   - ../../transformers/route-private
-  - callback-alias.yaml
+  - ../../transformers/pocket-id-callback-alias
