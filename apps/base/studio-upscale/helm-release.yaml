@@ -3,20 +3,11 @@ kind: HelmRelease
 metadata:
   name: application
 spec:
-  # Studio scales the worker up when an upscale needs a GPU.
-  postRenderers:
-    - kustomize:
-        patches:
-          - patch: |-
-              - op: add
-                path: /spec/replicas
-                value: 0
-            target:
-              kind: Deployment
-              labelSelector: studio.excloo.dev/kind
   values:
     controllers:
       main:
+        # Studio scales this worker up when it needs a GPU.
+        replicas: 0
         annotations:
           studio.excloo.dev/backend: seedvr2
           studio.excloo.dev/capabilities: upscale

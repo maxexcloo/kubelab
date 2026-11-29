@@ -3,23 +3,13 @@ kind: HelmRelease
 metadata:
   name: application
 spec:
-  # GPU workloads stay stopped until started with kubectl scale; any upgrade of
-  # the release stops them again.
-  postRenderers:
-    - kustomize:
-        patches:
-          - patch: |-
-              - op: add
-                path: /spec/replicas
-                value: 0
-            target:
-              kind: Deployment
-              labelSelector: studio.excloo.dev/kind
   values:
     # A pool of one-GPU workers that each run images and video; Studio routes work to
     # whichever is free and holds the model.
     controllers:
       main:
+        # Studio scales this worker up when it needs a GPU.
+        replicas: 0
         strategy: Recreate
         annotations:
           studio.excloo.dev/capabilities: image,video,upscale,models
@@ -59,6 +49,7 @@ spec:
             - name: gpu
               resourceClaimTemplateName: gpu-1
       secondary:
+        replicas: 0
         strategy: Recreate
         annotations:
           studio.excloo.dev/capabilities: image,video,upscale
