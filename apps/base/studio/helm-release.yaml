@@ -62,7 +62,7 @@ spec:
               # Studio finds its workloads from the studio.excloo.dev labels on the GPU
               # Deployments in these namespaces; Radiance also serves local/auto.
               STUDIO_KUBERNETES_NAMESPACES: comfyui,radiance,studio-upscale
-              STUDIO_LOCAL_TEXT_MODEL: local/auto
+              STUDIO_LOCAL_TEXT_MODEL: local/qwen3.8-27b-iq4r
               # Result links and Grok's /mcp/<token> URL bypass Access (cloudflare-access.yaml).
               STUDIO_MCP_PUBLIC_URL:
                 dependsOn: ROUTE_HOST
