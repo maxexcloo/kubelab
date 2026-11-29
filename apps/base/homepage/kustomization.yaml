@@ -16,7 +16,6 @@ configMapGenerator:
   - name: homepage
     files:
       - custom.css
-      - custom.js
       - docker.yaml
       - kubernetes.yaml
       - settings.yaml

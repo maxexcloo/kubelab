@@ -85,7 +85,7 @@ yq ea '[.[]]' "$temporary_directory/dashboard-services.yaml" "$temporary_directo
   > "$temporary_directory/config/services.yaml"
 printf '[]\n' > "$temporary_directory/config/bookmarks.yaml"
 
-for file in custom.css custom.js docker.yaml kubernetes.yaml; do
+for file in custom.css docker.yaml kubernetes.yaml; do
   cp "$source_directory/$file" "$temporary_directory/config/$file"
 done
 printf '\n:root { --homepage-cluster: "%s"; }\n' "$HOMEPAGE_CLUSTER" >> "$temporary_directory/config/custom.css"
@@ -117,6 +117,6 @@ mkdir -p "$output_directory" "$publish_directory"
 # before settings.
 yq -o=json '.' "$temporary_directory/local-routes.yaml" > "$temporary_directory/routes.json"
 publish "$temporary_directory/routes.json" "$publish_directory"
-for file in custom.css custom.js docker.yaml kubernetes.yaml widgets.yaml bookmarks.yaml services.yaml settings.yaml; do
+for file in custom.css docker.yaml kubernetes.yaml widgets.yaml bookmarks.yaml services.yaml settings.yaml; do
   publish "$temporary_directory/config/$file" "$output_directory"
 done
