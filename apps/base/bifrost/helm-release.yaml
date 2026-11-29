@@ -326,7 +326,7 @@ spec:
         - <<: *local-model
           model: &inkling-2-mini inkling-2-mini
           pricing_patch:
-            context_length: 200000
+            context_length: 262144
         - <<: *local-model
           model: &qwen-27b-iq4r qwen3.8-27b-iq4r
           pricing_patch:
