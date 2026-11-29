@@ -152,6 +152,8 @@ class BifrostRoutingTests(unittest.TestCase):
         )
 
     def test_advertised_cloud_models_each_have_one_route(self):
+        (key,) = self.providers["cloud"]["keys"]
+        self.assertCountEqual(key["models"], self.cloud)
         studio = read_yaml(ROOT / "apps/base/studio/helm-release.yaml")
         env = studio["spec"]["values"]["controllers"]["main"]["containers"]["main"][
             "env"

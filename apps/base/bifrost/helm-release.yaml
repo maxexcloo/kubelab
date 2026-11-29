@@ -85,7 +85,7 @@ spec:
           - name: oauth2-proxy
             mountPath: /config
             readOnly: true
-      # Preserves context limits in CLIProxyAPI's model catalogue.
+      # Supplies catalogue responses for CLIProxyAPI and the configured cloud aliases.
       - name: router
         command:
           - python
@@ -217,7 +217,7 @@ spec:
       datasheetOverrides:
         - &cloud-alias
           provider: cloud
-          model: deepseek-flash
+          model: &cloud-deepseek-flash deepseek-flash
           mode: chat
           is_custom: true
           pricing_patch:
@@ -228,7 +228,7 @@ spec:
             output_cost_per_token: 3.5e-7
             cache_read_input_token_cost: 3.0e-9
         - <<: *cloud-alias
-          model: deepseek-flash-uncensored
+          model: &cloud-deepseek-flash-uncensored deepseek-flash-uncensored
           pricing_patch:
             base_model: cloud-deepseek-flash-uncensored
             context_length: 1048576
@@ -237,7 +237,7 @@ spec:
             output_cost_per_token: 4.5e-7
             cache_read_input_token_cost: 2.5e-8
         - <<: *cloud-alias
-          model: glm
+          model: &cloud-glm glm
           pricing_patch:
             base_model: cloud-glm
             context_length: 1000000
@@ -246,7 +246,7 @@ spec:
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
-          model: glm-flash
+          model: &cloud-glm-flash glm-flash
           pricing_patch:
             base_model: cloud-glm-flash
             context_length: 1000000
@@ -255,7 +255,7 @@ spec:
             output_cost_per_token: 1.7e-7
             cache_read_input_token_cost: 1.0e-8
         - <<: *cloud-alias
-          model: glm-flash-uncensored
+          model: &cloud-glm-flash-uncensored glm-flash-uncensored
           pricing_patch:
             base_model: cloud-glm-flash-uncensored
             context_length: 1048576
@@ -264,7 +264,7 @@ spec:
             output_cost_per_token: 5.0e-7
             cache_read_input_token_cost: 4.0e-8
         - <<: *cloud-alias
-          model: glm-uncensored
+          model: &cloud-glm-uncensored glm-uncensored
           pricing_patch:
             base_model: cloud-glm-uncensored
             context_length: 1000000
@@ -273,7 +273,7 @@ spec:
             output_cost_per_token: 2.0e-6
             cache_read_input_token_cost: 1.5e-7
         - <<: *cloud-alias
-          model: kimi
+          model: &cloud-kimi kimi
           pricing_patch:
             base_model: cloud-kimi
             context_length: 1048576
@@ -282,7 +282,7 @@ spec:
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
-          model: kimi-uncensored
+          model: &cloud-kimi-uncensored kimi-uncensored
           pricing_patch:
             base_model: cloud-kimi-uncensored
             context_length: 1048576
@@ -290,7 +290,7 @@ spec:
             output_cost_per_token: 3.0e-6
             cache_read_input_token_cost: 1.5e-7
         - <<: *cloud-alias
-          model: mimo
+          model: &cloud-mimo mimo
           pricing_patch:
             base_model: cloud-mimo
             context_length: 1048576
@@ -299,7 +299,7 @@ spec:
             output_cost_per_token: 8.7e-7
             cache_read_input_token_cost: 3.6e-9
         - <<: *cloud-alias
-          model: mimo-flash
+          model: &cloud-mimo-flash mimo-flash
           pricing_patch:
             base_model: cloud-mimo-flash
             context_length: 1048576
@@ -963,11 +963,24 @@ spec:
           custom_provider_config:
             base_provider_type: openai
             allowed_requests:
-              list_models: false
+              list_models: true
           keys:
             - name: cloud
-              models: ["*"]
+              models:
+                - *cloud-deepseek-flash
+                - *cloud-deepseek-flash-uncensored
+                - *cloud-glm
+                - *cloud-glm-flash
+                - *cloud-glm-flash-uncensored
+                - *cloud-glm-uncensored
+                - *cloud-kimi
+                - *cloud-kimi-uncensored
+                - *cloud-mimo
+                - *cloud-mimo-flash
               value: env.AI_API_KEY
+          network_config:
+            allow_private_network: true
+            base_url: http://127.0.0.1:8090/cloud
         deepseek:
           keys:
             - name: deepseek
