@@ -513,7 +513,7 @@ class ReconcilerTests(unittest.TestCase):
         self.assertNotIn("private-value", str(caught.exception))
         self.assertTrue(error.closed)
 
-    def test_category_change_stops_instead_of_replacing_the_referenced_item(self):
+    def test_category_change_skips_a_non_pushed_item(self):
         item_id = "a" * 26
         current = {
             "category": "SERVER",
@@ -531,11 +531,7 @@ class ReconcilerTests(unittest.TestCase):
             patch.object(
                 RECONCILER,
                 "discover_items",
-                return_value={
-                    "Application": item_configuration(
-                        login=True, pushed={"oidc-client-id"}
-                    )
-                },
+                return_value={"Application": item_configuration(login=True)},
             ),
             patch.object(
                 RECONCILER,
@@ -552,12 +548,13 @@ class ReconcilerTests(unittest.TestCase):
             RECONCILER.main()
         self.assertEqual(connect.call_count, 3)
 
-    def test_pushed_server_item_is_recreated_with_the_route_category(self):
+    def test_pushed_server_item_receives_fields_without_category_change(self):
         current = {
             "category": "SERVER",
             "fields": [
                 {"id": "notesPlain", "label": "notesPlain", "type": "STRING"},
                 {"id": "x", "label": "oidc-client-secret", "value": "pushed"},
+                {"id": "y", "label": "manual-token", "value": "keep"},
             ],
             "id": "old",
             "tags": ["Kubelab"],
@@ -575,7 +572,7 @@ class ReconcilerTests(unittest.TestCase):
                 return [{"id": "old", "title": "Application"}]
             if path == "/vaults/vault/items/old" and method == "GET":
                 return copy.deepcopy(current)
-            if method in {"DELETE", "POST"}:
+            if method == "PUT":
                 return None
             self.fail(f"unexpected Connect request: {method} {path}")
 
@@ -587,7 +584,7 @@ class ReconcilerTests(unittest.TestCase):
             urls={"https://app.excloo.com"},
         )
         with (
-            patch.object(RECONCILER, "flux_ready", return_value=False),
+            patch.object(RECONCILER, "flux_ready", return_value=True),
             patch.object(RECONCILER, "is_dry_run", return_value=False),
             patch.object(
                 RECONCILER, "discover_items", return_value={"Application": desired}
@@ -597,18 +594,15 @@ class ReconcilerTests(unittest.TestCase):
         ):
             RECONCILER.main()
         writes = [call for call in calls if call[0] != "GET"]
-        self.assertEqual(
-            [(method, path) for method, path, _ in writes],
-            [("POST", "/vaults/vault/items"), ("DELETE", "/vaults/vault/items/old")],
-        )
-        created = writes[0][2]
-        self.assertEqual(created["category"], "LOGIN")
-        self.assertNotIn("id", created)
-        self.assertNotIn("version", created)
-        fields = {field["label"]: field for field in created["fields"]}
+        [(method, path, updated)] = writes
+        self.assertEqual((method, path), ("PUT", "/vaults/vault/items/old"))
+        self.assertEqual(updated["category"], "SERVER")
+        self.assertEqual(updated["urls"][0]["href"], "https://app.excloo.com")
+        fields = {field["label"]: field for field in updated["fields"]}
         self.assertEqual(fields["oidc-client-secret"]["value"], "pushed")
+        self.assertEqual(fields["manual-token"]["value"], "keep")
         self.assertTrue(fields["auth-secret"]["generate"])
-        self.assertIn("Application recreated", output.getvalue())
+        self.assertIn("expected LOGIN, found SERVER", output.getvalue())
 
     def test_archival_only_removes_unreferenced_exclusively_managed_items(self):
         items = {
@@ -639,20 +633,35 @@ class ReconcilerTests(unittest.TestCase):
             RECONCILER.main()
         self.assertEqual(archived, ["stale"])
 
-    def test_duplicate_titles_stop_before_any_item_changes(self):
+    def test_duplicate_titles_do_not_block_unique_items(self):
         summaries = [
             {"id": "first", "title": "Application"},
             {"id": "second", "title": "Application"},
+            {"id": "third", "title": "Stale"},
+            {"id": "fourth", "title": "Stale"},
         ]
+        desired = {
+            "Application": item_configuration(login=True),
+            "Healthy": item_configuration(),
+        }
         with (
-            patch.object(RECONCILER, "discover_items", return_value={}),
+            patch.object(RECONCILER, "discover_items", return_value=desired),
+            patch.object(RECONCILER, "flux_ready", return_value=True),
+            patch.object(RECONCILER, "is_dry_run", return_value=False),
             patch.object(
-                RECONCILER, "connect", side_effect=[[{"id": "vault"}], summaries]
+                RECONCILER,
+                "connect",
+                side_effect=[[{"id": "vault"}], summaries, None],
             ) as connect,
-            self.assertRaisesRegex(RuntimeError, "duplicate 1Password item title"),
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertRaisesRegex(
+                RuntimeError, "duplicate 1Password item title: Application"
+            ),
         ):
             RECONCILER.main()
-        self.assertEqual(connect.call_count, 2)
+        self.assertEqual(connect.call_count, 3)
+        self.assertEqual(connect.call_args.kwargs["method"], "POST")
+        self.assertEqual(connect.call_args.kwargs["body"]["title"], "Healthy")
 
     def test_missing_items_are_created_with_empty_placeholders(self):
         with (
