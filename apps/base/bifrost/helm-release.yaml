@@ -85,7 +85,7 @@ spec:
           - name: oauth2-proxy
             mountPath: /config
             readOnly: true
-      # Serves Radiance's text models as local/; see router.py.
+      # Supplies catalogue responses for CLIProxyAPI and the configured cloud aliases.
       - name: router
         command:
           - python
@@ -95,10 +95,6 @@ spec:
             value: "8090"
           - name: CLIPROXY_URL
             value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-          - name: RADIANCE_CONFIG
-            value: /etc/radiance/radiance.yaml
-          - name: RADIANCE_URL
-            value: http://radiance.radiance.svc.cluster.local:8000
         image: docker.io/library/python:3.15.2-alpine3.24
         imagePullPolicy: IfNotPresent
         livenessProbe: &router-probe
@@ -129,9 +125,6 @@ spec:
           failureThreshold: 300
           periodSeconds: 1
         volumeMounts:
-          - name: radiance
-            mountPath: /etc/radiance
-            readOnly: true
           - name: router
             mountPath: /app
             readOnly: true
@@ -179,9 +172,6 @@ spec:
       - name: oauth2-proxy
         configMap:
           name: oauth2-proxy
-      - name: radiance
-        configMap:
-          name: radiance
       - name: router
         configMap:
           name: router
@@ -220,14 +210,14 @@ spec:
         logRetentionDays: 7
         # Chat requests carry only the tools their client sends; MCP stays on /mcp.
         mcpDisableAutoToolInject: true
-      # Adds the metadata /v1/models lacks for the cloud/ aliases. base_model becomes
+      # Publishes the cloud/ aliases and their metadata. base_model becomes
       # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
       # price, or none for an OpenCode Go subscription. Its limits are the smallest its fallbacks
       # report, so a fallback never truncates a chat the alias accepted.
       datasheetOverrides:
         - &cloud-alias
           provider: cloud
-          model: deepseek-flash
+          model: &cloud-deepseek-flash deepseek-flash
           mode: chat
           is_custom: true
           pricing_patch:
@@ -238,7 +228,7 @@ spec:
             output_cost_per_token: 3.5e-7
             cache_read_input_token_cost: 3.0e-9
         - <<: *cloud-alias
-          model: deepseek-flash-uncensored
+          model: &cloud-deepseek-flash-uncensored deepseek-flash-uncensored
           pricing_patch:
             base_model: cloud-deepseek-flash-uncensored
             context_length: 1048576
@@ -247,7 +237,7 @@ spec:
             output_cost_per_token: 4.5e-7
             cache_read_input_token_cost: 2.5e-8
         - <<: *cloud-alias
-          model: glm
+          model: &cloud-glm glm
           pricing_patch:
             base_model: cloud-glm
             context_length: 1000000
@@ -256,7 +246,7 @@ spec:
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
-          model: glm-flash
+          model: &cloud-glm-flash glm-flash
           pricing_patch:
             base_model: cloud-glm-flash
             context_length: 1000000
@@ -265,7 +255,7 @@ spec:
             output_cost_per_token: 1.7e-7
             cache_read_input_token_cost: 1.0e-8
         - <<: *cloud-alias
-          model: glm-flash-uncensored
+          model: &cloud-glm-flash-uncensored glm-flash-uncensored
           pricing_patch:
             base_model: cloud-glm-flash-uncensored
             context_length: 1048576
@@ -274,7 +264,7 @@ spec:
             output_cost_per_token: 5.0e-7
             cache_read_input_token_cost: 4.0e-8
         - <<: *cloud-alias
-          model: glm-uncensored
+          model: &cloud-glm-uncensored glm-uncensored
           pricing_patch:
             base_model: cloud-glm-uncensored
             context_length: 1000000
@@ -283,7 +273,7 @@ spec:
             output_cost_per_token: 2.0e-6
             cache_read_input_token_cost: 1.5e-7
         - <<: *cloud-alias
-          model: kimi
+          model: &cloud-kimi kimi
           pricing_patch:
             base_model: cloud-kimi
             context_length: 1048576
@@ -292,7 +282,7 @@ spec:
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
-          model: kimi-uncensored
+          model: &cloud-kimi-uncensored kimi-uncensored
           pricing_patch:
             base_model: cloud-kimi-uncensored
             context_length: 1048576
@@ -300,7 +290,7 @@ spec:
             output_cost_per_token: 3.0e-6
             cache_read_input_token_cost: 1.5e-7
         - <<: *cloud-alias
-          model: mimo
+          model: &cloud-mimo mimo
           pricing_patch:
             base_model: cloud-mimo
             context_length: 1048576
@@ -309,7 +299,7 @@ spec:
             output_cost_per_token: 8.7e-7
             cache_read_input_token_cost: 3.6e-9
         - <<: *cloud-alias
-          model: mimo-flash
+          model: &cloud-mimo-flash mimo-flash
           pricing_patch:
             base_model: cloud-mimo-flash
             context_length: 1048576
@@ -317,6 +307,38 @@ spec:
             input_cost_per_token: 1.4e-7
             output_cost_per_token: 2.8e-7
             cache_read_input_token_cost: 2.8e-9
+        # Radiance omits context limits until a model is loaded.
+        - &local-model
+          provider: local
+          model: &flux-pup flux-pup
+          mode: chat
+          is_custom: true
+          pricing_patch:
+            context_length: 16384
+        - <<: *local-model
+          model: &gemma-4-31b-heretic gemma-4-31b-heretic
+          pricing_patch:
+            context_length: 169328
+        - <<: *local-model
+          model: &gemma-4-31b-heretic-i8g gemma-4-31b-heretic-i8g
+          pricing_patch:
+            context_length: 262144
+        - <<: *local-model
+          model: &inkling-2-mini inkling-2-mini
+          pricing_patch:
+            context_length: 200000
+        - <<: *local-model
+          model: &qwen-27b-iq4r qwen3.8-27b-iq4r
+          pricing_patch:
+            context_length: 262144
+        - <<: *local-model
+          model: &qwen-27b-uncensored qwen3.8-27b-uncensored
+          pricing_patch:
+            context_length: 262144
+        - <<: *local-model
+          model: &qwen-flash-next qwen3.8-flash-next
+          pricing_patch:
+            context_length: 262144
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off. The credentials keep the
@@ -936,13 +958,25 @@ spec:
           network_config:
             allow_private_network: true
             base_url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-        # Only lists the cloud/ aliases, which the cloud routing rules send on.
+        # The catalogue publishes the names from datasheetOverrides. Routing rules handle calls.
         cloud:
           custom_provider_config:
             base_provider_type: openai
+            allowed_requests:
+              list_models: true
           keys:
             - name: cloud
-              models: ["*"]
+              models:
+                - *cloud-deepseek-flash
+                - *cloud-deepseek-flash-uncensored
+                - *cloud-glm
+                - *cloud-glm-flash
+                - *cloud-glm-flash-uncensored
+                - *cloud-glm-uncensored
+                - *cloud-kimi
+                - *cloud-kimi-uncensored
+                - *cloud-mimo
+                - *cloud-mimo-flash
               value: env.AI_API_KEY
           network_config:
             allow_private_network: true
@@ -961,17 +995,27 @@ spec:
               value: env.DEPLOY_API_KEY
           network_config:
             base_url: https://api.deploy.com/api
-        # The router sends local/ to Radiance, which takes this key (apps/base/radiance).
         local:
           custom_provider_config:
             base_provider_type: openai
           keys:
             - name: local
-              models: ["*"]
+              models:
+                - *flux-pup
+                - *gemma-4-31b-heretic
+                - *gemma-4-31b-heretic-i8g
+                - *inkling-2-mini
+                - *qwen-27b-iq4r
+                - *qwen-27b-uncensored
+                - *qwen-flash-next
+              aliases:
+                flux-pup: flux-3-image-klein-pup
               value: env.AI_API_KEY
           network_config:
             allow_private_network: true
-            base_url: http://127.0.0.1:8090/local
+            base_url: http://radiance.radiance.svc.cluster.local:8000
+            # Leave time for Radiance's 600-second model load and the response to start.
+            default_request_timeout_in_seconds: 660
         openai:
           keys:
             - name: openai

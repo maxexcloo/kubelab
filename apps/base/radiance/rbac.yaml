@@ -1,5 +1,5 @@
 # Studio benchmarks Radiance's text model with a BetterBench Job (Settings › Workers) and reads its
-# pod's log; it reads pods and their logs through studio-runtime (apps/components/gpu).
+# pod's log; it reads pods and their logs through studio-runtime (apps/components/studio-runtime).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:

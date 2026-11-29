@@ -1,25 +1,8 @@
 """Shared app policy and derived settings must survive native composition."""
 
-import importlib.util
 import unittest
-from unittest import mock
 
 from support import CLUSTERS, ROOT, read_yaml, repository_resources
-
-
-def router():
-    path = ROOT / "apps/base/bifrost/router.py"
-    spec = importlib.util.spec_from_file_location("router", path)
-    module = importlib.util.module_from_spec(spec)
-    settings = {
-        "CLIPROXY_URL": "http://cliproxy",
-        "PORT": "0",
-        "RADIANCE_CONFIG": "",
-        "RADIANCE_URL": "http://radiance",
-    }
-    with mock.patch.dict("os.environ", settings):
-        spec.loader.exec_module(module)
-    return module
 
 
 class AppSettingsTests(unittest.TestCase):
@@ -155,7 +138,12 @@ class BifrostRoutingTests(unittest.TestCase):
         ]
         cls.governance = values["bifrost"]["governance"]
         cls.overrides = values["bifrost"]["datasheetOverrides"]
-        cls.router = router()
+        cls.providers = values["bifrost"]["providers"]
+        cls.cloud = {
+            entry["model"]: entry["pricing_patch"]
+            for entry in cls.overrides
+            if entry["provider"] == "cloud"
+        }
         librechat = read_yaml(ROOT / "apps/base/librechat/librechat.yaml")
         cls.token_config = next(
             endpoint["tokenConfig"]
@@ -164,7 +152,8 @@ class BifrostRoutingTests(unittest.TestCase):
         )
 
     def test_advertised_cloud_models_each_have_one_route(self):
-        aliases = self.router.ALIASES
+        (key,) = self.providers["cloud"]["keys"]
+        self.assertCountEqual(key["models"], self.cloud)
         studio = read_yaml(ROOT / "apps/base/studio/helm-release.yaml")
         env = studio["spec"]["values"]["controllers"]["main"]["containers"]["main"][
             "env"
@@ -173,8 +162,8 @@ class BifrostRoutingTests(unittest.TestCase):
             "STUDIO_ASSISTANT_CLOUD_MODEL",
             "STUDIO_ASSISTANT_UNCENSORED_CLOUD_MODEL",
         ):
-            self.assertIn(env[setting].removeprefix("cloud/"), aliases["cloud"])
-        for model in aliases["cloud"]:
+            self.assertIn(env[setting].removeprefix("cloud/"), self.cloud)
+        for model in self.cloud:
             with self.subTest(model=model):
                 matched = [
                     rule
@@ -210,35 +199,34 @@ class BifrostRoutingTests(unittest.TestCase):
                         )
 
     def test_local_contexts_follow_radiance_max_model_len(self):
-        """LibreChat cannot learn a local context from Bifrost, so it copies the router's."""
         radiance = read_yaml(ROOT / "apps/base/radiance/radiance.yaml")["models"]
         chat_models = {
-            alias.removeprefix("chat/"): entry["max-model-len"]
-            for entry in radiance.values()
+            alias.removeprefix("chat/"): (name, entry["max-model-len"])
+            for name, entry in radiance.items()
             for alias in entry.get("aliases", [])
             if alias.startswith("chat/")
         }
         self.assertGreater(len(chat_models), 0)
-        # local/auto names no model; it takes the smallest of router.py's AUTO pool.
-        chat_models["auto"] = min(
-            radiance[name]["max-model-len"] for name in self.router.AUTO
+        (key,) = self.providers["local"]["keys"]
+        self.assertCountEqual(key["models"], chat_models)
+        self.assertEqual(
+            key["aliases"],
+            {alias: name for alias, (name, _) in chat_models.items() if alias != name},
         )
-        contexts = self.router.contexts(
-            (ROOT / "apps/base/radiance/radiance.yaml").read_text()
+        contexts = {
+            entry["model"]: entry["pricing_patch"]["context_length"]
+            for entry in self.overrides
+            if entry["provider"] == "local"
+        }
+        self.assertEqual(
+            contexts, {alias: length for alias, (_, length) in chat_models.items()}
         )
-        self.assertEqual(contexts, chat_models)
-        for name, length in chat_models.items():
+        for name, length in contexts.items():
             with self.subTest(model=name):
                 self.assertEqual(self.token_config[f"local/{name}"]["context"], length)
 
     def test_cloud_prices_follow_datasheet_overrides(self):
-        cloud = {
-            entry["model"]: entry["pricing_patch"]
-            for entry in self.overrides
-            if entry["provider"] == "cloud"
-        }
-        self.assertEqual(sorted(cloud), sorted(self.router.ALIASES["cloud"]))
-        for model, pricing in cloud.items():
+        for model, pricing in self.cloud.items():
             with self.subTest(model=model):
                 tokens = self.token_config[f"cloud/{model}"]
                 # LibreChat prices per million tokens.
