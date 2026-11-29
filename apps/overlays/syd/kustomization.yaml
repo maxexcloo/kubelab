@@ -38,6 +38,7 @@ resources:
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
+  - ../../base/studio-upscale
   - ../../base/trcc
   - ../../base/unifi-network-mcp
   - ../../base/unifi-network-mcp-read
