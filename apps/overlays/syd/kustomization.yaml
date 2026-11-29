@@ -34,7 +34,6 @@ resources:
   - ../../base/reactive-resume
   - ../../base/redlib
   - ../../base/romm
-  - ../../base/shelfmark
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
@@ -121,21 +120,6 @@ replacements:
           namespace: studio
         fieldPaths:
           - spec.values.defaultPodOptions.hostAliases.0.hostnames.0
-  - source:
-      kind: HelmRelease
-      name: bookorbit
-      namespace: bookorbit
-      fieldPath: spec.values.route.public.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-          name: shelfmark
-          namespace: shelfmark
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.CALIBRE_WEB_URL
-        options:
-          delimiter: /
-          index: 2
   - source:
       kind: HTTPRoute
       name: librechat
