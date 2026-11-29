@@ -4,11 +4,18 @@ namespace: unifi-network-mcp
 resources:
   - external-secrets.yaml
   - namespace.yaml
-  - network-policy.yaml
 components:
   - ../../components/application
+  - ../../components/bifrost-ingress
   - ../../components/default-deny
 patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
+  - patch: |-
+      - op: replace
+        path: /spec/ingress/0/ports/0/port
+        value: 3000
+    target:
+      kind: NetworkPolicy
+      name: unifi-network-mcp
