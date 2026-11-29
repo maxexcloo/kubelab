@@ -149,6 +149,10 @@ endpoints:
           prompt: 0
           completion: 0
           context: 262144
+        local/inkling-2-mini:
+          prompt: 0
+          completion: 0
+          context: 200000
         local/qwen3.8-27b-iq4r:
           prompt: 0
           completion: 0
