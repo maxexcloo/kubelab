@@ -72,8 +72,7 @@ endpoints:
       # LibreChat builds no token config from Bifrost, so this copies Bifrost's metadata, which
       # tests/test_app_settings.py checks. cloud/ prices are its datasheet overrides' marginal USD
       # per million tokens; local ids take their context from the model's max-model-len in
-      # apps/base/radiance/radiance.yaml. local/auto is the smallest of router.py's AUTO pool so a
-      # chat it picks can never exceed what that model serves. The local/ key covers a model
+      # apps/base/radiance/radiance.yaml. The local/ key covers a model
       # published without an entry here and takes LibreChat's 32k baseline; every other name is at
       # least 131k.
       tokenConfig:
@@ -125,10 +124,6 @@ endpoints:
           prompt: 0
           completion: 0
           context: 32768
-        local/auto:
-          prompt: 0
-          completion: 0
-          context: 262144
         local/flux-pup:
           prompt: 0
           completion: 0
