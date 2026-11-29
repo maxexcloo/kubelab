@@ -72,17 +72,66 @@ endpoints:
           - local/auto
       # A live heading summarises long reasoning while it streams.
       reasoningLabel: true
-      # Local ids take their context from the model's max-model-len in
-      # apps/base/radiance/radiance.yaml, which tests/test_app_settings.py checks. LibreChat builds
-      # no token config from Bifrost, which lists no context lengths, and Radiance reports one only
-      # while a model is loaded. local/auto is the smallest of router.py's AUTO pool so a chat it
-      # picks can never exceed what that model serves. The local/ key covers a model published
-      # without an entry here and takes LibreChat's 32k baseline; every other name is at least 131k.
+      # LibreChat builds no token config from Bifrost, so this copies Bifrost's metadata, which
+      # tests/test_app_settings.py checks. cloud/ prices are its datasheet overrides' marginal USD
+      # per million tokens; local ids take their context from the model's max-model-len in
+      # apps/base/radiance/radiance.yaml. local/auto is the smallest of router.py's AUTO pool so a
+      # chat it picks can never exceed what that model serves. The local/ key covers a model
+      # published without an entry here and takes LibreChat's 32k baseline; every other name is at
+      # least 131k.
       tokenConfig:
         /:
           prompt: 0
           completion: 0
-          context: 131072
+          context: &context 131072
+        cloud/auto:
+          prompt: 0.1
+          completion: 0.35
+          context: *context
+        cloud/deepseek-flash:
+          prompt: 0.1
+          completion: 0.35
+          context: *context
+        cloud/deepseek-flash-uncensored:
+          prompt: 0.12
+          completion: 0.45
+          context: *context
+        cloud/glm:
+          prompt: 0
+          completion: 0
+          context: *context
+        cloud/glm-flash:
+          prompt: 0.05
+          completion: 0.17
+          context: *context
+        cloud/glm-flash-uncensored:
+          prompt: 0.12
+          completion: 0.5
+          context: *context
+        cloud/glm-uncensored:
+          prompt: 1
+          completion: 2
+          context: *context
+        cloud/kimi:
+          prompt: 0
+          completion: 0
+          context: *context
+        cloud/kimi-uncensored:
+          prompt: 1.5
+          completion: 3
+          context: *context
+        cloud/mimo:
+          prompt: 0.435
+          completion: 0.87
+          context: *context
+        cloud/mimo-flash:
+          prompt: 0.14
+          completion: 0.28
+          context: *context
+        cloud/uncensored:
+          prompt: 0.12
+          completion: 0.45
+          context: *context
         local/:
           prompt: 0
           completion: 0

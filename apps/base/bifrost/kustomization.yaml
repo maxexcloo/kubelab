@@ -13,6 +13,11 @@ resources:
   - storage.yaml
   - vm-service-scrape.yaml
 configMapGenerator:
+  - name: radiance
+    files:
+      - ../radiance/radiance.yaml
+    options:
+      disableNameSuffixHash: true
   - name: router
     files:
       - router.py
