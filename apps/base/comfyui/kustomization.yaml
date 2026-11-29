@@ -8,6 +8,7 @@ resources:
 components:
   - ../../components/workload
   - ../../components/gpu
+  - ../../components/studio-runtime
   - ../../components/default-deny
 patches:
   - path: helm-release.yaml
