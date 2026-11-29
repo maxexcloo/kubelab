@@ -498,41 +498,6 @@ spec:
                 tools_to_execute: ["*"]
               - mcp_client_name: actual_budget_read
                 tools_to_execute: ["*"]
-              - mcp_client_name: home_assistant
-                tools_to_execute: ["*"]
-              - mcp_client_name: home_assistant_read
-                tools_to_execute: ["*"]
-              - mcp_client_name: immich
-                tools_to_execute: ["*"]
-              - mcp_client_name: karakeep
-                tools_to_execute: ["*"]
-              - mcp_client_name: kubernetes
-                tools_to_execute: ["*"]
-              - mcp_client_name: larapaper
-                tools_to_execute: ["*"]
-              - mcp_client_name: reactive_resume
-                tools_to_execute: ["*"]
-              - mcp_client_name: unifi_network
-                tools_to_execute: ["*"]
-              - mcp_client_name: unifi_network_read
-                tools_to_execute: ["*"]
-          - id: claude
-            name: Claude
-            value: env.VIRTUAL_KEY_CLAUDE
-            mcp_configs: *agent-mcp
-          - id: codex
-            name: Codex
-            value: env.VIRTUAL_KEY_CODEX
-            mcp_configs: *agent-mcp
-          - id: dsh
-            name: DeepSeek Harness
-            value: env.VIRTUAL_KEY_DSH
-            # The agent servers plus hosted web search, scrape and crawl.
-            mcp_configs:
-              - mcp_client_name: actual_budget
-                tools_to_execute: ["*"]
-              - mcp_client_name: actual_budget_read
-                tools_to_execute: ["*"]
               - mcp_client_name: firecrawl
                 tools_to_execute: ["*"]
               - mcp_client_name: home_assistant
@@ -555,6 +520,18 @@ spec:
                 tools_to_execute: ["*"]
               - mcp_client_name: unifi_network_read
                 tools_to_execute: ["*"]
+          - id: claude
+            name: Claude
+            value: env.VIRTUAL_KEY_CLAUDE
+            mcp_configs: *agent-mcp
+          - id: codex
+            name: Codex
+            value: env.VIRTUAL_KEY_CODEX
+            mcp_configs: *agent-mcp
+          - id: dsh
+            name: DeepSeek Harness
+            value: env.VIRTUAL_KEY_DSH
+            mcp_configs: *agent-mcp
             # Agents reach the models themselves; cloud/auto is for chat.
             provider_configs:
               - &abliteration
