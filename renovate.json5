@@ -53,7 +53,9 @@
     },
     {
       allowedVersions: "!/^2\\.(3|4)\\.0$/",
-      description: "Radiance 2.3.0 cannot load LTX-2.5 or MiniMax-H3 and 2.4.0 repeatedly fails LTX-2.5 startup",
+      automerge: false,
+      description: "Validate local video model startup before deploying Radiance updates",
+      groupName: "Radiance Server",
       matchPackageNames: ["docker.io/stilldeadcode/radiance"],
     },
     {
