@@ -166,13 +166,14 @@ class BifrostRoutingTests(unittest.TestCase):
     def test_advertised_cloud_models_each_have_one_route(self):
         aliases = self.router.ALIASES
         studio = read_yaml(ROOT / "apps/base/studio/helm-release.yaml")
-        cloud = studio["spec"]["values"]["controllers"]["main"]["containers"]["main"][
+        env = studio["spec"]["values"]["controllers"]["main"]["containers"]["main"][
             "env"
-        ]["STUDIO_ASSISTANT_CLOUD_MODEL"]
-        # Studio selects the uncensored counterpart of an auto model.
-        self.assertIn(
-            cloud.removeprefix("cloud/").replace("auto", "uncensored"), aliases["cloud"]
-        )
+        ]
+        for setting in (
+            "STUDIO_ASSISTANT_CLOUD_MODEL",
+            "STUDIO_ASSISTANT_UNCENSORED_CLOUD_MODEL",
+        ):
+            self.assertIn(env[setting].removeprefix("cloud/"), aliases["cloud"])
         for model in aliases["cloud"]:
             with self.subTest(model=model):
                 matched = [
