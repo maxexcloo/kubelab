@@ -18,7 +18,6 @@ from urllib.parse import urlsplit
 
 ALIASES = {
     "cloud": (
-        "auto",
         "deepseek-flash",
         "deepseek-flash-uncensored",
         "glm",
@@ -29,7 +28,6 @@ ALIASES = {
         "kimi-uncensored",
         "mimo",
         "mimo-flash",
-        "uncensored",
     ),
     "local": ("auto",),
 }

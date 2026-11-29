@@ -227,24 +227,19 @@ spec:
       datasheetOverrides:
         - &cloud-alias
           provider: cloud
-          model: auto
+          model: deepseek-flash
           mode: chat
           is_custom: true
-          pricing_patch: &cloud-deepseek-flash
-            base_model: cloud-auto
+          pricing_patch:
+            base_model: cloud-deepseek-flash
             context_length: 1000000
             max_output_tokens: 384000
             input_cost_per_token: 1.0e-7
             output_cost_per_token: 3.5e-7
             cache_read_input_token_cost: 3.0e-9
         - <<: *cloud-alias
-          model: deepseek-flash
-          pricing_patch:
-            <<: *cloud-deepseek-flash
-            base_model: cloud-deepseek-flash
-        - <<: *cloud-alias
           model: deepseek-flash-uncensored
-          pricing_patch: &cloud-deepseek-flash-uncensored
+          pricing_patch:
             base_model: cloud-deepseek-flash-uncensored
             context_length: 1048576
             max_output_tokens: 262144
@@ -322,11 +317,6 @@ spec:
             input_cost_per_token: 1.4e-7
             output_cost_per_token: 2.8e-7
             cache_read_input_token_cost: 2.8e-9
-        - <<: *cloud-alias
-          model: uncensored
-          pricing_patch:
-            <<: *cloud-deepseek-flash-uncensored
-            base_model: cloud-uncensored
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off. The credentials keep the
@@ -339,7 +329,7 @@ spec:
         routingRules:
           - id: cloud-deepseek-flash
             name: Cloud DeepSeek Flash
-            cel_expression: "provider == 'cloud' && model in ['auto', 'deepseek-flash']"
+            cel_expression: "provider == 'cloud' && model == 'deepseek-flash'"
             enabled: true
             fallbacks:
               - model: deepseek-flash
@@ -358,7 +348,7 @@ spec:
                 weight: 1.0
           - id: cloud-deepseek-flash-uncensored
             name: Cloud DeepSeek Flash Uncensored
-            cel_expression: "provider == 'cloud' && model in ['uncensored', 'deepseek-flash-uncensored']"
+            cel_expression: "provider == 'cloud' && model == 'deepseek-flash-uncensored'"
             enabled: true
             fallbacks:
               - model: abliterated-model-large-flash
@@ -532,7 +522,6 @@ spec:
             name: DeepSeek Harness
             value: env.VIRTUAL_KEY_DSH
             mcp_configs: *agent-mcp
-            # Agents reach the models themselves; cloud/auto is for chat.
             provider_configs:
               - &abliteration
                 provider: abliteration
