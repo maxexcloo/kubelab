@@ -9,6 +9,7 @@ spec:
         # Every container in the controller, sidecars and init containers
         # included, starts from this hardening and overrides only what it needs.
         defaultContainerOptionsStrategy: merge
+        # Prevent overlap on upgrades when apps use exclusive storage or process-local state.
         strategy: Recreate
         defaultContainerOptions:
           securityContext:

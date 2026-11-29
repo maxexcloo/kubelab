@@ -8,6 +8,7 @@ spec:
       main:
         containers:
           main:
+            # Device operation IDs are process-local even though HTTP is stateless.
             args:
               - ha-mcp-web
             # The network policy restricts the default /mcp path to Bifrost, so no

@@ -8,7 +8,8 @@ spec:
       main:
         containers:
           main:
-            # --sse serves streamable HTTP at /mcp alongside legacy SSE.
+            # --sse serves Streamable HTTP at /mcp alongside SSE.
+            # Both store sessions in the serving process.
             args:
               - --enable-write
               - --sse
