@@ -373,9 +373,9 @@ spec:
                 model: mimo-v2.6-flash
                 weight: 1.0
         virtualKeys:
-          - id: claude
-            name: Claude
-            value: env.VIRTUAL_KEY_CLAUDE
+          - id: antigravity
+            name: Antigravity
+            value: env.VIRTUAL_KEY_ANTIGRAVITY
             mcp_configs: &agent-mcp
               - mcp_client_name: actual_budget
                 tools_to_execute: ["*"]
@@ -393,6 +393,10 @@ spec:
                 tools_to_execute: ["*"]
               - mcp_client_name: unifi_network
                 tools_to_execute: ["*"]
+          - id: claude
+            name: Claude
+            value: env.VIRTUAL_KEY_CLAUDE
+            mcp_configs: *agent-mcp
           - id: codex
             name: Codex
             value: env.VIRTUAL_KEY_CODEX
