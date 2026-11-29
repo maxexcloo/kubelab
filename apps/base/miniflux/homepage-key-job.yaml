@@ -20,7 +20,7 @@ spec:
           serviceAccountName: miniflux-homepage-key
           containers:
             - name: publisher
-              image: docker.io/alpine/k8s:1.37.2
+              image: docker.io/alpine/k8s:1.37.3
               command: [sh, /scripts/publish_homepage_key.sh]
               env:
                 - name: ADMIN_PASSWORD
