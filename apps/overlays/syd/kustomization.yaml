@@ -35,7 +35,6 @@ resources:
   - ../../base/redlib
   - ../../base/romm
   - ../../base/shelfmark
-  - ../../base/sidestore-vpn
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
