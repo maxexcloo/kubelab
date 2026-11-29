@@ -106,6 +106,11 @@ models:
     max-lora-rank: 16
     max-loras: 1
     vision-tower-placement: ram
+  moss-image-sft-bf16dit:
+    model: /models/radiance/.v2/moss-image-sft-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
   # A Qwen-Image request holds two sequences of max-model-len tokens, and the model's own 33600
   # is more than the cards. 8192 on one card holds three references with their prompt; Studio sends
   # four to the -refs entry, whose 20480 on two cards holds four.
