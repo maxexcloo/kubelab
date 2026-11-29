@@ -77,8 +77,6 @@ spec:
         strategy: Recreate
         containers:
           main:
-            args:
-              - --model-library
             env:
               HF_HOME: /tmp/huggingface
               RADIANCE_IMAGE_MODELS: /radiance-image
@@ -88,7 +86,9 @@ spec:
                   secretKeyRef:
                     key: STUDIO_WORKER_TOKEN
                     name: "{{ .Release.Name }}"
-            image: *image
+            image:
+              repository: ghcr.io/maxexcloo/studio-model-library
+              tag: sha-6cc7cdda449b604d2a56be98354623edd4d34acf
             probes:
               readiness:
                 enabled: true
