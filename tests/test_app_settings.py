@@ -11,7 +11,12 @@ def router():
     path = ROOT / "apps/base/bifrost/router.py"
     spec = importlib.util.spec_from_file_location("router", path)
     module = importlib.util.module_from_spec(spec)
-    settings = {"PORT": "0", "RADIANCE_CONFIG": "", "RADIANCE_URL": "http://radiance"}
+    settings = {
+        "CLIPROXY_URL": "http://cliproxy",
+        "PORT": "0",
+        "RADIANCE_CONFIG": "",
+        "RADIANCE_URL": "http://radiance",
+    }
     with mock.patch.dict("os.environ", settings):
         spec.loader.exec_module(module)
     return module

@@ -93,6 +93,8 @@ spec:
         env:
           - name: PORT
             value: "8090"
+          - name: CLIPROXY_URL
+            value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
           - name: RADIANCE_CONFIG
             value: /etc/radiance/radiance.yaml
           - name: RADIANCE_URL
@@ -218,10 +220,10 @@ spec:
         logRetentionDays: 7
         # Chat requests carry only the tools their client sends; MCP stays on /mcp.
         mcpDisableAutoToolInject: true
-      # Adds the metadata /v1/models lacks for providers the datasheet does not list. base_model
-      # becomes normalized_name. Costs are marginal USD per token: subscriptions (CLIProxy,
-      # OpenCode Go) are free; a cloud/ alias carries its first target's price. Its limits are the
-      # smallest its fallbacks report, so a fallback never truncates a chat the alias accepted.
+      # Adds the metadata /v1/models lacks for the cloud/ aliases. base_model becomes
+      # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
+      # price, or none for an OpenCode Go subscription. Its limits are the smallest its fallbacks
+      # report, so a fallback never truncates a chat the alias accepted.
       datasheetOverrides:
         - &cloud-alias
           provider: cloud
@@ -325,61 +327,6 @@ spec:
           pricing_patch:
             <<: *cloud-deepseek-flash-uncensored
             base_model: cloud-uncensored
-        # CLIProxyAPI's /v1beta/models reports these limits; Bifrost reads only its OpenAI list.
-        - &gemini-model
-          provider: cliproxy-google
-          model: gemini-3-flash
-          mode: chat
-          is_custom: true
-          pricing_patch: &gemini
-            base_model: gemini-3-flash
-            context_length: 1048576
-            max_output_tokens: 65536
-            input_cost_per_token: 0.0
-            output_cost_per_token: 0.0
-            cache_read_input_token_cost: 0.0
-        - <<: *gemini-model
-          model: gemini-3.1-flash-lite
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-3.1-flash-lite
-            max_output_tokens: 65535
-        - <<: *gemini-model
-          model: gemini-3.5-flash-lite
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-3.5-flash-lite
-            max_output_tokens: 65535
-        - <<: *gemini-model
-          model: gemini-3.8-flash-high
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-3.8-flash-high
-        - <<: *gemini-model
-          model: gemini-3.8-flash-tiered
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-3.8-flash-tiered
-        - <<: *gemini-model
-          model: gemini-4-argon-high
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-4-argon-high
-        - <<: *gemini-model
-          model: gemini-4-carbon-high
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-4-carbon-high
-        - <<: *gemini-model
-          model: gemini-4-hydrogen-xhigh
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-4-hydrogen-xhigh
-        - <<: *gemini-model
-          model: gemini-4-neon-xhigh
-          pricing_patch:
-            <<: *gemini
-            base_model: gemini-4-neon-xhigh
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off. The credentials keep the
@@ -897,10 +844,13 @@ spec:
           network_config:
             base_url: https://api.allmodels.io/oai
         # CLIProxyAPI merges every upstream's model names into one list, so each
-        # provider shares its endpoint and key but lists a single prefix.
+        # provider shares its endpoint and key but lists a single prefix. The router
+        # lists them with their context; see router.py.
         cliproxy-anthropic:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: &cliproxy-list
+              list_models: http://127.0.0.1:8090/cliproxy/v1/models
           keys:
             - name: cliproxy-anthropic
               models: ["regex:^claude-.*"]
@@ -911,6 +861,7 @@ spec:
         cliproxy-google:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: *cliproxy-list
           keys:
             - name: cliproxy-google
               models: ["regex:^gemini-.*"]
@@ -921,6 +872,7 @@ spec:
         cliproxy-openai:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: *cliproxy-list
           keys:
             - name: cliproxy-openai
               models: ["regex:^(gpt|codex|chatgpt)-.*"]
@@ -931,6 +883,7 @@ spec:
         cliproxy-grok:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: *cliproxy-list
           keys:
             - name: cliproxy-grok
               models: ["regex:^grok-.*"]
