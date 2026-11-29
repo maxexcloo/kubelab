@@ -6,6 +6,7 @@ import secrets
 import ssl
 import urllib.error
 import urllib.request
+from collections import Counter
 from urllib.parse import urlsplit
 
 ANNOTATION_PREFIX = "onepassword.excloo.dev/"
@@ -519,26 +520,6 @@ def comparable(item):
     return result
 
 
-# ESO creates a missing item as a SERVER item when a PushSecret publishes first.
-# Such an item holds nothing but published values, so it can be replaced safely.
-def replaceable(item, desired):
-    return item.get("tags") == ["Kubelab"] and all(
-        field_label(field) in desired.get("pushed", set())
-        for field in item.get("fields", [])
-        if field.get("value") or field.get("generate")
-    )
-
-
-def item_ids(summaries):
-    ids = {}
-    for summary in summaries:
-        title = summary["title"]
-        if title in ids:
-            raise RuntimeError(f"duplicate 1Password item title: {title}")
-        ids[title] = summary["id"]
-    return ids
-
-
 def main():
     dry_run = is_dry_run()
     vaults = connect("/vaults")
@@ -549,7 +530,12 @@ def main():
     vault_id = vaults[0]["id"]
     desired = discover_items()
     summaries = connect(f"/vaults/{vault_id}/items")
-    ids = item_ids(summaries)
+    ids = {summary["title"]: summary["id"] for summary in summaries}
+    duplicate_titles = {
+        title
+        for title, count in Counter(item["title"] for item in summaries).items()
+        if count > 1
+    }
     try:
         archive_ready = flux_ready()
     except RuntimeError as error:
@@ -559,9 +545,13 @@ def main():
         if not archive_ready:
             print("skipped removals because Flux resources are not fully reconciled")
     changed = 0
-    failed = []
+    failed = [
+        f"duplicate 1Password item title: {title}" for title in sorted(duplicate_titles)
+    ]
     prefix = "would be " if dry_run else ""
     for title, configuration in sorted(desired.items()):
+        if title in duplicate_titles:
+            continue
         if title not in ids:
             # PushSecrets create their own items; creating one here too would race
             # them into duplicate titles.
@@ -577,20 +567,29 @@ def main():
         current = connect(f"/vaults/{vault_id}/items/{ids[title]}")
         if externally_owned(current):
             continue
+        expected_category = "LOGIN" if configuration["login"] else "SERVER"
+        category = current.get("category")
+        category_matches = category == expected_category
+        if not category_matches:
+            message = f"{title} has the wrong category: expected {expected_category}, found {category}"
+            if (
+                category != "SERVER"
+                or expected_category != "LOGIN"
+                or not configuration["pushed"]
+            ):
+                failed.append(message)
+                continue
+            # ESO can create a SERVER item first. Keep its category while
+            # providing the fields and URLs its app needs.
+            print(message)
+            configuration = {**configuration, "login": False}
         wanted = normalise_item(
             copy.deepcopy(current),
             title,
             configuration,
             vault_id,
-            allow_removal=archive_ready,
+            allow_removal=archive_ready and category_matches,
         )
-        replace = current.get("category") != wanted["category"]
-        if replace and not replaceable(current, configuration):
-            # Connect cannot change a category in place; replacing the item would
-            # discard its history and generated credentials.
-            print(f"{title} has the wrong category; skipped")
-            failed.append(title)
-            continue
         if comparable(current) == comparable(wanted):
             continue
         if not dry_run:
@@ -599,40 +598,27 @@ def main():
             if latest.get("version") != current.get("version"):
                 print(f"{title} changed during reconciliation; skipped")
                 continue
-            if replace:
-                # Create first; consumers retry while both titles briefly exist.
-                for key in ("createdAt", "id", "lastEditedBy", "updatedAt", "version"):
-                    wanted.pop(key, None)
-                connect(f"/vaults/{vault_id}/items", body=wanted, method="POST")
-                connect(f"/vaults/{vault_id}/items/{ids[title]}", method="DELETE")
-            else:
-                connect(
-                    f"/vaults/{vault_id}/items/{ids[title]}",
-                    body=wanted,
-                    method="PUT",
-                )
+            connect(
+                f"/vaults/{vault_id}/items/{ids[title]}",
+                body=wanted,
+                method="PUT",
+            )
         changed += 1
-        action = "recreated" if replace else "updated"
-        print(f"{wanted['title']} {prefix}{action}")
-    if failed:
-        raise RuntimeError(
-            f"1Password items have the wrong category: {', '.join(failed)}"
-        )
-    if not archive_ready:
-        print(f"reconciled {len(desired)} items; changed {changed}")
-        return
-    for summary in sorted(summaries, key=lambda item: item["title"].lower()):
-        title = summary["title"]
-        if title in desired:
-            continue
-        current = connect(f"/vaults/{vault_id}/items/{summary['id']}")
-        if current.get("tags") != ["Kubelab"]:
-            continue
-        if not dry_run:
-            connect(f"/vaults/{vault_id}/items/{summary['id']}", method="DELETE")
-        changed += 1
-        print(f"{title} {prefix}archived")
+        print(f"{title} {prefix}updated")
+    if archive_ready:
+        for title, item_id in sorted(ids.items(), key=lambda entry: entry[0].lower()):
+            if title in desired or title in duplicate_titles:
+                continue
+            current = connect(f"/vaults/{vault_id}/items/{item_id}")
+            if current.get("tags") != ["Kubelab"]:
+                continue
+            if not dry_run:
+                connect(f"/vaults/{vault_id}/items/{item_id}", method="DELETE")
+            changed += 1
+            print(f"{title} {prefix}archived")
     print(f"reconciled {len(desired)} items; changed {changed}")
+    if failed:
+        raise RuntimeError("; ".join(failed))
 
 
 if __name__ == "__main__":
