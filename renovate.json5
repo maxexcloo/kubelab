@@ -52,8 +52,8 @@
       matchUpdateTypes: ["major"],
     },
     {
-      allowedVersions: "!/^2\\.3\\.0$/",
-      description: "Radiance 2.3.0 cannot load LTX-2.5 or MiniMax-H3; take the next release",
+      allowedVersions: "!/^2\\.(3|4)\\.0$/",
+      description: "Radiance 2.3.0 cannot load LTX-2.5 or MiniMax-H3 and 2.4.0 repeatedly fails LTX-2.5 startup",
       matchPackageNames: ["docker.io/stilldeadcode/radiance"],
     },
     {
