@@ -14,6 +14,7 @@ metadata:
     gethomepage.dev/name: OpenSpeedTest (${cluster_name}-neptune) (External)
     gethomepage.dev/pod-selector: app.kubernetes.io/instance=openspeedtest-neptune
     monitoring.excloo.dev/enabled: "true"
+    monitoring.excloo.dev/name: OpenSpeedTest (External)
   labels:
     app.kubernetes.io/name: openspeedtest-neptune
     gateway.excloo.dev/public-access: "true"
