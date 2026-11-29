@@ -496,7 +496,11 @@ spec:
             mcp_configs: &agent-mcp
               - mcp_client_name: actual_budget
                 tools_to_execute: ["*"]
+              - mcp_client_name: actual_budget_read
+                tools_to_execute: ["*"]
               - mcp_client_name: home_assistant
+                tools_to_execute: ["*"]
+              - mcp_client_name: home_assistant_read
                 tools_to_execute: ["*"]
               - mcp_client_name: immich
                 tools_to_execute: ["*"]
@@ -509,6 +513,8 @@ spec:
               - mcp_client_name: reactive_resume
                 tools_to_execute: ["*"]
               - mcp_client_name: unifi_network
+                tools_to_execute: ["*"]
+              - mcp_client_name: unifi_network_read
                 tools_to_execute: ["*"]
           - id: claude
             name: Claude
@@ -741,6 +747,15 @@ spec:
             connectionType: http
             endpointSlug: actual-budget
             toolsToExecute: ["*"]
+          # Read-only instances serve LibreChat's read servers.
+          - name: actual_budget_read
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://actual-budget-mcp.actual-budget-mcp-read.svc.cluster.local:3000/mcp
+            connectionType: http
+            endpointSlug: actual-budget-read
+            toolsToExecute: ["*"]
           - name: home_assistant
             isCodeModeClient: true
             authType: none
@@ -748,6 +763,15 @@ spec:
               url: http://home-assistant-mcp.home-assistant-mcp.svc.cluster.local:8086/mcp
             connectionType: http
             endpointSlug: home-assistant
+            toolsToExecute: ["*"]
+          # ha-mcp hides and refuses its writes on this path.
+          - name: home_assistant_read
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://home-assistant-mcp.home-assistant-mcp.svc.cluster.local:8086/mcp/readonly
+            connectionType: http
+            endpointSlug: home-assistant-read
             toolsToExecute: ["*"]
           - name: immich
             isCodeModeClient: true
@@ -819,6 +843,14 @@ spec:
               url: http://unifi-network-mcp.unifi-network-mcp.svc.cluster.local:3000/mcp
             connectionType: http
             endpointSlug: unifi-network
+            toolsToExecute: ["*"]
+          - name: unifi_network_read
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://unifi-network-mcp.unifi-network-mcp-read.svc.cluster.local:3000/mcp
+            connectionType: http
+            endpointSlug: unifi-network-read
             toolsToExecute: ["*"]
         # Clients discover tools through /mcp, so injecting them into inference requests
         # only duplicates them and adds every server's tool definitions to each prompt.
