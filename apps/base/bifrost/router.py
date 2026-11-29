@@ -1,15 +1,19 @@
-"""Serves Bifrost's local/ provider from Radiance, and lists cloud/'s aliases.
+"""Serves Bifrost's local/ provider from Radiance, and lists cloud/'s aliases and CLIProxyAPI's models.
 
 Radiance advertises chat models through its chat/ aliases. The router publishes those names as
-local/ models and retains local/auto's Qwen selection. Requests otherwise pass through unchanged.
+local/ models with their configured context, since Radiance reports one only while a model is
+loaded, and retains local/auto's Qwen selection. Requests otherwise pass through unchanged.
 A model that cannot load within LOAD_WAIT seconds, or while Radiance is stopped, returns 503.
+CLIProxyAPI reports its limits only in its Gemini list, so the router offers that as an OpenAI list.
 """
 
 import http.client
 import json
 import os
+import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlsplit
 
 ALIASES = {
@@ -41,8 +45,31 @@ HOP_HEADERS = {
 # Normal cold loads take up to about 30 s.
 LOAD_WAIT = 60
 CHAT_ALIAS_PREFIX = "chat/"
+CLIPROXY = urlsplit(os.environ["CLIPROXY_URL"])
 PORT = int(os.environ["PORT"])
 RADIANCE = urlsplit(os.environ["RADIANCE_URL"])
+# Mounted without a name hash, so a Radiance change reaches the router without restarting Bifrost.
+RADIANCE_CONFIG = Path(os.environ["RADIANCE_CONFIG"])
+
+
+def contexts(config):
+    """Each chat alias's max-model-len in Radiance's config; the image has no YAML parser."""
+    lengths, aliases, found = {}, {}, {}
+    model = None
+    for line in config.splitlines():
+        if match := re.fullmatch(r"  ([\w.-]+):", line):
+            model = match[1]
+        elif match := re.fullmatch(r"    max-model-len: (\d+)", line):
+            lengths[model] = int(match[1])
+        elif match := re.fullmatch(r"    aliases: \[(.*)\]", line):
+            aliases[model] = [alias.strip() for alias in match[1].split(",")]
+    for model, names in aliases.items():
+        for alias in names:
+            if alias.startswith(CHAT_ALIAS_PREFIX) and model in lengths:
+                found[alias.removeprefix(CHAT_ALIAS_PREFIX)] = lengths[model]
+    # local/auto may pick any AUTO model, so it takes the smallest.
+    found["auto"] = min(lengths[model] for model in AUTO)
+    return found
 
 
 def radiance(timeout=None):
@@ -60,7 +87,14 @@ class Handler(BaseHTTPRequestHandler):
             data += [
                 {**entry, "id": name} for name, entry in self.chat_models().items()
             ]
+            # Bifrost keeps context_window from an OpenAI-style list as context_length.
+            lengths = contexts(RADIANCE_CONFIG.read_text())
+            for entry in data:
+                if entry["id"] in lengths:
+                    entry["context_window"] = lengths[entry["id"]]
             return self.reply(200, {"data": data, "object": "list"})
+        if self.path == "/cliproxy/v1/models":
+            return self.cliproxy_models()
         # Bifrost's cloud routing rules send cloud/ on before it reaches the router.
         provider = self.path.removeprefix("/").removesuffix("/v1/models")
         if provider == "cloud":
@@ -99,6 +133,27 @@ class Handler(BaseHTTPRequestHandler):
                 upstream.close()
                 message = f"{provider}/{model} did not load within {LOAD_WAIT} s; Radiance's cards are probably busy"
         self.reply(503, {"error": {"message": message, "type": "service_unavailable"}})
+
+    def cliproxy_models(self):
+        upstream = http.client.HTTPConnection(
+            CLIPROXY.hostname, CLIPROXY.port, timeout=10
+        )
+        try:
+            upstream.request("GET", "/v1beta/models", headers=self.forwarded())
+            response = upstream.getresponse()
+            if response.status != 200:
+                return self.relay(response, upstream)
+            models = json.load(response)["models"]
+        finally:
+            upstream.close()
+        data = []
+        for model in models:
+            entry = {"id": model["name"].removeprefix("models/"), "object": "model"}
+            # Bifrost keeps context_window from an OpenAI-style list as context_length.
+            if model.get("inputTokenLimit"):
+                entry["context_window"] = model["inputTokenLimit"]
+            data.append(entry)
+        self.reply(200, {"data": data, "object": "list"})
 
     def chat_models(self):
         # Radiance lists aliases even when the model is cold and its capabilities are unknown.
@@ -202,4 +257,5 @@ class Handler(BaseHTTPRequestHandler):
             super().log_request(code, size)
 
 
-ThreadingHTTPServer(("", PORT), Handler).serve_forever()
+if __name__ == "__main__":
+    ThreadingHTTPServer(("", PORT), Handler).serve_forever()

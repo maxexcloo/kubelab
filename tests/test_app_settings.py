@@ -1,9 +1,25 @@
 """Shared app policy and derived settings must survive native composition."""
 
-import ast
+import importlib.util
 import unittest
+from unittest import mock
 
 from support import CLUSTERS, ROOT, read_yaml, repository_resources
+
+
+def router():
+    path = ROOT / "apps/base/bifrost/router.py"
+    spec = importlib.util.spec_from_file_location("router", path)
+    module = importlib.util.module_from_spec(spec)
+    settings = {
+        "CLIPROXY_URL": "http://cliproxy",
+        "PORT": "0",
+        "RADIANCE_CONFIG": "",
+        "RADIANCE_URL": "http://radiance",
+    }
+    with mock.patch.dict("os.environ", settings):
+        spec.loader.exec_module(module)
+    return module
 
 
 class AppSettingsTests(unittest.TestCase):
@@ -138,18 +154,17 @@ class BifrostRoutingTests(unittest.TestCase):
             "values"
         ]
         cls.governance = values["bifrost"]["governance"]
+        cls.overrides = values["bifrost"]["datasheetOverrides"]
+        cls.router = router()
+        librechat = read_yaml(ROOT / "apps/base/librechat/librechat.yaml")
+        cls.token_config = next(
+            endpoint["tokenConfig"]
+            for endpoint in librechat["endpoints"]["custom"]
+            if endpoint["name"] == "Cloud"
+        )
 
     def test_advertised_cloud_models_each_have_one_route(self):
-        router = ast.parse((ROOT / "apps/base/bifrost/router.py").read_text())
-        aliases = next(
-            ast.literal_eval(statement.value)
-            for statement in router.body
-            if isinstance(statement, ast.Assign)
-            and any(
-                isinstance(target, ast.Name) and target.id == "ALIASES"
-                for target in statement.targets
-            )
-        )
+        aliases = self.router.ALIASES
         studio = read_yaml(ROOT / "apps/base/studio/helm-release.yaml")
         cloud = studio["spec"]["values"]["controllers"]["main"]["containers"]["main"][
             "env"
@@ -194,41 +209,44 @@ class BifrostRoutingTests(unittest.TestCase):
                         )
 
     def test_local_contexts_follow_radiance_max_model_len(self):
-        """LibreChat cannot learn a local context from Bifrost or a cold Radiance model."""
+        """LibreChat cannot learn a local context from Bifrost, so it copies the router's."""
         radiance = read_yaml(ROOT / "apps/base/radiance/radiance.yaml")["models"]
-        values = read_yaml(ROOT / "apps/base/librechat/librechat.yaml")
-        token_config = next(
-            endpoint["tokenConfig"]
-            for endpoint in values["endpoints"]["custom"]
-            if endpoint["name"] == "Cloud"
-        )
-        # local/auto names no model; it takes the smallest of router.py's AUTO pool.
-        router = ast.parse((ROOT / "apps/base/bifrost/router.py").read_text())
-        auto = next(
-            ast.literal_eval(statement.value)
-            for statement in router.body
-            if isinstance(statement, ast.Assign)
-            and any(
-                isinstance(target, ast.Name) and target.id == "AUTO"
-                for target in statement.targets
-            )
-        )
         chat_models = {
-            alias.removeprefix("chat/"): entry
+            alias.removeprefix("chat/"): entry["max-model-len"]
             for entry in radiance.values()
             for alias in entry.get("aliases", [])
             if alias.startswith("chat/")
         }
         self.assertGreater(len(chat_models), 0)
-        for name, entry in chat_models.items():
-            with self.subTest(model=name):
-                self.assertEqual(
-                    token_config[f"local/{name}"]["context"], entry["max-model-len"]
-                )
-        self.assertEqual(
-            token_config["local/auto"]["context"],
-            min(radiance[name]["max-model-len"] for name in auto),
+        # local/auto names no model; it takes the smallest of router.py's AUTO pool.
+        chat_models["auto"] = min(
+            radiance[name]["max-model-len"] for name in self.router.AUTO
         )
+        contexts = self.router.contexts(
+            (ROOT / "apps/base/radiance/radiance.yaml").read_text()
+        )
+        self.assertEqual(contexts, chat_models)
+        for name, length in chat_models.items():
+            with self.subTest(model=name):
+                self.assertEqual(self.token_config[f"local/{name}"]["context"], length)
+
+    def test_cloud_prices_follow_datasheet_overrides(self):
+        cloud = {
+            entry["model"]: entry["pricing_patch"]
+            for entry in self.overrides
+            if entry["provider"] == "cloud"
+        }
+        self.assertEqual(sorted(cloud), sorted(self.router.ALIASES["cloud"]))
+        for model, pricing in cloud.items():
+            with self.subTest(model=model):
+                tokens = self.token_config[f"cloud/{model}"]
+                # LibreChat prices per million tokens.
+                self.assertAlmostEqual(
+                    tokens["prompt"], pricing["input_cost_per_token"] * 1e6
+                )
+                self.assertAlmostEqual(
+                    tokens["completion"], pricing["output_cost_per_token"] * 1e6
+                )
 
     def test_cloud_keys_permit_every_target_and_fallback(self):
         providers = {

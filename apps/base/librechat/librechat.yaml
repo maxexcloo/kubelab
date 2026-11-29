@@ -55,40 +55,80 @@ endpoints:
       ask:
         - executeToolCode_mcp_changes
   custom:
-    # Bifrost lists models for x-bf-model-provider. Cloud and Local serve the alias
-    # groups, and Claude, Gemini, GPT and Grok use CLIProxyAPI through Bifrost.
+    # Each section lists the models Bifrost serves for its x-bf-model-provider. Cloud and Local
+    # list the alias groups, and Claude, Gemini, GPT and Grok use CLIProxyAPI through Bifrost.
     - &defaults
       name: Cloud
       apiKey: ${BIFROST_API_KEY}
       baseURL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
+      headers:
+        x-bf-model-provider: cloud
       models:
         default:
-          - cloud/auto
-          - cloud/deepseek-flash
-          - cloud/deepseek-flash-uncensored
-          - cloud/glm
-          - cloud/glm-flash
-          - cloud/glm-flash-uncensored
-          - cloud/glm-uncensored
-          - cloud/kimi
-          - cloud/kimi-uncensored
-          - cloud/mimo
-          - cloud/mimo-flash
-          - cloud/uncensored
-          - local/auto
+          - "*"
+        fetch: true
       # A live heading summarises long reasoning while it streams.
       reasoningLabel: true
-      # Local ids take their context from the model's max-model-len in
-      # apps/base/radiance/radiance.yaml, which tests/test_app_settings.py checks. LibreChat builds
-      # no token config from Bifrost, which lists no context lengths, and Radiance reports one only
-      # while a model is loaded. local/auto is the smallest of router.py's AUTO pool so a chat it
-      # picks can never exceed what that model serves. The local/ key covers a model published
-      # without an entry here and takes LibreChat's 32k baseline; every other name is at least 131k.
+      # LibreChat builds no token config from Bifrost, so this copies Bifrost's metadata, which
+      # tests/test_app_settings.py checks. cloud/ prices are its datasheet overrides' marginal USD
+      # per million tokens; local ids take their context from the model's max-model-len in
+      # apps/base/radiance/radiance.yaml. local/auto is the smallest of router.py's AUTO pool so a
+      # chat it picks can never exceed what that model serves. The local/ key covers a model
+      # published without an entry here and takes LibreChat's 32k baseline; every other name is at
+      # least 131k.
       tokenConfig:
         /:
           prompt: 0
           completion: 0
-          context: 131072
+          context: &context 131072
+        cloud/auto:
+          prompt: 0.1
+          completion: 0.35
+          context: *context
+        cloud/deepseek-flash:
+          prompt: 0.1
+          completion: 0.35
+          context: *context
+        cloud/deepseek-flash-uncensored:
+          prompt: 0.12
+          completion: 0.45
+          context: *context
+        cloud/glm:
+          prompt: 0
+          completion: 0
+          context: *context
+        cloud/glm-flash:
+          prompt: 0.05
+          completion: 0.17
+          context: *context
+        cloud/glm-flash-uncensored:
+          prompt: 0.12
+          completion: 0.5
+          context: *context
+        cloud/glm-uncensored:
+          prompt: 1
+          completion: 2
+          context: *context
+        cloud/kimi:
+          prompt: 0
+          completion: 0
+          context: *context
+        cloud/kimi-uncensored:
+          prompt: 1.5
+          completion: 3
+          context: *context
+        cloud/mimo:
+          prompt: 0.435
+          completion: 0.87
+          context: *context
+        cloud/mimo-flash:
+          prompt: 0.14
+          completion: 0.28
+          context: *context
+        cloud/uncensored:
+          prompt: 0.12
+          completion: 0.45
+          context: *context
         local/:
           prompt: 0
           completion: 0
@@ -126,42 +166,39 @@ endpoints:
       titleModel: current_model
       # A title started alongside the turn is cancelled when the turn stops or is replaced.
       titleTiming: final
-    # The provider sections share the AI section's settings and list their provider's models.
-    - &provider
-      <<: *defaults
+    # The provider sections share Cloud's settings.
+    - <<: *defaults
       name: Abliteration
       headers:
         x-bf-model-provider: abliteration
-      models:
-        default:
-          - "*"
-        fetch: true
-    - <<: *provider
+    - <<: *defaults
       name: AllModels
       headers:
         x-bf-model-provider: allmodels
-    - <<: *provider
+    - <<: *defaults
       name: Claude
       headers:
         x-bf-model-provider: cliproxy-anthropic
-    - <<: *provider
+    - <<: *defaults
       name: Gemini
       headers:
         x-bf-model-provider: cliproxy-google
-    - <<: *provider
+    - <<: *defaults
       name: GPT
       headers:
         x-bf-model-provider: cliproxy-openai
-    - <<: *provider
+    - <<: *defaults
       name: OpenAI API
       headers:
         x-bf-model-provider: openai
-    - <<: *provider
+    - <<: *defaults
       name: Grok
       headers:
         x-bf-model-provider: cliproxy-grok
     - <<: *defaults
       name: OpenRouter
+      headers:
+        x-bf-model-provider: openrouter
       # List only OpenRouter's auto model.
       models:
         default:
@@ -170,31 +207,31 @@ endpoints:
       # OpenRouter models use varied stop tokens; dropping it avoids 422s.
       dropParams:
         - stop
-    - <<: *provider
+    - <<: *defaults
       name: DeepSeek
       headers:
         x-bf-model-provider: deepseek
-    - <<: *provider
+    - <<: *defaults
       name: Deploy
       headers:
         x-bf-model-provider: deploy
-    - <<: *provider
+    - <<: *defaults
       name: Local
       headers:
         x-bf-model-provider: local
-    - <<: *provider
+    - <<: *defaults
       name: OpenCode Go
       headers:
         x-bf-model-provider: opencode-go
-    - <<: *provider
+    - <<: *defaults
       name: OpenCode Zen
       headers:
         x-bf-model-provider: opencode-zen
-    - <<: *provider
+    - <<: *defaults
       name: Refuseless
       headers:
         x-bf-model-provider: refuseless
-    - <<: *provider
+    - <<: *defaults
       name: Xiaomi
       headers:
         x-bf-model-provider: xiaomi
@@ -204,165 +241,6 @@ endpoints:
         reasoningKey: reasoning_content
         includeReasoningContent: true
         includeReasoningHistory: true
-# Readable entries for the cloud and local aliases, listed under their section beside its raw ids.
-# Each pins Studio, so its tools stay attached whatever the chat's MCP selection.
-modelSpecs:
-  list:
-    - name: local-auto
-      label: Local Auto
-      description: Uncensored Qwen3.8, the one already loaded; else Flash Next while the cards are idle, else 27B on one card.
-      group: Local
-      mcpServers: &studio
-        - studio
-      preset:
-        endpoint: Local
-        model: local/auto
-        promptPrefix: &honest >-
-          Report unavailable tools and failed calls honestly.
-          Studio Generate uses images attached to the current message, and keeps using them for later requests in this chat until other references are named.
-          If the user asks to drop or ignore the references, pass an empty reference_asset_ids array.
-          Search uploads or offer an upload link only when no image is attached and none is in use.
-    - name: local-gemma-4-31b-heretic
-      label: Gemma 4 31B Heretic
-      description: Runs on one GPU at 4-bit precision, with refusals removed.
-      group: Local
-      mcpServers: *studio
-      preset:
-        endpoint: Local
-        model: local/gemma-4-31b-heretic
-        promptPrefix: *honest
-    - name: local-gemma-4-31b-heretic-i8g
-      label: Gemma 4 31B Heretic I8G
-      description: Runs on both GPUs at 8-bit precision, with refusals removed.
-      group: Local
-      mcpServers: *studio
-      preset:
-        endpoint: Local
-        model: local/gemma-4-31b-heretic-i8g
-        promptPrefix: *honest
-    - name: local-qwen3.8-27b-iq4r
-      label: Qwen3.8 27B Uncensored IQ4R
-      description: Runs on one GPU at 4-bit precision.
-      group: Local
-      mcpServers: *studio
-      preset:
-        endpoint: Local
-        model: local/qwen3.8-27b-iq4r
-        promptPrefix: *honest
-    - name: local-qwen3.8-27b-uncensored
-      label: Qwen3.8 27B Uncensored
-      description: Runs on both GPUs at 8-bit precision.
-      group: Local
-      mcpServers: *studio
-      preset:
-        endpoint: Local
-        model: local/qwen3.8-27b-uncensored
-        promptPrefix: *honest
-    - name: local-qwen3.8-flash-next
-      label: Qwen3.8 Flash Next Uncensored
-      description: Runs across both GPUs and partly from host memory. Slowest to load.
-      group: Local
-      mcpServers: *studio
-      preset:
-        endpoint: Local
-        model: local/qwen3.8-flash-next
-        promptPrefix: *honest
-    - name: cloud-auto
-      label: Cloud Auto
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/auto
-        promptPrefix: *honest
-    - name: cloud-deepseek-flash
-      label: DeepSeek Flash
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/deepseek-flash
-        promptPrefix: *honest
-    - name: cloud-deepseek-flash-uncensored
-      label: DeepSeek Flash Uncensored
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/deepseek-flash-uncensored
-        promptPrefix: *honest
-    - name: cloud-glm
-      label: GLM
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/glm
-        promptPrefix: *honest
-    - name: cloud-glm-flash
-      label: GLM Flash
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/glm-flash
-        promptPrefix: *honest
-    - name: cloud-glm-flash-uncensored
-      label: GLM Flash Uncensored
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/glm-flash-uncensored
-        promptPrefix: *honest
-    - name: cloud-glm-uncensored
-      label: GLM Uncensored
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/glm-uncensored
-        promptPrefix: *honest
-    - name: cloud-kimi
-      label: Kimi
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/kimi
-        promptPrefix: *honest
-    - name: cloud-kimi-uncensored
-      label: Kimi Uncensored
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/kimi-uncensored
-        promptPrefix: *honest
-    - name: cloud-mimo
-      label: MiMo
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/mimo
-        promptPrefix: *honest
-    - name: cloud-mimo-flash
-      label: MiMo Flash
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/mimo-flash
-        promptPrefix: *honest
-    - name: cloud-uncensored
-      label: Cloud Uncensored
-      group: Cloud
-      mcpServers: *studio
-      preset:
-        endpoint: Cloud
-        model: cloud/uncensored
-        promptPrefix: *honest
 fileConfig:
   endpoints:
     agents:

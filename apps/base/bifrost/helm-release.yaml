@@ -93,6 +93,10 @@ spec:
         env:
           - name: PORT
             value: "8090"
+          - name: CLIPROXY_URL
+            value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
+          - name: RADIANCE_CONFIG
+            value: /etc/radiance/radiance.yaml
           - name: RADIANCE_URL
             value: http://radiance.radiance.svc.cluster.local:8000
         image: docker.io/library/python:3.15.2-alpine3.24
@@ -125,6 +129,9 @@ spec:
           failureThreshold: 300
           periodSeconds: 1
         volumeMounts:
+          - name: radiance
+            mountPath: /etc/radiance
+            readOnly: true
           - name: router
             mountPath: /app
             readOnly: true
@@ -172,6 +179,9 @@ spec:
       - name: oauth2-proxy
         configMap:
           name: oauth2-proxy
+      - name: radiance
+        configMap:
+          name: radiance
       - name: router
         configMap:
           name: router
@@ -198,8 +208,8 @@ spec:
     bifrost:
       # Pruning needs config.json mode: each section the file declares becomes
       # authoritative, so renaming a provider or rule removes the old row. Sections
-      # the file omits stay database-owned, so budgets, pricing overrides, teams and
-      # anything else created in the dashboard survive. Leave a section out of this
+      # the file omits stay database-owned, so budgets, teams and anything else
+      # created in the dashboard survive. Leave a section out of this
       # file to manage it in the dashboard.
       sourceOfTruth: config.json
       client:
@@ -210,6 +220,113 @@ spec:
         logRetentionDays: 7
         # Chat requests carry only the tools their client sends; MCP stays on /mcp.
         mcpDisableAutoToolInject: true
+      # Adds the metadata /v1/models lacks for the cloud/ aliases. base_model becomes
+      # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
+      # price, or none for an OpenCode Go subscription. Its limits are the smallest its fallbacks
+      # report, so a fallback never truncates a chat the alias accepted.
+      datasheetOverrides:
+        - &cloud-alias
+          provider: cloud
+          model: auto
+          mode: chat
+          is_custom: true
+          pricing_patch: &cloud-deepseek-flash
+            base_model: cloud-auto
+            context_length: 1000000
+            max_output_tokens: 384000
+            input_cost_per_token: 1.0e-7
+            output_cost_per_token: 3.5e-7
+            cache_read_input_token_cost: 3.0e-9
+        - <<: *cloud-alias
+          model: deepseek-flash
+          pricing_patch:
+            <<: *cloud-deepseek-flash
+            base_model: cloud-deepseek-flash
+        - <<: *cloud-alias
+          model: deepseek-flash-uncensored
+          pricing_patch: &cloud-deepseek-flash-uncensored
+            base_model: cloud-deepseek-flash-uncensored
+            context_length: 1048576
+            max_output_tokens: 262144
+            input_cost_per_token: 1.2e-7
+            output_cost_per_token: 4.5e-7
+            cache_read_input_token_cost: 2.5e-8
+        - <<: *cloud-alias
+          model: glm
+          pricing_patch:
+            base_model: cloud-glm
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: glm-flash
+          pricing_patch:
+            base_model: cloud-glm-flash
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 5.0e-8
+            output_cost_per_token: 1.7e-7
+            cache_read_input_token_cost: 1.0e-8
+        - <<: *cloud-alias
+          model: glm-flash-uncensored
+          pricing_patch:
+            base_model: cloud-glm-flash-uncensored
+            context_length: 1048576
+            max_output_tokens: 131072
+            input_cost_per_token: 1.2e-7
+            output_cost_per_token: 5.0e-7
+            cache_read_input_token_cost: 4.0e-8
+        - <<: *cloud-alias
+          model: glm-uncensored
+          pricing_patch:
+            base_model: cloud-glm-uncensored
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 1.0e-6
+            output_cost_per_token: 2.0e-6
+            cache_read_input_token_cost: 1.5e-7
+        - <<: *cloud-alias
+          model: kimi
+          pricing_patch:
+            base_model: cloud-kimi
+            context_length: 1048576
+            max_output_tokens: 131072
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: kimi-uncensored
+          pricing_patch:
+            base_model: cloud-kimi-uncensored
+            context_length: 1048576
+            input_cost_per_token: 1.5e-6
+            output_cost_per_token: 3.0e-6
+            cache_read_input_token_cost: 1.5e-7
+        - <<: *cloud-alias
+          model: mimo
+          pricing_patch:
+            base_model: cloud-mimo
+            context_length: 1048576
+            max_output_tokens: 131072
+            input_cost_per_token: 4.35e-7
+            output_cost_per_token: 8.7e-7
+            cache_read_input_token_cost: 3.6e-9
+        - <<: *cloud-alias
+          model: mimo-flash
+          pricing_patch:
+            base_model: cloud-mimo-flash
+            context_length: 1048576
+            max_output_tokens: 131072
+            input_cost_per_token: 1.4e-7
+            output_cost_per_token: 2.8e-7
+            cache_read_input_token_cost: 2.8e-9
+        - <<: *cloud-alias
+          model: uncensored
+          pricing_patch:
+            <<: *cloud-deepseek-flash-uncensored
+            base_model: cloud-uncensored
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off. The credentials keep the
@@ -759,10 +876,13 @@ spec:
           network_config:
             base_url: https://api.allmodels.io/oai
         # CLIProxyAPI merges every upstream's model names into one list, so each
-        # provider shares its endpoint and key but lists a single prefix.
+        # provider shares its endpoint and key but lists a single prefix. The router
+        # lists them with their context; see router.py.
         cliproxy-anthropic:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: &cliproxy-list
+              list_models: http://127.0.0.1:8090/cliproxy/v1/models
           keys:
             - name: cliproxy-anthropic
               models: ["regex:^claude-.*"]
@@ -773,6 +893,7 @@ spec:
         cliproxy-google:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: *cliproxy-list
           keys:
             - name: cliproxy-google
               models: ["regex:^gemini-.*"]
@@ -783,6 +904,7 @@ spec:
         cliproxy-openai:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: *cliproxy-list
           keys:
             - name: cliproxy-openai
               models: ["regex:^(gpt|codex|chatgpt)-.*"]
@@ -793,6 +915,7 @@ spec:
         cliproxy-grok:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides: *cliproxy-list
           keys:
             - name: cliproxy-grok
               models: ["regex:^grok-.*"]
