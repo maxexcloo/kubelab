@@ -64,7 +64,7 @@ spec:
         ALLOW_SOCIAL_REGISTRATION: "true"
         DOMAIN_CLIENT: https://app.invalid
         DOMAIN_SERVER: https://app.invalid
-        ENDPOINTS: custom,agents
+        ENDPOINTS: custom
         OPENID_ADMIN_ROLE: all_services
         OPENID_ADMIN_ROLE_PARAMETER_PATH: groups
         OPENID_ADMIN_ROLE_TOKEN_KIND: id
