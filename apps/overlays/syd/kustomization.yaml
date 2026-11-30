@@ -46,6 +46,7 @@ resources:
   - ../../../platform/identity/headlamp/integrations
   - ../../../platform/observability/grafana/integrations
   - openspeedtest-saturn
+  - external-ingress-dns.yaml
   - openspeedtest-neptune
   - syncthing-saturn
   - syncthing-venus
@@ -67,7 +68,17 @@ patches:
   - path: external-placement.yaml
     target:
       kind: HelmRelease
-      name: (aiometadata|aiostreams|cliproxyapi|homepage|redlib)
+      name: &externalApps (aiometadata|aiostreams|cliproxyapi|homepage|redlib)
+  - patch: |-
+      apiVersion: automation.excloo.dev/v1alpha1
+      kind: PrivateDNSRecord
+      metadata:
+        name: _
+      spec:
+        target: ${private_external_ingress_host}
+    target:
+      kind: PrivateDNSRecord
+      namespace: *externalApps
   - patch: |-
       apiVersion: v1
       kind: ConfigMap
@@ -107,6 +118,26 @@ patches:
                   env:
                     STUDIO_REDLIB_EMBED_URL: https://app.invalid
 replacements:
+  - source:
+      kind: HTTPRoute
+      name: openspeedtest-neptune
+      fieldPath: spec.hostnames.0
+    targets:
+      - select:
+          kind: DNSEndpoint
+          name: external-ingress
+        fieldPaths:
+          - spec.endpoints.0.dnsName
+  - source:
+      kind: HTTPRoute
+      name: redlib-studio-private
+      fieldPath: spec.hostnames.0
+    targets:
+      - select:
+          kind: DNSEndpoint
+          name: external-ingress
+        fieldPaths:
+          - spec.endpoints.1.dnsName
   - source:
       kind: HelmRelease
       name: studio

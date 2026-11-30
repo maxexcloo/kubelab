@@ -7,3 +7,22 @@ spec:
     defaultPodOptions:
       nodeSelector:
         node.excloo.dev/network: external
+    rawResources:
+      private-alias:
+        forceRename: "{{ .Release.Name }}-private-alias"
+        manifest:
+          apiVersion: externaldns.k8s.io/v1alpha1
+          kind: DNSEndpoint
+          metadata:
+            labels:
+              gateway.excloo.dev/private-dns: "true"
+          spec:
+            endpoints:
+              - dnsName: "{{ index .Values.route.private.hostnames 1 }}"
+                recordTTL: 300
+                recordType: CNAME
+                targets:
+                  - ${private_external_ingress_host}
+                providerSpecific:
+                  - name: cloudflare/proxied
+                    value: "false"
