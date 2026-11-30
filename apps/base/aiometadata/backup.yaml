@@ -2,13 +2,98 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: state-backup
+  labels:
+    backup.excloo.dev/component: state
 spec:
   schedule: 6 3 * * *
+  timeZone: ${time_zone}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
+      activeDeadlineSeconds: 3600
+      backoffLimit: 1
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: state-backup
         spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          initContainers:
+            - name: restic
+              image: docker.io/restic/restic:0.20.0
+              command: [/bin/sh, -ec, 'cp "$(command -v restic)" /tools/restic']
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+              securityContext: &container-security
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+                readOnlyRootFilesystem: true
+          containers:
+            - name: backup
+              image: docker.io/library/python:3.15.2-alpine3.24
+              command: [python, /scripts/backup.py]
+              env:
+                - name: AWS_DEFAULT_REGION
+                  value: us-east-1
+                - name: HOME
+                  value: /tmp
+                - name: POD_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: BACKUP_HOST
+                  value: ${cluster_name}/$(POD_NAMESPACE)
+                - name: RESTIC_REPOSITORY
+                  value: s3:${backup_endpoint}/${backup_bucket}/files/$(POD_NAMESPACE)
+              envFrom:
+                - secretRef:
+                    name: backup-credentials
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              volumeMounts:
+                # SQLite can create WAL lock files when the app is stopped.
+                - name: data
+                  mountPath: /sources/data
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: snapshot
+                  mountPath: /snapshot
+                - name: tmp
+                  mountPath: /tmp
+                - name: tools
+                  mountPath: /tools
+                  readOnly: true
+              securityContext: *container-security
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data
+            - name: script
+              configMap:
+                name: state-backup
+            - name: snapshot
+              emptyDir:
+                sizeLimit: 30Gi
+            - name: tmp
+              emptyDir: {}
+            - name: tools
+              emptyDir: {}
           securityContext:
             fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
             runAsGroup: 1000
+            runAsNonRoot: true
             runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
