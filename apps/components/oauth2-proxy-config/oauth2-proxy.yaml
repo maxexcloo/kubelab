@@ -1,6 +1,7 @@
 injectRequestHeaders: ${UPSTREAM_REQUEST_HEADERS:-[]}
 providers:
-  - clientID: ${OIDC_CLIENT_ID}
+  - allowedGroups: ${OIDC_ALLOWED_GROUPS:-[]}
+    clientID: ${OIDC_CLIENT_ID}
     clientSecret: ${OIDC_CLIENT_SECRET}
     code_challenge_method: S256
     id: pocket-id
@@ -10,6 +11,7 @@ providers:
     profileURL: ${OIDC_ISSUER_URL}/api/oidc/userinfo
     provider: oidc
     redeemURL: ${OIDC_ISSUER_URL}/api/oidc/token
+    scope: "${OIDC_SCOPE:-}"
     oidcConfig:
       emailClaim: email
       groupsClaim: groups

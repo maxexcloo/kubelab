@@ -14,8 +14,9 @@ spec:
               ENABLE_CACHE_WARMING: "false"
               HOST_NAME: https://app.invalid
               MAL_WARMUP_ENABLED: "false"
+              OIDC_DEFAULT_PERMISSIONS: none
               OIDC_ENABLED: "true"
-              OIDC_GROUP_PERMISSIONS: all_services=admin
+              OIDC_GROUP_PERMISSIONS: administrators=admin
               OIDC_ISSUER: https://${identity_host}
               REDIS_URL: redis://localhost:6379
               TZ: ${time_zone}

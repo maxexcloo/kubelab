@@ -247,7 +247,7 @@ spec:
                     string:
                       fmt: |-
                         .response.statusCode == 200
-                        and ([.response.body.allowedUserGroups[]?.id] | sort) == (["{{ pocket-id-group-all-services:pocket-id:id }}", "{{ pocket-id-group-%s:pocket-id:id }}"] | sort)
+                        and ([.response.body.allowedUserGroups[]?.id] | sort) == (["{{ pocket-id-group-all-apps:pocket-id:id }}", "{{ pocket-id-group-%s:pocket-id:id }}"] | sort)
                       type: Format
               - type: FromCompositeFieldPath
                 fromFieldPath: metadata.name
@@ -255,7 +255,7 @@ spec:
                 transforms:
                   - type: string
                     string:
-                      fmt: '{"userGroupIds":["{{ pocket-id-group-all-services:pocket-id:id }}","{{ pocket-id-group-%s:pocket-id:id }}"]}'
+                      fmt: '{"userGroupIds":["{{ pocket-id-group-all-apps:pocket-id:id }}","{{ pocket-id-group-%s:pocket-id:id }}"]}'
                       type: Format
           # Confidential clients get one generated secret; Pocket ID keeps earlier
           # secrets valid, so replacing this Request never breaks a signed-in app.

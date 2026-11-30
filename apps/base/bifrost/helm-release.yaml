@@ -40,8 +40,12 @@ spec:
             value: /oauth2-proxy
           - name: OAUTH2_PROXY_REDIRECT_URL
             value: https://app.invalid/oauth2-proxy/callback
+          - name: OIDC_ALLOWED_GROUPS
+            value: '["administrators"]'
           - name: OIDC_ISSUER_URL
             value: https://${identity_host}
+          - name: OIDC_SCOPE
+            value: openid profile email groups
           - name: UPSTREAM_REQUEST_HEADERS
             value: "[{name: X-Bifrost-Setup-Token, values: [{secretSource: {fromEnv: UPSTREAM_SETUP_TOKEN}}]}]"
           - name: UPSTREAM_SETUP_TOKEN
