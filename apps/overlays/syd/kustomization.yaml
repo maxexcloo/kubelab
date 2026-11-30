@@ -153,6 +153,15 @@ replacements:
         options:
           delimiter: /
           index: 2
+      - select:
+          kind: Kustomization
+          name: minilab
+          namespace: flux-system
+        fieldPaths:
+          - spec.postBuild.substitute.REDLIB_STUDIO_URL
+        options:
+          delimiter: /
+          index: 2
   - source:
       kind: HelmRelease
       name: studio
