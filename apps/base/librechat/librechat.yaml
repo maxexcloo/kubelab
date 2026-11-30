@@ -48,13 +48,9 @@ endpoints:
       - tool_intents
       - tools
       - web_search
-    # Every Changes run waits for the user's approval; other tools run without asking.
     toolApproval:
       enabled: true
       mode: bypass
-      ask:
-        - executeToolCode_mcp_changes
-        - executeToolCode_mcp_github-changes
   custom:
     # Each section lists the models Bifrost serves for its x-bf-model-provider. Cloud and Local
     # list the alias groups, and Claude, Gemini, GPT and Grok use CLIProxyAPI through Bifrost.
@@ -273,8 +269,7 @@ mcpSettings:
     - bifrost.bifrost.svc.cluster.local:8080
 # Bifrost's config declares the MCP servers and serves each at /mcp/<slug>.
 # Grant keys access in Bifrost's config and add an entry here to offer a server.
-# The read servers use the read-only instances' slugs; Changes reaches every server
-# through Bifrost's shared /mcp and asks before each run.
+# The read servers use the read-only instances' slugs; Changes uses Bifrost's shared /mcp.
 # The ADMIN role override in the admin panel replaces each customUserVars key with
 # ${BIFROST_OWNER_API_KEY} and sets chatMenu: true, so only admins see restricted servers;
 # extend it when adding a restricted server. All roles share the model catalogue above;
@@ -299,7 +294,7 @@ mcpServers:
   changes:
     type: streamable-http
     chatMenu: false
-    description: Read and change Actual Budget, Home Assistant, Immich, Karakeep, LaraPaper and UniFi Network, approving each run.
+    description: Read and change Actual Budget, Home Assistant, Immich, Karakeep, LaraPaper and UniFi Network.
     requiresOAuth: false
     startup: false
     title: Changes
