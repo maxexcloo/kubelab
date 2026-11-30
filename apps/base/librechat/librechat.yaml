@@ -54,6 +54,7 @@ endpoints:
       mode: bypass
       ask:
         - executeToolCode_mcp_changes
+        - executeToolCode_mcp_github-changes
   custom:
     # Each section lists the models Bifrost serves for its x-bf-model-provider. Cloud and Local
     # list the alias groups, and Claude, Gemini, GPT and Grok use CLIProxyAPI through Bifrost.
@@ -310,6 +311,36 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{CHANGES_API_KEY}}"
+  github-changes:
+    type: streamable-http
+    chatMenu: false
+    description: Manage repositories, issues, pull requests and other GitHub resources.
+    requiresOAuth: false
+    startup: false
+    title: GitHub Changes
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/github-changes
+    customUserVars:
+      GITHUB_CHANGES_API_KEY:
+        description: Your personal Bifrost virtual key authorised for GitHub changes.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{GITHUB_CHANGES_API_KEY}}"
+  github-read:
+    type: streamable-http
+    chatMenu: false
+    description: Browse private and public GitHub repositories, issues and pull requests.
+    requiresOAuth: false
+    startup: false
+    title: GitHub
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/github-read
+    customUserVars:
+      GITHUB_READ_API_KEY:
+        description: Your personal Bifrost virtual key authorised to read GitHub.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{GITHUB_READ_API_KEY}}"
   home-assistant:
     type: streamable-http
     chatMenu: false

@@ -19,6 +19,8 @@ spec:
     envFrom:
       - secretRef:
           name: bifrost
+      - secretRef:
+          name: github-mcp
     extraEnv:
       TZ: ${time_zone}
     # The chart has no app-template values, so this repeats the oauth2-proxy component's
@@ -506,31 +508,44 @@ spec:
             name: Antigravity
             value: env.VIRTUAL_KEY_ANTIGRAVITY
             mcp_configs: &agent-mcp
-              - mcp_client_name: actual_budget
+              - &mcp-actual-budget
+                mcp_client_name: actual_budget
                 tools_to_execute: ["*"]
-              - mcp_client_name: actual_budget_read
+              - &mcp-actual-budget-read
+                mcp_client_name: actual_budget_read
                 tools_to_execute: ["*"]
-              - mcp_client_name: firecrawl
+              - &mcp-firecrawl
+                mcp_client_name: firecrawl
                 tools_to_execute: ["*"]
-              - mcp_client_name: home_assistant
+              - &mcp-home-assistant
+                mcp_client_name: home_assistant
                 tools_to_execute: ["*"]
-              - mcp_client_name: home_assistant_read
+              - &mcp-home-assistant-read
+                mcp_client_name: home_assistant_read
                 tools_to_execute: ["*"]
-              - mcp_client_name: immich
+              - &mcp-immich
+                mcp_client_name: immich
                 tools_to_execute: ["*"]
-              - mcp_client_name: karakeep
+              - &mcp-karakeep
+                mcp_client_name: karakeep
                 tools_to_execute: ["*"]
-              - mcp_client_name: kubernetes
+              - &mcp-kubernetes
+                mcp_client_name: kubernetes
                 tools_to_execute: ["*"]
-              - mcp_client_name: larapaper
+              - &mcp-larapaper
+                mcp_client_name: larapaper
                 tools_to_execute: ["*"]
-              - mcp_client_name: reactive_resume
+              - &mcp-reactive-resume
+                mcp_client_name: reactive_resume
                 tools_to_execute: ["*"]
-              - mcp_client_name: tavily
+              - &mcp-tavily
+                mcp_client_name: tavily
                 tools_to_execute: ["*"]
-              - mcp_client_name: unifi_network
+              - &mcp-unifi-network
+                mcp_client_name: unifi_network
                 tools_to_execute: ["*"]
-              - mcp_client_name: unifi_network_read
+              - &mcp-unifi-network-read
+                mcp_client_name: unifi_network_read
                 tools_to_execute: ["*"]
           - id: claude
             name: Claude
@@ -693,7 +708,24 @@ spec:
             name: Owner
             allow_all_providers: true
             value: env.VIRTUAL_KEY_OWNER
-            mcp_configs: *agent-mcp
+            mcp_configs:
+              - *mcp-actual-budget
+              - *mcp-actual-budget-read
+              - *mcp-firecrawl
+              - mcp_client_name: github_changes
+                tools_to_execute: ["*"]
+              - mcp_client_name: github_read
+                tools_to_execute: ["*"]
+              - *mcp-home-assistant
+              - *mcp-home-assistant-read
+              - *mcp-immich
+              - *mcp-karakeep
+              - *mcp-kubernetes
+              - *mcp-larapaper
+              - *mcp-reactive-resume
+              - *mcp-tavily
+              - *mcp-unifi-network
+              - *mcp-unifi-network-read
           - id: papra
             name: Papra
             value: env.VIRTUAL_KEY_PAPRA
@@ -780,6 +812,26 @@ spec:
             endpointSlug: firecrawl
             headers:
               Authorization: env.FIRECRAWL_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: github_changes
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: https://api.githubcopilot.com/mcp/x/all
+            connectionType: http
+            endpointSlug: github-changes
+            headers:
+              Authorization: env.GITHUB_MCP_WRITE_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: github_read
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: https://api.githubcopilot.com/mcp/x/all/readonly
+            connectionType: http
+            endpointSlug: github-read
+            headers:
+              Authorization: env.GITHUB_MCP_READ_AUTHORIZATION
             toolsToExecute: ["*"]
           - name: home_assistant
             isCodeModeClient: true
