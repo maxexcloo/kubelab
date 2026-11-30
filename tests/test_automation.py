@@ -634,18 +634,21 @@ class ResendKeyTests(unittest.TestCase):
                         {"id": "other", "name": "cluster-syd-immich"},
                         {"id": "first", "name": "cluster-syd-romm"},
                         {"id": "second", "name": "cluster-syd-romm"},
-                    ]
+                    ],
+                    "has_more": False,
                 },
             },
         }
 
-    def test_key_is_missing_only_when_a_successful_list_omits_it(self):
+    def test_key_is_missing_only_when_a_complete_successful_list_omits_it(self):
         expression = self.parameters["isRemovedCheck"]["logic"]
         self.assertFalse(evaluate(expression, self.data))
         self.data["response"]["body"]["data"] = self.data["response"]["body"]["data"][
             :1
         ]
         self.assertTrue(evaluate(expression, self.data))
+        self.data["response"]["body"]["has_more"] = True
+        self.assertFalse(evaluate(expression, self.data))
         for response in [
             {"statusCode": 429, "body": {"message": "rate limited"}},
             {"statusCode": 200, "body": {}},
