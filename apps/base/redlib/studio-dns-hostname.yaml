@@ -1,0 +1,15 @@
+apiVersion: builtin
+kind: ReplacementTransformer
+metadata:
+  name: redlib-studio-hostname
+replacements:
+  - source:
+      kind: HTTPRoute
+      name: redlib-studio-private
+      fieldPath: spec.hostnames.0
+    targets:
+      - select:
+          kind: PrivateDNSRecord
+          name: redlib-studio
+        fieldPaths:
+          - spec.hostname

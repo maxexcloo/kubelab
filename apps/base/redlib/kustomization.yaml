@@ -8,11 +8,24 @@ resources:
   - network-policy.yaml
   - private-redirect.yaml
   - redirect.yaml
+  - studio-dns.yaml
+  - studio-route.yaml
+configurations:
+  - name-reference.yaml
+configMapGenerator:
+  - name: redlib-embed-code
+    files:
+      - bridge.js
+      - embed.mjs
 components:
   - ../../components/application
   - ../../components/default-deny
-  - ../../components/private-dns-control-d-only
+  - ../../components/private-dns
 patches:
+  - path: ../../components/private-dns-control-d-only/record.yaml
+    target:
+      kind: PrivateDNSRecord
+      name: redlib
   - path: helm-release.yaml
     target:
       kind: HelmRelease
@@ -63,3 +76,4 @@ replacements:
           index: 2
 transformers:
   - ../../transformers/route-public
+  - studio-dns-hostname.yaml
