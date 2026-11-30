@@ -93,6 +93,16 @@ models:
     num-speculative-tokens: 7
     prefix-cache-mib: 4096
     vision-tower-placement: ram
+  juggernaut-moss-bf16dit:
+    model: /models/radiance/.v2/juggernaut-moss-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
+  juggernaut-moss-turbo-beta-bf16dit:
+    model: /models/radiance/.v2/juggernaut-moss-turbo-beta-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
   krea-2-turbo-iq8r:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 1
@@ -103,7 +113,8 @@ models:
   kromoss-bf16dit:
     model: /models/radiance/.v2/kromoss-bf16dit.rad
     tp: 1
-    max-lora-rank: 64
+    # The DMD2 recipe uses a fixed rank-128 adapter.
+    max-lora-rank: 128
     max-loras: 1
   kromoss-opd-priming-bf16dit:
     model: /models/radiance/.v2/kromoss-opd-priming-bf16dit.rad
@@ -133,6 +144,16 @@ models:
     max-loras: 1
   moss-image-sft-bf16dit:
     model: /models/radiance/.v2/moss-image-sft-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
+  moss-image-sft-deband-bf16dit:
+    model: /models/radiance/.v2/moss-image-sft-deband-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
+  moss-image-sft-deband-plus-bf16dit:
+    model: /models/radiance/.v2/moss-image-sft-deband-plus-bf16dit.rad
     tp: 1
     max-lora-rank: 64
     max-loras: 1
