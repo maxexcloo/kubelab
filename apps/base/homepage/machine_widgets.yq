@@ -40,13 +40,13 @@ map(with(select(.widget != null); .widget = {"url": .href} + .widget)) |
       (.name | split(" (")) as $name_parts |
       with(select($name_parts[-1] == ($host.machine.name + ")"));
         .name = ($name_parts[0:-1] | join(" (")))) |
-    with(select(.group == "Servers"); .group = $host.machine.name))]) as $existing |
+    with(select(.group == "Servers"); .group = $host.machine.location))]) as $existing |
 # Grouped services own their management cards; other hosts get their own.
 [$hosts[] | select(.machine.type != null and .machine.services.management != null) |
   select(.reference as $reference | $existing | any_c(.href == $reference) | not) |
   .machine.services.management as $panel |
   {
-    "name": ($panel.name // .machine.name), "group": .machine.name,
+    "name": ($panel.name // .machine.name), "group": .machine.location,
     "description": $panel.description,
     "icon": $panel.icon,
     "href": .reference, "siteMonitor": ($panel.siteMonitor // .reference)
@@ -71,12 +71,12 @@ map(with(select(.widget != null); .widget = {"url": .href} + .widget)) |
       "href": (if ($device.ipv4 // "") != "" then "https://login.tailscale.com/admin/machines/" + $device.ipv4
         else "https://login.tailscale.com/admin/machines" end),
       "widget": ($tailscale.widget + {"deviceid": $device.id})
-    }))) | .[] | . + {"group": $host.machine.name}
+    }))) | .[] | . + {"group": $host.machine.location}
 ] as $monitoring |
 [($infra.cloudflare.tunnels // {}) | to_entries[] | select(.value != null and $cloudflare.widget != null) |
   .key as $name | ($hosts | map(select(.key == $name)) | .[0]) as $host |
   select($host == null or $host.machine.type != null) |
-  $cloudflare + {"group": ($host.machine.name // $name),
+  $cloudflare + {"group": ($host.machine.location // $name),
    "href": ("https://one.dash.cloudflare.com/" + $infra.cloudflare.account_id + "/networks/connectors/cloudflare-tunnels/cfd_tunnel/" + .value),
    "widget": ($cloudflare.widget + {"accountid": $infra.cloudflare.account_id, "tunnelid": .value})}
 ] as $tunnels |

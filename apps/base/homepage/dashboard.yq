@@ -1,8 +1,5 @@
 load(strenv(HOMELAB_INVENTORY)).machines as $machines |
 ($machines | to_entries |
-  map(select(.value.type != null) | {"key": .value.name, "value": .value.network}) |
-  from_entries) as $host_sites |
-($machines | to_entries |
   map(select(.value.type != null) | {"key": .value.location, "value": .value.name}) |
   from_entries) as $host_names |
 (map(.cluster) | unique) as $cluster_names |
@@ -43,12 +40,19 @@ map(
   # Clusters cards show placement; widgets stay on Home.
   with(select($route.clusterView == true); del(.widget, .widgets)) |
   .location = $cluster |
-  with(select(.tab == "Home" and ($route.clusterGroups | length) == 1);
-    ($route.clusterGroups[0] | split("/")) as $placement |
+  with(select($route.clusterView or ($route.clusterGroups | length) == 1);
+    ((if $route.clusterView then .group else $route.clusterGroups[0] end) | split("/")) as $placement |
     $machines[$placement[1]].name as $host_name |
+    (($placement | join("-")) + ")") as $qualifier |
     (.name | split(" (")) as $name_parts |
-    with(select($host_name != null and $name_parts[-1] == (($placement | join("-")) + ")"));
-      .name = ($name_parts[0:-1] | join(" (")) | .location = $host_name))
+    with(select($route.clusterView);
+      .name = ($name_parts | map(select(. != $qualifier)) | join(" ("))) |
+    with(select($route.clusterView == false and $host_name != null);
+      if $name_parts[-1] == $qualifier then
+        .name = ($name_parts[0:-1] | join(" (")) | .location = $host_name
+      else
+        .name = ($name_parts | map(with(select(. == $qualifier); . = $host_name + ")")) | join(" ("))
+      end))
 ) as $applications |
 [load(strenv(SERVICES)) | .[] | to_entries | .[] |
   .key as $group | .value[] | to_entries | .[] |
@@ -56,7 +60,7 @@ map(
   .value + {"group": $group, "name": .key,
     "location": ($host_names[$location] // $location),
     "tab": (if ($cluster_names | any_c(. == $group)) then "Clusters"
-      elif $host_sites[$group] != null then "Servers" else "Home" end)}] as $external |
+      elif $host_names[$group] != null then "Servers" else "Home" end)}] as $external |
 # An app's routes collapse into one card. Homepage finds cards by group and
 # name, so same-named services elsewhere keep their location in the name.
 ($external + $applications) | unique_by(.tab + "/" + .group + "/" + .name + "/" + .location) |
@@ -76,9 +80,7 @@ sort_by(.tab, .group, .weight, (.name | downcase)) |
 group_by(.tab) |
 # Homepage shows nested groups in file order, so Overview goes first.
 map(.[0].tab as $tab | {($tab): (group_by(.group) |
-  (if $tab == "Servers" then sort_by($host_sites[.[0].group], (.[0].group | downcase))
+  (if $tab == "Servers" then sort_by(.[0].group)
   else map(select(.[0].group == "Overview")) + map(select(.[0].group != "Overview")) end) |
   map(.[0].group as $group |
-    (if $tab == "Servers" then $group + " (" + ($host_sites[$group] | upcase) + ")"
-    else $group end) as $label |
-    {($label): map(.name as $name | del(.name, .group, .tab) | {($name): .})}))})
+    {($group): map(.name as $name | del(.name, .group, .tab) | {($name): .})}))})
