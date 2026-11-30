@@ -31,16 +31,14 @@ spec:
       extraEnv:
         APP_DOMAIN: app.invalid
         AUTH_LOCAL_LOGIN_ENABLED: "false"
+        DB_HOST: sure-database-rw
         OIDC_BUTTON_LABEL: Sign In With Pocket ID
         OIDC_ISSUER: https://${identity_host}
         OIDC_REDIRECT_URI: https://app.invalid/auth/openid_connect/callback
+        PGSSLMODE: require
+        POSTGRES_DB: sure
         TZ: ${time_zone}
       extraEnvVars:
-        - name: DATABASE_URL
-          valueFrom:
-            secretKeyRef:
-              name: sure-database-app
-              key: uri
         - name: OIDC_CLIENT_ID
           valueFrom:
             secretKeyRef:
@@ -51,6 +49,16 @@ spec:
             secretKeyRef:
               name: sure
               key: OIDC_CLIENT_SECRET
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: sure-database
+              key: password
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: sure-database
+              key: username
       settings:
         ONBOARDING_STATE: closed
     redisOperator:
