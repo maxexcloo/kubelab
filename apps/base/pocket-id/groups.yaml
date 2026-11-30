@@ -87,6 +87,7 @@ spec:
     - Create
     - LateInitialize
     - Observe
+    - Update
   forProvider:
     expectedResponseCheck:
       logic: .payload.body as $wanted | ((.response.body.name == $wanted.name and .response.body.friendlyName == $wanted.friendlyName) or any(.response.body.data[]?; .name == $wanted.name and .friendlyName == $wanted.friendlyName))
@@ -104,6 +105,10 @@ spec:
         url: .payload.baseUrl
       - action: OBSERVE
         url: .payload.baseUrl + "?pagination%5Blimit%5D=100"
+      - action: UPDATE
+        body: .payload.body
+        method: POST
+        url: .payload.baseUrl
     payload:
       baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
       body: '{"friendlyName":"Administrators","name":"administrators"}'
