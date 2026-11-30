@@ -17,30 +17,27 @@ load(strenv(INFRASTRUCTURE)) as $infra |
   }
 ] as $hosts |
 ($hosts[] as $host ireduce ({}; .[$host.network][$host.key] = $host)) as $host_index |
-# Only host management and monitoring appear on Servers; apps keep their categories.
 # Grouped providers and services become Home cards; widgets default to the card's URL.
 (([$providers[] | select(.group != null) |
   {"description": .description, "icon": .icon, "name": .name, "group": .group,
     "href": .url, "siteMonitor": .url} + pick(["widget"])] +
  [$hosts[] | select(.machine.type != null) | . as $host |
   (.machine.services // {}) | to_entries[] |
-  # A grouped management panel also appears in its Home group.
   select(.value.group != null or (.key != "management" and (.value.description != null or .value.icon != null))) |
   ("homelab://" + $host.network + "/" + $host.key + "/" + .key) as $reference |
   {"description": .value.description, "icon": .value.icon, "name": (.value.name // .key), "group": (.value.group // "Infrastructure"),
     "href": $reference, "siteMonitor": (.value.siteMonitor // $reference)} + (.value | pick(["widget"]))]) |
 map(with(select(.widget != null); .widget = {"url": .href} + .widget)) |
 [.[] |
-  (., (select(.group != "Servers" and (.href | test("^homelab://[^/]+/[^/]+/management$"))) | . + {"group": "Servers"})) |
+  (., (select(.group != "Servers" and (.href | test("^homelab://"))) | . + {"group": "Servers"})) |
   with(select(.href | test("^homelab://"));
     (.href | sub("^homelab://"; "") | split("/")) as $reference |
     $host_index[$reference[0]][$reference[1]] as $host |
-    with(select(.group != "Servers");
-      .description = (.description + " • " + $host.machine.location) |
-      (.name | split(" (")) as $name_parts |
-      with(select($name_parts[-1] == ($host.machine.name + ")"));
-        .name = ($name_parts[0:-1] | join(" (")))) |
-    with(select(.group == "Servers"); .group = $host.machine.location))]) as $existing |
+    with(select(.group != "Servers"); .description = (.description + " • " + $host.machine.location)) |
+    with(select(.group == "Servers"); .group = $host.machine.location) |
+    (.name | split(" (")) as $name_parts |
+    with(select($name_parts[-1] == ($host.machine.name + ")"));
+      .name = ($name_parts[0:-1] | join(" ("))))]) as $existing |
 # Grouped services own their management cards; other hosts get their own.
 [$hosts[] | select(.machine.type != null and .machine.services.management != null) |
   select(.reference as $reference | $existing | any_c(.href == $reference) | not) |

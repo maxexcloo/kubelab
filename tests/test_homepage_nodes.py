@@ -115,7 +115,7 @@ class HomepageNodesTests(HomepageDashboardFixture, unittest.TestCase):
         storage = groups["mbk-saturn"]
         # Larger cards lead: TrueNAS adds pool rows to its widget.
         self.assertEqual(
-            list(storage), ["TrueNAS", "Beszel", "Cloudflare", "Tailscale"]
+            list(storage), ["TrueNAS", "Beszel", "Cloudflare", "Tailscale", "Netboot"]
         )
         self.assertEqual(
             storage["Cloudflare"]["widget"]["fields"], ["origin_ip", "status"]
@@ -287,6 +287,19 @@ class HomepageNodesTests(HomepageDashboardFixture, unittest.TestCase):
         )
         self.assertIn("Reader", self.groups("Clusters")["mbk/venus"][0])
         self.assertIn("Reader", self.groups("Clusters")["mbk/saturn"][0])
+        for server in ("mbk-venus", "mbk-saturn"):
+            self.assertTrue(
+                any("Reader" in card for card in self.groups("Servers")[server])
+            )
+        self.assertNotIn(
+            "Waiting",
+            {
+                name
+                for cards in self.groups("Servers").values()
+                for card in cards
+                for name in card
+            },
+        )
         queries = [json.loads(line) for line in self.queries.read_text().splitlines()]
         self.assertTrue(any(query[-1] == "app in (reader,feeds)" for query in queries))
         self.placements.write_text(json.dumps({"reader": ["renamed"], "waiting": []}))
