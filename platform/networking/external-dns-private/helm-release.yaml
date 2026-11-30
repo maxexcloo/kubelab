@@ -10,7 +10,7 @@ spec:
     txtOwnerId: kubelab-${cluster_name}-private
     domainFilters:
       - ${public_domain}
-      - ${cluster_name}.excloo.dev
+      - excloo.dev
     managedRecordTypes:
       - CNAME
     nodeSelector:
