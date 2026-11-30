@@ -65,7 +65,7 @@ spec:
         DOMAIN_CLIENT: https://app.invalid
         DOMAIN_SERVER: https://app.invalid
         ENDPOINTS: custom
-        OPENID_ADMIN_ROLE: all_services
+        OPENID_ADMIN_ROLE: administrators
         OPENID_ADMIN_ROLE_PARAMETER_PATH: groups
         OPENID_ADMIN_ROLE_TOKEN_KIND: id
         OPENID_AUTO_REDIRECT: "true"

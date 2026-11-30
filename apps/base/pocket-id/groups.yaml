@@ -1,7 +1,7 @@
 apiVersion: http.m.crossplane.io/v1alpha2
 kind: Request
 metadata:
-  name: pocket-id-group-all-services
+  name: pocket-id-group-all-apps
 spec:
   managementPolicies:
     - Create
@@ -31,14 +31,14 @@ spec:
         url: .payload.baseUrl
     payload:
       baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
-      body: '{"friendlyName":"All Services","name":"all_services"}'
+      body: '{"friendlyName":"All Apps","name":"all_apps"}'
     secretInjectionConfigs:
       - keyMappings:
           - missingFieldStrategy: preserve
-            responseJQ: if .body.id then .body.id else first(.body.data[]? | select(.name == "all_services") | .id) end
+            responseJQ: if .body.id then .body.id else first(.body.data[]? | select(.name == "all_apps") | .id) end
             secretKey: id
         secretRef:
-          name: pocket-id-group-all-services
+          name: pocket-id-group-all-apps
           namespace: pocket-id
   providerConfigRef:
     kind: ClusterProviderConfig
@@ -47,7 +47,7 @@ spec:
 apiVersion: http.m.crossplane.io/v1alpha2
 kind: Request
 metadata:
-  name: pocket-id-group-all-services-details
+  name: pocket-id-group-all-apps-details
 spec:
   managementPolicies:
     - LateInitialize
@@ -73,7 +73,40 @@ spec:
         url: .payload.baseUrl + "/" + .payload.body.id
     payload:
       baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
-      body: '{"friendlyName":"All Services","id":"{{ pocket-id-group-all-services:pocket-id:id }}","name":"all_services"}'
+      body: '{"friendlyName":"All Apps","id":"{{ pocket-id-group-all-apps:pocket-id:id }}","name":"all_apps"}'
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: pocket-id
+---
+apiVersion: http.m.crossplane.io/v1alpha2
+kind: Request
+metadata:
+  name: pocket-id-group-administrators
+spec:
+  managementPolicies:
+    - Create
+    - LateInitialize
+    - Observe
+  forProvider:
+    expectedResponseCheck:
+      logic: .payload.body as $wanted | ((.response.body.name == $wanted.name and .response.body.friendlyName == $wanted.friendlyName) or any(.response.body.data[]?; .name == $wanted.name and .friendlyName == $wanted.friendlyName))
+      type: CUSTOM
+    headers:
+      Content-Type:
+        - application/json
+      User-Agent:
+        - kubelab-crossplane/1.0
+      X-API-Key:
+        - "{{ pocket-id:pocket-id:STATIC_API_KEY }}"
+    mappings:
+      - action: CREATE
+        body: .payload.body
+        url: .payload.baseUrl
+      - action: OBSERVE
+        url: .payload.baseUrl + "?pagination%5Blimit%5D=100"
+    payload:
+      baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
+      body: '{"friendlyName":"Administrators","name":"administrators"}'
   providerConfigRef:
     kind: ClusterProviderConfig
     name: pocket-id

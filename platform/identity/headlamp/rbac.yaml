@@ -27,5 +27,5 @@ roleRef:
   name: view
 subjects:
   - kind: Group
-    name: pocket-id:all_services
+    name: pocket-id:all_apps
     apiGroup: rbac.authorization.k8s.io
