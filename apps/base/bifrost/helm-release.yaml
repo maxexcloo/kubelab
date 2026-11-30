@@ -480,13 +480,11 @@ spec:
             fallbacks:
               - model: mimo-v2.6-pro
                 provider: opencode-go
-              - model: xiaomi/mimo-v2.6-pro
-                provider: openrouter
             priority: 8
             scope: global
             targets:
-              - provider: xiaomi
-                model: mimo-v2.6-pro
+              - provider: openrouter
+                model: xiaomi/mimo-v2.6-pro
                 weight: 1.0
           - id: cloud-mimo-flash
             name: Cloud MiMo Flash
@@ -495,13 +493,11 @@ spec:
             fallbacks:
               - model: mimo-v2.6-flash
                 provider: opencode-go
-              - model: xiaomi/mimo-v2.6-flash
-                provider: openrouter
             priority: 9
             scope: global
             targets:
-              - provider: xiaomi
-                model: mimo-v2.6-flash
+              - provider: openrouter
+                model: xiaomi/mimo-v2.6-flash
                 weight: 1.0
         virtualKeys:
           - id: antigravity
@@ -606,10 +602,6 @@ spec:
                 provider: refuseless
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - &xiaomi
-                provider: xiaomi
-                allowed_models: ["*"]
-                key_ids: ["*"]
           - id: karakeep
             name: Karakeep
             value: env.VIRTUAL_KEY_KARAKEEP
@@ -654,7 +646,6 @@ spec:
                     z-ai/glm-5.3-flash,
                   ]
               - *refuseless
-              - *xiaomi
           - id: opencode
             name: OpenCode
             value: env.VIRTUAL_KEY_OPENCODE
@@ -695,8 +686,6 @@ spec:
                     z-ai/glm-5.3-flash,
                   ]
               - *refuseless
-              - <<: *xiaomi
-                allowed_models: [mimo-v2.6-flash, mimo-v2.6-pro]
           # The owner's personal key for LibreChat's restricted MCP servers.
           - id: owner
             name: Owner
@@ -764,9 +753,6 @@ spec:
                 allowed_models: ["*"]
                 key_ids: ["*"]
               - provider: refuseless
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: xiaomi
                 allowed_models: ["*"]
                 key_ids: ["*"]
           - id: sure
@@ -1086,16 +1072,6 @@ spec:
               value: env.REFUSELESS_API_KEY
           network_config:
             base_url: https://api.refuseless.com
-        xiaomi:
-          custom_provider_config:
-            base_provider_type: openai
-          keys:
-            - name: xiaomi
-              models: ["*"]
-              value: env.XIAOMI_API_KEY
-          network_config:
-            # Bifrost appends /v1/chat/completions, so the base URL stops at the host.
-            base_url: https://api.xiaomimimo.com
     storage:
       persistence:
         existingClaim: data
