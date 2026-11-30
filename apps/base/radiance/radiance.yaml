@@ -103,12 +103,8 @@ models:
   kromoss-bf16dit:
     model: /models/radiance/.v2/kromoss-bf16dit.rad
     tp: 1
-    max-lora-rank: 64
-    max-loras: 1
-  kromoss-opd-priming-bf16dit:
-    model: /models/radiance/.v2/kromoss-opd-priming-bf16dit.rad
-    tp: 1
-    max-lora-rank: 64
+    # The DMD2 recipe uses a fixed rank-128 adapter.
+    max-lora-rank: 128
     max-loras: 1
   minimax-h3-i8:
     model: /models/radiance/.v2/minimax-h3-i8.rad
