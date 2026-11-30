@@ -1,7 +1,7 @@
 apiVersion: automation.excloo.dev/v1alpha1
 kind: CloudflareAccessApplication
 metadata:
-  name: actual-budget
+  name: sure
 spec:
-  hostname: app.invalid
-  name: Actual Budget
+  hostname: budget.excloo.com
+  name: Sure
