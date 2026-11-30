@@ -1,0 +1,78 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sure
+resources:
+  - external-secrets.yaml
+  - helm-release.yaml
+  - namespace.yaml
+  - network-policy.yaml
+  - pocket-id.yaml
+  - route.yaml
+  - source.yaml
+  - storage.yaml
+components:
+  - ../../../platform/backups/credentials
+  - ../../../platform/backups/files
+  - ../../../platform/databases/postgres-minimal
+  - ../../components/default-deny
+  - ../../components/private-dns
+patches:
+  - path: backup.yaml
+  - target:
+      kind: Role
+      name: state-backup
+    patch: |-
+      - op: replace
+        path: /rules/0/resourceNames/0
+        value: sure-web
+replacements:
+  - source:
+      kind: HelmRelease
+      fieldPath: spec.chart.spec.sourceRef.namespace
+    targets:
+      - select:
+          kind: HelmRepository
+        fieldPaths:
+          - metadata.namespace
+  - source:
+      kind: HTTPRoute
+      fieldPath: spec.hostnames.0
+    targets:
+      - select:
+          kind: HelmRelease
+        fieldPaths:
+          - spec.values.rails.extraEnv.APP_DOMAIN
+      - select:
+          kind: PrivateDNSRecord
+        fieldPaths:
+          - spec.hostname
+      - select:
+          kind: HelmRelease
+        fieldPaths:
+          - spec.values.rails.extraEnv.OIDC_REDIRECT_URI
+        options: &host
+          delimiter: /
+          index: 2
+      - select:
+          kind: HTTPRoute
+        fieldPaths:
+          - metadata.annotations.[gethomepage.dev/href]
+        options: *host
+      - select:
+          kind: PocketIDClient
+        fieldPaths:
+          - spec.client.callbackURLs.0
+          - spec.client.launchURL
+        options: *host
+  - source:
+      kind: HTTPRoute
+      fieldPath: metadata.annotations.[gethomepage.dev/icon]
+    targets:
+      - select:
+          kind: PocketIDClient
+        fieldPaths:
+          - spec.client.icon
+        options:
+          create: true
+transformers:
+  - ../../transformers/cluster-scoped

@@ -39,6 +39,7 @@ resources:
   - ../../base/songmirror
   - ../../base/studio
   - ../../base/studio-upscale
+  - ../../base/sure
   - ../../base/trcc
   - ../../base/unifi-network-mcp
   - ../../base/unifi-network-mcp-read

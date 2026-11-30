@@ -59,23 +59,27 @@ class AppSettingsTests(unittest.TestCase):
                     and item["metadata"]["namespace"] == namespace
                 )
                 values = release["spec"]["values"]
-                affinity = values["defaultPodOptions"]["affinity"]
-                rules = affinity["podAffinity"][
-                    "requiredDuringSchedulingIgnoredDuringExecution"
-                ]
-                with self.subTest(namespace=namespace):
-                    self.assertTrue(
-                        any(
-                            rule["topologyKey"] == "kubernetes.io/hostname"
-                            and rule["labelSelector"]["matchLabels"].get(
-                                "cnpg.io/instanceRole"
+                chart = release["spec"].get("chart", {}).get("spec", {}).get("chart")
+                workloads = (
+                    ("web", "worker") if chart == "sure" else ("defaultPodOptions",)
+                )
+                for workload in workloads:
+                    rules = values[workload]["affinity"]["podAffinity"][
+                        "requiredDuringSchedulingIgnoredDuringExecution"
+                    ]
+                    with self.subTest(namespace=namespace, workload=workload):
+                        self.assertTrue(
+                            any(
+                                rule["topologyKey"] == "kubernetes.io/hostname"
+                                and rule["labelSelector"]["matchLabels"].get(
+                                    "cnpg.io/instanceRole"
+                                )
+                                == "primary"
+                                and "namespaces" not in rule
+                                and "namespaceSelector" not in rule
+                                for rule in rules
                             )
-                            == "primary"
-                            and "namespaces" not in rule
-                            and "namespaceSelector" not in rule
-                            for rule in rules
                         )
-                    )
 
     def test_owned_probe_timing_policy(self):
         for cluster in CLUSTERS:
