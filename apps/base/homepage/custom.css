@@ -1,7 +1,11 @@
 /* Theme */
 :root {
   --homepage-card-bg: rgba(0, 0, 0, 0.15);
+  /* Homepage's own card padding (p-1); the title row sits inside it. */
+  --homepage-card-padding: 0.25rem;
   --homepage-card-radius: 15px;
+  --homepage-edge: 0.75rem;
+  --homepage-tag-height: 0.875rem;
 }
 /* Typography */
 html,
@@ -38,13 +42,40 @@ body {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
-/* Centre Homepage's status dot on the title row. */
+/* Status: Homepage's dot on the title row's right edge, centred below the
+   location tag when the card has one. */
 .service-title {
   position: relative;
 }
 .service-tags {
   align-items: center;
   bottom: 0;
+}
+.service-card:has(> .service-locations) .service-tags {
+  margin: 0 !important;
+  right: calc(var(--homepage-edge) - var(--homepage-card-padding));
+  top: calc(var(--homepage-tag-height) - var(--homepage-card-padding));
+}
+.service-card:has(> .service-locations) :is(.k8s-status, .site-monitor-status) {
+  padding: 0 !important;
+}
+/* Location tags hang from the card's top edge. */
+.service-locations {
+  display: flex;
+  gap: 0.25rem;
+  position: absolute;
+  right: var(--homepage-edge);
+  top: 0;
+  z-index: 20;
+}
+.service-location {
+  background-color: var(--homepage-card-bg);
+  border-radius: 0 0 3px 3px;
+  color: rgb(var(--color-300));
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: var(--homepage-tag-height);
+  padding: 0 0.5rem;
 }
 /* Widgets */
 .service-block {
