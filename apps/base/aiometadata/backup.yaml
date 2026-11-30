@@ -21,6 +21,7 @@ spec:
         spec:
           automountServiceAccountToken: false
           restartPolicy: Never
+          serviceAccountName: default
           initContainers:
             - name: restic
               image: docker.io/restic/restic:0.20.0
