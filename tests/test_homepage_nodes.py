@@ -110,7 +110,7 @@ class HomepageNodesTests(HomepageDashboardFixture, unittest.TestCase):
         self.assertEqual(list(groups["Overview"])[-1], "TrueNAS")
         self.assertEqual(
             groups["Smart Home"]["Home Assistant"]["description"],
-            "Smart Home & Automations • Luna",
+            "Smart Home & Automations • mbk-luna",
         )
         storage = groups["Saturn (MBK)"]
         # Larger cards lead: TrueNAS adds pool rows to its widget.
