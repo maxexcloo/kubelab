@@ -1,0 +1,122 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: sure
+spec:
+  interval: 30m
+  releaseName: sure
+  chart:
+    spec:
+      chart: sure
+      sourceRef:
+        kind: HelmRepository
+        name: sure
+        namespace: flux-system
+      version: 0.7.6-hotfix.2
+  values:
+    cnpg:
+      enabled: false
+      cluster:
+        enabled: false
+    migrations:
+      strategy: initContainer
+      initContainer:
+        command: [bash, -ec]
+        args: bundle exec rails db:prepare
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
+    rails:
+      existingSecret: sure
+      extraEnv:
+        APP_DOMAIN: app.invalid
+        AUTH_LOCAL_LOGIN_ENABLED: "false"
+        OIDC_BUTTON_LABEL: Sign In With Pocket ID
+        OIDC_ISSUER: https://${identity_host}
+        OIDC_REDIRECT_URI: https://app.invalid/auth/openid_connect/callback
+        TZ: ${time_zone}
+      extraEnvVars:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: sure-database-app
+              key: uri
+        - name: OIDC_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: sure
+              key: OIDC_CLIENT_ID
+        - name: OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: sure
+              key: OIDC_CLIENT_SECRET
+      settings:
+        ONBOARDING_STATE: closed
+    redisOperator:
+      enabled: false
+      managed:
+        enabled: false
+    redisSimple:
+      enabled: true
+      image:
+        tag: 7.2.14-alpine
+      persistence:
+        enabled: true
+        storageClass: local-path
+    web:
+      affinity: &databaseAffinity
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  cnpg.io/instanceRole: primary
+              topologyKey: kubernetes.io/hostname
+      extraVolumeMounts: &storageMounts
+        - name: storage
+          mountPath: /rails/storage
+      extraVolumes: &storageVolumes
+        - name: storage
+          persistentVolumeClaim:
+            claimName: data
+    worker:
+      affinity: *databaseAffinity
+      extraVolumeMounts: *storageMounts
+      extraVolumes: *storageVolumes
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: sure-redis
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: sure-redis
+              spec:
+                strategy:
+                  type: Recreate
+                template:
+                  spec:
+                    nodeSelector:
+                      node.excloo.dev/network: internal
+                    containers:
+                      - name: redis
+                        securityContext:
+                          allowPrivilegeEscalation: false
+                          capabilities:
+                            drop:
+                              - ALL
+          - target:
+              kind: PersistentVolumeClaim
+              name: sure-redis
+            patch: |-
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: sure-redis
+                annotations:
+                  groupPattern: "1000"
+                  permPattern: "0700"
+                  userPattern: "1000"
