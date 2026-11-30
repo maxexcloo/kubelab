@@ -100,14 +100,44 @@ models:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 2
     tp-wire: wht6
+  kromoss-bf16dit:
+    model: /models/radiance/.v2/kromoss-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
+  kromoss-opd-priming-bf16dit:
+    model: /models/radiance/.v2/kromoss-opd-priming-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
   minimax-h3-i8:
     model: /models/radiance/.v2/minimax-h3-i8.rad
     tp: 2
     max-lora-rank: 16
     max-loras: 1
     vision-tower-placement: ram
+  moss-image-base-bf16dit:
+    model: /models/radiance/.v2/moss-image-base-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
+  moss-image-mix-v2-bf16dit:
+    model: /models/radiance/.v2/moss-image-mix-v2-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
+  moss-image-realism-stable-yogi-v2-bf16dit:
+    model: /models/radiance/.v2/moss-image-realism-stable-yogi-v2-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
   moss-image-sft-bf16dit:
     model: /models/radiance/.v2/moss-image-sft-bf16dit.rad
+    tp: 1
+    max-lora-rank: 64
+    max-loras: 1
+  moss-image-sft-turbo-bf16dit:
+    model: /models/radiance/.v2/moss-image-sft-turbo-bf16dit.rad
     tp: 1
     max-lora-rank: 64
     max-loras: 1
