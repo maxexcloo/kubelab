@@ -36,6 +36,18 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: studio
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: sure
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: sure
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - web
+                  - worker
       ports:
         - port: 8080
     - from:

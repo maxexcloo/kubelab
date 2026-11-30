@@ -769,6 +769,14 @@ spec:
               - provider: xiaomi
                 allowed_models: ["*"]
                 key_ids: ["*"]
+          - id: sure
+            name: Sure
+            value: env.VIRTUAL_KEY_SURE
+            disable_content_logging: true
+            provider_configs:
+              - provider: local
+                allowed_models: [*qwen-27b-iq4r]
+                key_ids: ["*"]
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
       # only this pod through their network policies.
       mcp:
