@@ -54,6 +54,7 @@ endpoints:
       mode: bypass
       ask:
         - executeToolCode_mcp_changes
+        - executeToolCode_mcp_github-changes
   custom:
     # Each section lists the models Bifrost serves for its x-bf-model-provider. Cloud and Local
     # list the alias groups, and Claude, Gemini, GPT and Grok use CLIProxyAPI through Bifrost.
