@@ -294,7 +294,7 @@ mcpServers:
   changes:
     type: streamable-http
     chatMenu: false
-    description: Read and change Actual Budget, Home Assistant, Immich, Karakeep, LaraPaper and UniFi Network.
+    description: Read and change Actual Budget, GitHub, Home Assistant, Immich, Karakeep, LaraPaper and UniFi Network.
     requiresOAuth: false
     startup: false
     title: Changes
@@ -306,21 +306,6 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{CHANGES_API_KEY}}"
-  github-changes:
-    type: streamable-http
-    chatMenu: false
-    description: Manage repositories, issues, pull requests and other GitHub resources.
-    requiresOAuth: false
-    startup: false
-    title: GitHub Changes
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/github-changes
-    customUserVars:
-      GITHUB_CHANGES_API_KEY:
-        description: Your personal Bifrost virtual key authorised for GitHub changes.
-        sensitive: true
-        title: Personal API Key
-    headers:
-      x-bf-vk: "{{GITHUB_CHANGES_API_KEY}}"
   github-read:
     type: streamable-http
     chatMenu: false
