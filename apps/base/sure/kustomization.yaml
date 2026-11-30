@@ -17,7 +17,6 @@ components:
   - ../../../platform/backups/files
   - ../../../platform/databases/postgres-minimal
   - ../../components/default-deny
-  - ../../components/private-dns
 patches:
   - path: backup.yaml
   - target:
@@ -83,16 +82,6 @@ replacements:
           - spec.client.callbackURLs.0
           - spec.client.launchURL
         options: *host
-  - source:
-      kind: HTTPRoute
-      name: sure-alias
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: PrivateDNSRecord
-          name: sure
-        fieldPaths:
-          - spec.hostname
   - source:
       kind: HTTPRoute
       name: sure
