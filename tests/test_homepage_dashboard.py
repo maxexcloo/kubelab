@@ -69,7 +69,23 @@ class HomepageDashboardTests(HomepageDashboardFixture, unittest.TestCase):
             {"Syncthing (Saturn)", "Syncthing (Taco)"},
         )
         cluster_cards = self.groups("Clusters")["mbk/taco"]
-        self.assertIn("Syncthing (mbk-taco)", cluster_cards[0])
+        self.assertIn("Syncthing", cluster_cards[0])
+
+    def test_external_route_keeps_its_access_qualifier(self):
+        private = route("OpenSpeedTest (syd-neptune)")
+        public = route("OpenSpeedTest (syd-neptune) (External)")
+        for endpoint in (private, public):
+            endpoint["metadata"]["namespace"] = "openspeedtest"
+        self.placements.write_text(json.dumps({"openspeedtest": ["neptune"]}))
+        self.write_routes([private, public])
+        result = self.render(HOMEPAGE_CLUSTER="syd")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("OpenSpeedTest (Neptune) (External)", self.services())
+        cluster_cards = self.groups("Clusters")["syd/neptune"]
+        self.assertEqual(
+            {name for card in cluster_cards for name in card},
+            {"OpenSpeedTest", "OpenSpeedTest (External)"},
+        )
 
     def test_route_widget_and_status_selector(self):
         library = route(
@@ -152,22 +168,22 @@ class HomepageDashboardTests(HomepageDashboardFixture, unittest.TestCase):
             for name, cards in self.groups().items()
         }
         for label, endpoint in [
-            ("First (LAB)", "first.lab.example.net:9090"),
-            ("Second (LAB)", "renamed.lab.example.net:9443"),
+            ("lab-first", "first.lab.example.net:9090"),
+            ("lab-renamed", "renamed.lab.example.net:9443"),
         ]:
             panel = groups[label]["Example Console"]
             self.assertEqual(panel["href"], f"https://{endpoint}")
             self.assertEqual(panel["description"], "Host Administration")
             self.assertEqual(panel["icon"], "example-console")
-        self.assertEqual(groups["First (LAB)"]["Beszel"]["icon"], "sh-beszel")
+        self.assertEqual(groups["lab-first"]["Beszel"]["icon"], "sh-beszel")
         self.assertEqual(
-            groups["First (LAB)"]["Beszel"]["description"], "System Monitoring"
+            groups["lab-first"]["Beszel"]["description"], "System Monitoring"
         )
         self.assertEqual(
             groups["Infrastructure"]["Netboot"]["href"],
             "http://storage.mbk.example.net:31010",
         )
-        self.assertEqual(groups["Saturn (MBK)"]["TrueNAS"]["widget"]["type"], "truenas")
+        self.assertEqual(groups["mbk-saturn"]["TrueNAS"]["widget"]["type"], "truenas")
 
 
 if __name__ == "__main__":
