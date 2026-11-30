@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: aiometadata
 resources:
+  - backup.yaml
   - external-secrets.yaml
   - namespace.yaml
   - network-policy.yaml
@@ -11,16 +12,15 @@ components:
   - ../../components/application
   - ../../components/default-deny
   - ../../../platform/backups/credentials
-  - ../../../platform/backups/files
   - ../../components/private-dns
+configMapGenerator:
+  - name: state-backup
+    files:
+      - backup.py
 patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-  - path: backup.yaml
-    target:
-      kind: CronJob
-      name: state-backup
 replacements:
   - source:
       kind: HelmRelease
