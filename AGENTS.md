@@ -13,6 +13,9 @@
   Renaming a 1Password item is a coordinated change: rename it in
   1Password and every reference together.
   Keep Kubernetes resource identities independent of item titles.
+- Declare every field read from a Kubelab-managed 1Password item through a
+  reference the reconciler discovers. The reconciler creates missing items and
+  fields. Leave externally issued credentials empty until they are supplied.
 - Publish generated credentials to 1Password with PushSecrets. Confidential
   PocketIDClients name the item that receives their generated
   `oidc-client-secret`; never copy client secrets by hand. Each PocketIDClient
