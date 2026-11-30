@@ -24,7 +24,7 @@ spec:
               spec:
                 managementPolicies: [Create, Delete, LateInitialize, Observe]
                 forProvider:
-                  # A key exists while a successful list shows its name; failed lists change nothing.
+                  # Only a complete, successful list can establish that a key is absent.
                   expectedResponseCheck:
                     logic: "true"
                     type: CUSTOM
@@ -35,6 +35,7 @@ spec:
                     logic: |-
                       .payload.body.name as $name |
                       .response.statusCode == 200
+                      and .response.body.has_more == false
                       and (.response.body.data | type) == "array"
                       and (any(.response.body.data[]; .name == $name) | not)
                     type: CUSTOM
