@@ -23,15 +23,40 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          fetch-depth: 2
           persist-credentials: false
+      - name: Verify Studio Release Images
+        if: >-
+          github.event_name == 'pull_request' && github.base_ref == 'main' &&
+          github.head_ref == 'studio-release' && github.event.pull_request.head.repo.full_name == github.repository
+        id: studio
+        shell: bash
+        run: |
+          images="$(python scripts/studio_release_images.py HEAD^1 HEAD)"
+          if [[ -z "$images" ]]; then
+            exit 0
+          fi
+          git diff --check HEAD^1 HEAD
+          rendered_images="$(kubectl kustomize apps/overlays/syd --load-restrictor LoadRestrictionsNone | yq -rN '
+            select(.kind == "HelmRelease") | .spec.values.controllers[]?.containers[]?.image |
+            select(.repository != null and .tag != null) | .repository + ":" + .tag
+          ')"
+          while IFS= read -r image; do
+            grep -Fxq -- "$image" <<< "$rendered_images"
+            docker buildx imagetools inspect "$image" --format '{{.Manifest.Digest}}'
+          done <<< "$images"
+          echo "verified=true" >> "$GITHUB_OUTPUT"
       - name: Set Up Shared Tools & Tasks
+        if: steps.studio.outputs.verified != 'true'
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
           project-tools: true
           tools: actionlint gh hk jq node@24 npm:renovate oxfmt python ruff shellcheck yq
       - name: Run Checks
+        if: steps.studio.outputs.verified != 'true'
         run: mise run check
       - name: Render Homepage Services From Homelab
+        if: steps.studio.outputs.verified != 'true'
         run: mise run check:homelab
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: monitoring

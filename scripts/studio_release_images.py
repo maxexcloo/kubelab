@@ -1,0 +1,53 @@
+"""List the new images when a change contains only Studio release tags."""
+
+import re
+import subprocess
+import sys
+
+STUDIO = "apps/base/studio/helm-release.yaml"
+IMAGES = {
+    STUDIO: b"ghcr.io/maxexcloo/studio",
+    "apps/base/comfyui/helm-release.yaml": b"ghcr.io/maxexcloo/studio-worker",
+}
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def release_images(base, head):
+    diff = ("--no-renames", base, head)
+    changed = git("diff", "--name-only", "-z", *diff).decode(errors="surrogateescape")
+    paths = set(changed.split("\0")) - {""}
+    if STUDIO not in paths or paths - IMAGES.keys() or git("diff", "--summary", *diff):
+        return []
+
+    tags = {}
+    for path in sorted(paths):
+        repository = IMAGES[path]
+        pattern = re.compile(
+            rb"(?m)^([ ]+)repository: "
+            + re.escape(repository)
+            + rb"\n\1tag: ([0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*\.[1-9][0-9]*)$"
+        )
+        previous = git("show", f"{base}:{path}")
+        current = git("show", f"{head}:{path}")
+        matches = list(pattern.finditer(previous))
+        updates = list(pattern.finditer(current))
+        if len(matches) != 1 or len(updates) != 1:
+            return []
+
+        start, end = matches[0].span(2)
+        tag = updates[0][2]
+        if current != previous[:start] + tag + previous[end:]:
+            return []
+        tags[repository] = tag
+
+    if len(set(tags.values())) != 1:
+        return []
+    return [f"{repo.decode()}:{tag.decode()}" for repo, tag in tags.items()]
+
+
+if __name__ == "__main__":
+    for image in release_images(*sys.argv[1:]):
+        print(image)
