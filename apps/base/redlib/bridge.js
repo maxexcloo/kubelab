@@ -1,8 +1,8 @@
-const studioOrigin = document.currentScript.dataset.studioOrigin;
+const studioOrigins = document.currentScript.dataset.studioOrigins.split(" ");
 
 window.addEventListener("message", (event) => {
   if (
-    event.origin !== studioOrigin ||
+    !studioOrigins.includes(event.origin) ||
     event.source !== window.parent ||
     event.data?.type !== "studio:redlib:identify"
   )
@@ -12,6 +12,6 @@ window.addEventListener("message", (event) => {
   )?.[1];
   window.parent.postMessage(
     { type: "studio:redlib:post", postId: postId?.toLowerCase() ?? null },
-    studioOrigin,
+    event.origin,
   );
 });

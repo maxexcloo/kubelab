@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { createServer, request } from "node:http";
 
 const upstream = new URL(process.env.REDLIB_UPSTREAM);
-const studioOrigin = new URL(process.env.STUDIO_ORIGIN).origin;
+const studioOrigins = [process.env.STUDIO_ORIGIN, process.env.STUDIO_ALIAS_ORIGIN]
+  .map((value) => new URL(value).origin)
+  .join(" ");
 const bridgePath = "/_studio/redlib.js";
 const bridge = readFileSync(new URL("./bridge.js", import.meta.url));
-const script = `<script src="${bridgePath}" data-studio-origin="${studioOrigin}" defer></script>`;
-const framePolicy = `frame-ancestors ${studioOrigin}`;
+const script = `<script src="${bridgePath}" data-studio-origins="${studioOrigins}" defer></script>`;
+const framePolicy = `frame-ancestors ${studioOrigins}`;
 const pageLimit = 5 * 1024 * 1024;
 
 function localPath(value, base) {
