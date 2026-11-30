@@ -2,6 +2,9 @@ load(strenv(HOMELAB_INVENTORY)).machines as $machines |
 ($machines | to_entries |
   map(select(.value.type != null) | {"key": .value.name, "value": .value.network}) |
   from_entries) as $host_sites |
+($machines | to_entries |
+  map(select(.value.type != null) | {"key": .value.location, "value": .value.name}) |
+  from_entries) as $host_names |
 (map(.cluster) | unique) as $cluster_names |
 map(
   ([. + {"clusterView": false}] +
@@ -49,8 +52,9 @@ map(
 ) as $applications |
 [load(strenv(SERVICES)) | .[] | to_entries | .[] |
   .key as $group | .value[] | to_entries | .[] |
+  ((.value.description // "") | split(" • ") | .[1:] | join(" • ")) as $location |
   .value + {"group": $group, "name": .key,
-    "location": ((.value.description // "") | split(" • ") | .[1:] | join(" • ")),
+    "location": ($host_names[$location] // $location),
     "tab": (if ($cluster_names | any_c(. == $group)) then "Clusters"
       elif $host_sites[$group] != null then "Servers" else "Home" end)}] as $external |
 # An app's routes collapse into one card. Homepage finds cards by group and

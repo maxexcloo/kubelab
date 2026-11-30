@@ -50,6 +50,10 @@ class HomepageDashboardTests(HomepageDashboardFixture, unittest.TestCase):
         self.assertIn("Agent Browser", self.services())
         self.assertIn("Syncthing", self.services())
         self.assertNotIn("Syncthing (Saturn)", self.services())
+        self.assertEqual(
+            self.services()["Syncthing"]["description"].rsplit(" • ", 1)[-1],
+            "mbk-saturn",
+        )
 
         syncthing = route("Syncthing (mbk-taco)", group="Infrastructure")
         syncthing["metadata"]["namespace"] = "syncthing"
