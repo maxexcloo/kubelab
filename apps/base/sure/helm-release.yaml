@@ -35,6 +35,8 @@ spec:
         OIDC_BUTTON_LABEL: Sign In With Pocket ID
         OIDC_ISSUER: https://${identity_host}
         OIDC_REDIRECT_URI: https://app.invalid/auth/openid_connect/callback
+        OPENAI_MODEL: local/qwen3.8-27b-iq4r
+        OPENAI_URI_BASE: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
         PGSSLMODE: require
         POSTGRES_DB: sure
         TZ: ${time_zone}
@@ -49,6 +51,11 @@ spec:
             secretKeyRef:
               name: sure
               key: OIDC_CLIENT_SECRET
+        - name: OPENAI_ACCESS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sure
+              key: OPENAI_ACCESS_TOKEN
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
