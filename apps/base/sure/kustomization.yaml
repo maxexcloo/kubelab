@@ -8,6 +8,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - route.yaml
   - source.yaml
   - storage.yaml
@@ -37,6 +38,7 @@ replacements:
           - metadata.namespace
   - source:
       kind: HTTPRoute
+      name: sure
       fieldPath: spec.hostnames.0
     targets:
       - select:
@@ -44,9 +46,24 @@ replacements:
         fieldPaths:
           - spec.values.rails.extraEnv.APP_DOMAIN
       - select:
-          kind: PrivateDNSRecord
+          kind: CloudflareAccessApplication
         fieldPaths:
           - spec.hostname
+      - select:
+          kind: PrivateDNSRecord
+          name: sure-budget
+        fieldPaths:
+          - spec.hostname
+      - select:
+          kind: HTTPRoute
+          name: sure-private
+        fieldPaths:
+          - spec.hostnames.0
+      - select:
+          kind: HTTPRoute
+          name: sure-alias
+        fieldPaths:
+          - spec.rules.0.filters.0.requestRedirect.hostname
       - select:
           kind: HelmRelease
         fieldPaths:
@@ -56,6 +73,7 @@ replacements:
           index: 2
       - select:
           kind: HTTPRoute
+          name: sure
         fieldPaths:
           - metadata.annotations.[gethomepage.dev/href]
         options: *host
@@ -67,6 +85,17 @@ replacements:
         options: *host
   - source:
       kind: HTTPRoute
+      name: sure-alias
+      fieldPath: spec.hostnames.0
+    targets:
+      - select:
+          kind: PrivateDNSRecord
+          name: sure
+        fieldPaths:
+          - spec.hostname
+  - source:
+      kind: HTTPRoute
+      name: sure
       fieldPath: metadata.annotations.[gethomepage.dev/icon]
     targets:
       - select:

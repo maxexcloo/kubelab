@@ -9,7 +9,21 @@ class AppSettingsTests(unittest.TestCase):
     def test_private_aliases_cover_routed_applications(self):
         for cluster in CLUSTERS:
             for path in (f"apps/overlays/{cluster}", f"clusters/{cluster}/platform"):
-                for resource in repository_resources(path):
+                resources = repository_resources(path)
+                redirects = [
+                    (resource["metadata"]["namespace"], host, destination["hostname"])
+                    for resource in resources
+                    if resource["kind"] == "HTTPRoute"
+                    and any(
+                        parent["name"] == "private"
+                        for parent in resource["spec"].get("parentRefs", [])
+                    )
+                    for rule in resource["spec"].get("rules", [])
+                    for item in rule.get("filters", [])
+                    if (destination := item.get("requestRedirect", {})).get("hostname")
+                    for host in resource["spec"].get("hostnames", [])
+                ]
+                for resource in resources:
                     if resource["kind"] == "HelmRelease":
                         values = resource["spec"].get("values", {})
                         routes = values.get("route", {})
@@ -41,7 +55,15 @@ class AppSettingsTests(unittest.TestCase):
                                 parent["name"] == "private"
                                 for parent in route.get("parentRefs", [])
                             ):
-                                self.assertIn(alias, hosts)
+                                namespace = resource["metadata"]["namespace"]
+                                self.assertTrue(
+                                    alias in hosts
+                                    or any(
+                                        (namespace, alias, host) in redirects
+                                        for host in hosts
+                                    ),
+                                    f"{alias} does not reach {hosts}",
+                                )
                             else:
                                 self.assertNotIn(alias, hosts)
 

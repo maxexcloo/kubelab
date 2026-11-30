@@ -3,5 +3,5 @@ kind: CloudflareAccessApplication
 metadata:
   name: sure
 spec:
-  hostname: budget.excloo.com
+  hostname: app.invalid
   name: Sure
