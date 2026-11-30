@@ -75,7 +75,7 @@ jobs:
             git archive FETCH_HEAD | tar -x -C "$inventory_directory/previous"
             mise exec -- env -C "$inventory_directory/previous" scripts/render_service_inventory.sh |
               jq -Sc . > "$inventory_directory/previous.json"
-            scripts/render_service_inventory.sh | jq -Sc . > "$inventory_directory/current.json"
+            mise exec -- scripts/render_service_inventory.sh | jq -Sc . > "$inventory_directory/current.json"
             if cmp -s "$inventory_directory/previous.json" "$inventory_directory/current.json"; then
               exit 0
             fi
