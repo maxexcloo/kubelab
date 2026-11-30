@@ -54,23 +54,6 @@ spec:
                 managementPolicies: [Create, Delete, LateInitialize, Observe, Update]
                 forProvider:
                   expectedResponseCheck:
-                    logic: |-
-                      .payload.body as $wanted |
-                      .response.statusCode == 200
-                      and ([
-                        .response.body.body.rules[]?
-                        | select(.PK == $wanted.hostname)
-                        | select(.action.do == 2)
-                        | select(.action.status == 1)
-                        | select(.action.via == "{{ private-dns-target-ipv4:crossplane-system:address }}")
-                        | select(
-                            if $wanted.ipv6Enabled then
-                              .action.via_v6 == "{{ private-dns-target-ipv6:crossplane-system:address }}"
-                            else
-                              .action.via_v6 == "::"
-                            end
-                          )
-                      ] | length) == 1
                     type: CUSTOM
                   headers:
                     Content-Type: [application/json]
@@ -113,13 +96,6 @@ spec:
                       url: .payload.baseUrl
                   payload:
                     baseUrl: https://api.controld.com/profiles/placeholder/rules
-                    body: |-
-                      {
-                        "hostname": "placeholder.excloo.com",
-                        "ipv4": "{{ private-dns-target-ipv4:crossplane-system:address }}",
-                        "ipv6": "{{ private-dns-target-ipv6:crossplane-system:address }}",
-                        "ipv6Enabled": true
-                      }
                 providerConfigRef:
                   kind: ClusterProviderConfig
                   name: control-d
@@ -136,13 +112,40 @@ spec:
                       fmt: https://api.controld.com/profiles/%s/rules
                       type: Format
               - type: CombineFromComposite
+                toFieldPath: spec.forProvider.expectedResponseCheck.logic
+                combine:
+                  strategy: string
+                  string:
+                    fmt: |-
+                      .payload.body as $wanted |
+                      .response.statusCode == 200
+                      and ([
+                        .response.body.body.rules[]?
+                        | select(.PK == $wanted.hostname)
+                        | select(.action.do == 2)
+                        | select(.action.status == 1)
+                        | select(.action.via == "{{ %[1]s-ipv4:crossplane-system:address }}")
+                        | select(
+                            if $wanted.ipv6Enabled then
+                              .action.via_v6 == "{{ %[1]s-ipv6:crossplane-system:address }}"
+                            else
+                              .action.via_v6 == "::"
+                            end
+                          )
+                      ] | length) == 1
+                  variables:
+                    - fromFieldPath: spec.target
+                policy:
+                  fromFieldPath: Required
+              - type: CombineFromComposite
                 toFieldPath: spec.forProvider.payload.body
                 combine:
                   strategy: string
                   string:
-                    fmt: '{"hostname":"%s","ipv4":"{{ private-dns-target-ipv4:crossplane-system:address }}","ipv6":"{{ private-dns-target-ipv6:crossplane-system:address }}","ipv6Enabled":%t}'
+                    fmt: '{"hostname":"%[1]s","ipv4":"{{ %[2]s-ipv4:crossplane-system:address }}","ipv6":"{{ %[2]s-ipv6:crossplane-system:address }}","ipv6Enabled":%[3]t}'
                   variables:
                     - fromFieldPath: spec.hostname
+                    - fromFieldPath: spec.target
                     - fromFieldPath: spec.ipv6Enabled
                 policy:
                   fromFieldPath: Required

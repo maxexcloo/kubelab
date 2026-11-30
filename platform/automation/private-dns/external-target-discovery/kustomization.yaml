@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../target-discovery
+patches:
+  - patch: |-
+      - op: replace
+        path: /metadata/name
+        value: ${private_external_ingress_host}-ipv4
+      - op: replace
+        path: /spec/forProvider/payload/baseUrl
+        value: https://cloudflare-dns.com/dns-query?name=${private_external_ingress_host}&type=A
+      - op: replace
+        path: /spec/forProvider/secretInjectionConfigs/0/secretRef/name
+        value: ${private_external_ingress_host}-ipv4
+    target:
+      kind: Request
+      name: "private.*-ipv4"
+  - patch: |-
+      - op: replace
+        path: /metadata/name
+        value: ${private_external_ingress_host}-ipv6
+      - op: replace
+        path: /spec/forProvider/payload/baseUrl
+        value: https://cloudflare-dns.com/dns-query?name=${private_external_ingress_host}&type=AAAA
+      - op: replace
+        path: /spec/forProvider/secretInjectionConfigs/0/secretRef/name
+        value: ${private_external_ingress_host}-ipv6
+    target:
+      kind: Request
+      name: "private.*-ipv6"

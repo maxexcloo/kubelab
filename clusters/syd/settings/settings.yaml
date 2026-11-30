@@ -9,3 +9,4 @@ spec:
       cluster_name: syd
       dns_service_ip: 10.100.4.10
       grafana_host: grafana.syd.excloo.dev
+      private_external_ingress_host: private-external.syd.excloo.dev

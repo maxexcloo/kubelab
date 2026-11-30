@@ -246,9 +246,9 @@ class PrivateDNSTargetDiscoveryTests(unittest.TestCase):
         resource = next(
             resource
             for resource in read_resources(
-                ROOT / "platform/automation/private-dns/target-discovery.yaml"
+                ROOT / "platform/automation/private-dns/target-discovery/requests.yaml"
             )
-            if resource["metadata"]["name"] == "private-dns-target-ipv6"
+            if resource["metadata"]["name"] == "private.${cluster_name}.excloo.dev-ipv6"
         )
         cls.parameters = resource["spec"]["forProvider"]
 
@@ -297,14 +297,25 @@ class PrivateDNSComparisonTests(unittest.TestCase):
         resource = composition_resource(
             "platform/automation/private-dns/composition/composition.yaml",
             "control-d-rule",
+            base=False,
         )
+        cls.format = next(
+            patch["combine"]["string"]["fmt"]
+            for patch in resource["patches"]
+            if patch["toFieldPath"] == "spec.forProvider.expectedResponseCheck.logic"
+        )
+        cls.expression = cls.expression_for(
+            "private.syd.excloo.dev", "100.64.0.1", "fd00::1"
+        )
+
+    @classmethod
+    def expression_for(cls, target, ipv4, ipv6):
         # The provider resolves placeholders in the expression, not in payload.
-        cls.expression = resource["spec"]["forProvider"]["expectedResponseCheck"][
-            "logic"
-        ]
-        cls.expression = cls.expression.replace(
-            "{{ private-dns-target-ipv4:crossplane-system:address }}", "100.64.0.1"
-        ).replace("{{ private-dns-target-ipv6:crossplane-system:address }}", "fd00::1")
+        return (
+            cls.format.replace("%[1]s", target)
+            .replace(f"{{{{ {target}-ipv4:crossplane-system:address }}}}", ipv4)
+            .replace(f"{{{{ {target}-ipv6:crossplane-system:address }}}}", ipv6)
+        )
 
     def setUp(self):
         self.data = {
@@ -312,8 +323,8 @@ class PrivateDNSComparisonTests(unittest.TestCase):
                 "body": {
                     "hostname": "reader.example.com",
                     "ipv6Enabled": True,
-                    "ipv4": "{{ private-dns-target-ipv4:crossplane-system:address }}",
-                    "ipv6": "{{ private-dns-target-ipv6:crossplane-system:address }}",
+                    "ipv4": "{{ private.syd.excloo.dev-ipv4:crossplane-system:address }}",
+                    "ipv6": "{{ private.syd.excloo.dev-ipv6:crossplane-system:address }}",
                 },
             },
             "response": {
@@ -338,6 +349,16 @@ class PrivateDNSComparisonTests(unittest.TestCase):
 
     def test_matching_rule_is_in_sync(self):
         self.assertTrue(evaluate(self.expression, self.data))
+
+    def test_external_target_matches_both_external_ip_families(self):
+        expression = self.expression_for(
+            "private-external.syd.excloo.dev", "100.64.0.2", "fd00::2"
+        )
+        action = self.data["response"]["body"]["body"]["rules"][0]["action"]
+        self.assertFalse(evaluate(expression, self.data))
+        action.update(via="100.64.0.2", via_v6="fd00::2")
+        self.assertTrue(evaluate(expression, self.data))
+        self.assertFalse(evaluate(self.expression, self.data))
 
     def test_changed_rule_is_out_of_sync(self):
         for key, value in {
@@ -427,7 +448,8 @@ class PrivateDNSCompositionTests(unittest.TestCase):
                 self.assertEqual(
                     set(requests),
                     {
-                        f"https://cloudflare-dns.com/dns-query?name=private.{cluster}.excloo.dev&type={record_type}"
+                        f"https://cloudflare-dns.com/dns-query?name={ingress}.{cluster}.excloo.dev&type={record_type}"
+                        for ingress in ["private", "private-external"]
                         for record_type in ["A", "AAAA"]
                     },
                 )

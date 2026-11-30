@@ -1,7 +1,7 @@
 apiVersion: http.m.crossplane.io/v1alpha2
 kind: Request
 metadata:
-  name: private-dns-target-ipv4
+  name: private.${cluster_name}.excloo.dev-ipv4
   namespace: crossplane-system
 spec:
   managementPolicies: [Observe]
@@ -27,7 +27,7 @@ spec:
             responseJQ: ".body.Answer[]? | select(.type == 1) | .data"
             secretKey: address
         secretRef:
-          name: private-dns-target-ipv4
+          name: private.${cluster_name}.excloo.dev-ipv4
           namespace: crossplane-system
         setOwnerReference: true
   providerConfigRef:
@@ -37,7 +37,7 @@ spec:
 apiVersion: http.m.crossplane.io/v1alpha2
 kind: Request
 metadata:
-  name: private-dns-target-ipv6
+  name: private.${cluster_name}.excloo.dev-ipv6
   namespace: crossplane-system
 spec:
   managementPolicies: [Observe]
@@ -64,7 +64,7 @@ spec:
             responseJQ: '([.body.Answer[]? | select(.type == 28) | .data] | first) // "::"'
             secretKey: address
         secretRef:
-          name: private-dns-target-ipv6
+          name: private.${cluster_name}.excloo.dev-ipv6
           namespace: crossplane-system
         setOwnerReference: true
   providerConfigRef:
