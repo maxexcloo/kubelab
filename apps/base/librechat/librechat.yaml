@@ -275,26 +275,10 @@ mcpSettings:
 # extend it when adding a restricted server. All roles share the model catalogue above;
 # MCP servers here retain their per-user credentials.
 mcpServers:
-  actual-budget:
-    type: streamable-http
-    chatMenu: false
-    description: Review accounts, transactions, budgets and spending in Actual Budget.
-    requiresOAuth: false
-    startup: false
-    title: Actual Budget
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/actual-budget-read
-    # The budget is personal, so it needs an individually authorised key rather than the shared chat key.
-    customUserVars:
-      ACTUAL_BUDGET_API_KEY:
-        description: Your personal Bifrost virtual key authorised for Actual Budget. Ordinary chat keys cannot access these tools.
-        sensitive: true
-        title: Personal API Key
-    headers:
-      x-bf-vk: "{{ACTUAL_BUDGET_API_KEY}}"
   changes:
     type: streamable-http
     chatMenu: false
-    description: Read and change Actual Budget, GitHub, Home Assistant, Immich, Karakeep, LaraPaper and UniFi Network.
+    description: Read and change GitHub, Home Assistant, Immich, Karakeep, LaraPaper and UniFi Network.
     requiresOAuth: false
     startup: false
     title: Changes

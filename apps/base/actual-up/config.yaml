@@ -1,5 +1,0 @@
-version: 1
-actual:
-  serverUrl: http://actual-budget.actual-budget.svc.cluster.local:5006
-up:
-  connections: []

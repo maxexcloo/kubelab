@@ -508,12 +508,6 @@ spec:
             name: Antigravity
             value: env.VIRTUAL_KEY_ANTIGRAVITY
             mcp_configs: &agent-mcp
-              - &mcp-actual-budget
-                mcp_client_name: actual_budget
-                tools_to_execute: ["*"]
-              - &mcp-actual-budget-read
-                mcp_client_name: actual_budget_read
-                tools_to_execute: ["*"]
               - &mcp-firecrawl
                 mcp_client_name: firecrawl
                 tools_to_execute: ["*"]
@@ -709,8 +703,6 @@ spec:
             allow_all_providers: true
             value: env.VIRTUAL_KEY_OWNER
             mcp_configs:
-              - *mcp-actual-budget
-              - *mcp-actual-budget-read
               - *mcp-firecrawl
               - mcp_client_name: github_changes
                 tools_to_execute: ["*"]
@@ -786,23 +778,6 @@ spec:
         # up front. Studio stays direct: LibreChat's Studio tools need their native
         # names and the set is small.
         clientConfigs:
-          - name: actual_budget
-            isCodeModeClient: true
-            authType: none
-            httpConfig:
-              url: http://actual-budget-mcp.actual-budget-mcp.svc.cluster.local:3000/mcp
-            connectionType: http
-            endpointSlug: actual-budget
-            toolsToExecute: ["*"]
-          # Read-only instances serve LibreChat's read servers.
-          - name: actual_budget_read
-            isCodeModeClient: true
-            authType: none
-            httpConfig:
-              url: http://actual-budget-mcp.actual-budget-mcp-read.svc.cluster.local:3000/mcp
-            connectionType: http
-            endpointSlug: actual-budget-read
-            toolsToExecute: ["*"]
           - name: firecrawl
             isCodeModeClient: true
             authType: headers
