@@ -8,7 +8,6 @@ resources:
   - network-policy.yaml
   - private-redirect.yaml
   - redirect.yaml
-  - studio-dns.yaml
   - studio-route.yaml
 configurations:
   - name-reference.yaml
@@ -76,4 +75,3 @@ replacements:
           index: 2
 transformers:
   - ../../transformers/route-public
-  - studio-dns-hostname.yaml
