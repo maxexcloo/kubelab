@@ -47,11 +47,16 @@ class HomepageDashboardTests(HomepageDashboardFixture, unittest.TestCase):
         path.write_text(json.dumps(inventory))
         result = self.render(HOMELAB_DIRECTORY=str(homelab))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Agent Browser", self.services())
-        self.assertIn("Syncthing", self.services())
-        self.assertNotIn("Syncthing (Saturn)", self.services())
+        home = {
+            name: card
+            for entry in self.groups("Home")["Infrastructure"]
+            for name, card in entry.items()
+        }
+        self.assertIn("Agent Browser", home)
+        self.assertIn("Syncthing", home)
+        self.assertNotIn("Syncthing (Saturn)", home)
         self.assertEqual(
-            self.services()["Syncthing"]["description"].rsplit(" • ", 1)[-1],
+            home["Syncthing"]["description"].rsplit(" • ", 1)[-1],
             "mbk-saturn",
         )
 
@@ -70,6 +75,15 @@ class HomepageDashboardTests(HomepageDashboardFixture, unittest.TestCase):
         )
         cluster_cards = self.groups("Clusters")["mbk/taco"]
         self.assertIn("Syncthing", cluster_cards[0])
+        server_cards = self.groups("Servers")
+        saturn = {
+            name: card
+            for entry in server_cards["mbk-saturn"]
+            for name, card in entry.items()
+        }
+        self.assertEqual(saturn["Agent Browser"]["href"], "https://browser.example.net")
+        self.assertIn("Syncthing", saturn)
+        self.assertIn("Syncthing", server_cards["mbk-taco"][0])
 
     def test_external_route_keeps_its_access_qualifier(self):
         private = route("OpenSpeedTest (syd-neptune)")
@@ -86,6 +100,7 @@ class HomepageDashboardTests(HomepageDashboardFixture, unittest.TestCase):
             {name for card in cluster_cards for name in card},
             {"OpenSpeedTest", "OpenSpeedTest (External)"},
         )
+        self.assertEqual(self.groups("Servers")["syd-neptune"], cluster_cards)
 
     def test_route_widget_and_status_selector(self):
         library = route(

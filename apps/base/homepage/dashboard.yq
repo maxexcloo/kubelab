@@ -53,7 +53,13 @@ map(
       else
         .name = ($name_parts | map(with(select(. == $qualifier); . = $host_name + ")")) | join(" ("))
       end))
-) as $applications |
+) |
+# Use the machine's inventory location even when its cluster is in another network.
+[.[] | (., (select(.tab == "Clusters") |
+  (.group | split("/") | .[1]) as $node |
+  $machines[$node] as $machine |
+  select($machine.type != null) |
+  . + {"tab": "Servers", "group": $machine.location}))] as $applications |
 [load(strenv(SERVICES)) | .[] | to_entries | .[] |
   .key as $group | .value[] | to_entries | .[] |
   ((.value.description // "") | split(" • ") | .[1:] | join(" • ")) as $location |
