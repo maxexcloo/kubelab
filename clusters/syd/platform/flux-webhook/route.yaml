@@ -1,0 +1,25 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kubelab-github-webhook
+  namespace: flux-webhook
+  annotations:
+    external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+  labels:
+    gateway.excloo.dev/public-access: "true"
+spec:
+  hostnames:
+    - flux-webhook.${public_domain}
+  parentRefs:
+    - name: public-tunnel
+      namespace: networking
+  rules:
+    - matches:
+        - method: POST
+          path:
+            type: PathPrefix
+            value: /hook
+      backendRefs:
+        - name: webhook-receiver
+          namespace: flux-system
+          port: 80
