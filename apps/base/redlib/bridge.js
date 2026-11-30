@@ -1,4 +1,11 @@
 const studioOrigins = document.currentScript.dataset.studioOrigins.split(" ");
+const path = window.location.pathname + window.location.search + window.location.hash;
+
+if (window.parent === window) {
+  const studio = new URL("/images", studioOrigins[0]);
+  studio.searchParams.set("redlib", path);
+  window.location.replace(studio);
+}
 
 window.addEventListener("message", (event) => {
   if (
@@ -36,7 +43,7 @@ window.addEventListener("message", (event) => {
     {
       type: "studio:redlib:post",
       postId: postId?.toLowerCase() ?? null,
-      path: window.location.pathname + window.location.search + window.location.hash,
+      path,
     },
     event.origin,
   );
