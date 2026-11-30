@@ -3,8 +3,12 @@ kind: Kustomization
 resources:
   - admission-policy.yaml
   - backups.yaml
+  - namespace.yaml
+  - network-policy.yaml
+  - pocket-id.yaml
   - rbac.yaml
   - reconciliation.yaml
+  - resend.yaml
   - source.yaml
 replacements:
   - source:
@@ -17,5 +21,17 @@ replacements:
           name: minilab
         fieldPaths:
           - spec.postBuild.substitute.MINILAB_BACKUP_BUCKET
+        options:
+          create: true
+  - source:
+      kind: PocketIDClient
+      name: pocketbase
+      fieldPath: spec.client.id
+    targets:
+      - select:
+          kind: Kustomization
+          name: minilab
+        fieldPaths:
+          - spec.postBuild.substitute.POCKETBASE_OIDC_CLIENT_ID
         options:
           create: true

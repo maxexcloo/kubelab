@@ -1,0 +1,15 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: pocketbase
+spec:
+  client:
+    callbackURLs:
+      - https://pocketbase.mini.${public_domain}/api/oauth2-redirect
+    description: Shared App Data & Accounts
+    icon: sh-pocketbase
+    id: pocketbase
+    launchURL: https://pocketbase.mini.${public_domain}
+    name: PocketBase
+    pkceEnabled: true
+  item: "Minilab: PocketBase"

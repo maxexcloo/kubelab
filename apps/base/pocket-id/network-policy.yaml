@@ -14,6 +14,13 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: pocketbase
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: main
+              app.kubernetes.io/name: pocketbase
       ports:
         - port: 1411
     - from:

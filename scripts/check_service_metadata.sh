@@ -14,7 +14,8 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   cluster="$(basename "${cluster_file}" .yaml)"
   while IFS= read -r target; do
     CLUSTER="${cluster}" yq eval -I=0 -N -o=json '
-      select(.kind == "Namespace" or .kind == "PocketIDClient" or .kind == "PrivateDNSRecord") |
+      select(.kind == "Namespace" or .kind == "PocketIDClient" or .kind == "PrivateDNSRecord" or
+        (.kind == "Kustomization" and .metadata.name == "minilab")) |
       .cluster = strenv(CLUSTER)
     ' "${manifest_directory}/${target#./}.yaml" | sed '/^null$/d; /^$/d' >>"${resources_file}"
   done < <(
@@ -31,9 +32,12 @@ jq -e \
       publicAccess: (.metadata.labels."gateway.excloo.dev/public-access" // "")
     }) | unique_by(.cluster, .name)) as $namespaces |
     ($resources | map(select(.kind == "PocketIDClient") | {
-      launchURL: .spec.client.launchURL,
+      cluster, id: .spec.client.id, item: (.spec.item // ""), launchURL: .spec.client.launchURL,
       source: ("PocketIDClient/" + .metadata.name)
     })) as $pocket_id |
+    ($resources | map(select(.kind == "Kustomization" and .metadata.name == "minilab") | {
+      cluster, domain: .spec.postBuild.substitute.MINILAB_DOMAIN
+    })) as $minilab |
     ($resources | map(select(.kind == "PrivateDNSRecord") | {
       cluster, hostname: .spec.hostname, namespace: .metadata.namespace,
       composition: (.spec.crossplane.compositionRef.name // "private-dns-record"),
@@ -83,8 +87,13 @@ jq -e \
       failure("duplicate cluster, service group and name"; "; ";
         $inventory | sort_by(.cluster, .group, .name) | group_by(.cluster, .group, .name) |
           map(select(length > 1) | map(.source) | join(", "))),
+      # Minilab routes are reconciled from a separate repository.
       failure("Pocket ID launch URL has no enabled route"; ", ";
         $pocket_id |
+          map(. as $client | select(
+            (($client.item | startswith("Minilab: ")) and ($minilab | any(
+              .cluster == $client.cluster and $client.launchURL == "https://\($client.id).\(.domain)"
+            ))) | not)) |
           map(select((.launchURL | url_hostname | split(".") | .[-2:] | join(".")) as $domain | $route_domains | index($domain))) |
           map(select(.launchURL as $url | $route_inventory | any(.href == $url) | not) | .source)),
       failure("private DNS hostname has no matching private route"; ", ";
