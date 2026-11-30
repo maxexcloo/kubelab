@@ -13,11 +13,11 @@ spec:
               app.kubernetes.io/name: traefik
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: redlib-multi
+              kubernetes.io/metadata.name: pocketbase
           podSelector:
             matchLabels:
-              app.kubernetes.io/controller: redlib-multi
-              app.kubernetes.io/name: redlib-multi
+              app.kubernetes.io/controller: main
+              app.kubernetes.io/name: pocketbase
         - podSelector:
             matchLabels:
               app.kubernetes.io/controller: embed
