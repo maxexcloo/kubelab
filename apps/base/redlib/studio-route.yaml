@@ -6,7 +6,6 @@ metadata:
     app.kubernetes.io/name: redlib-studio
 spec:
   hostnames:
-    - redlib-studio.${public_domain}
     - redlib-studio.${cluster_name}.excloo.dev
   parentRefs:
     - name: private

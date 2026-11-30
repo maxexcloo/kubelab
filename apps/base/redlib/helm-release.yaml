@@ -15,6 +15,7 @@ spec:
               PORT: "8081"
               REDLIB_UPSTREAM: "http://redlib:8080"
               STUDIO_ORIGIN: https://app.invalid
+              STUDIO_ALIAS_ORIGIN: https://app.invalid
             image:
               repository: docker.io/library/node
               tag: 26.13.1-alpine
