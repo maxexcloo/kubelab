@@ -3,9 +3,6 @@ kind: Kustomization
 namespace: miniflux
 resources:
   - external-secrets.yaml
-  - homepage-key-job.yaml
-  - homepage-key-rbac.yaml
-  - homepage-key-secrets.yaml
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
@@ -14,6 +11,7 @@ components:
   - ../../../platform/databases/postgres-minimal
   - ../../components/application
   - ../../components/default-deny
+  - ../../components/homepage-key
   - ../../components/database-colocation
   - ../../components/database-readiness
   - ../../../platform/backups/credentials
@@ -22,6 +20,7 @@ patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
+  - path: homepage-key.yaml
 replacements:
   - source:
       kind: HelmRelease

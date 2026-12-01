@@ -6,9 +6,6 @@ resources:
   - database-extension.yaml
   - external-secrets.yaml
   - helm-release.yaml
-  - homepage-key-job.yaml
-  - homepage-key-rbac.yaml
-  - homepage-key-secrets.yaml
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
@@ -118,9 +115,11 @@ components:
   - ../../components/database-colocation
   - ../../components/private-dns-control-d-only
   - ../../components/default-deny
+  - ../../components/homepage-key
 patches:
   - path: database.yaml
     target:
       kind: Cluster
+  - path: homepage-key.yaml
 transformers:
   - ../../transformers/cluster-scoped
