@@ -52,7 +52,6 @@ spec:
             value: http://studio.studio.svc.cluster.local:8787/mcp
         existingSecretName: librechat
     image:
-      pullPolicy: IfNotPresent
       tag: v0.8.8
     ingress:
       enabled: false
