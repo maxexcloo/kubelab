@@ -1,0 +1,94 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-backup
+spec:
+  schedule: 45 2 * * *
+  timeZone: ${time_zone}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 1800
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: etcd-backup
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          serviceAccountName: default
+          initContainers:
+            - name: snapshot
+              image: ghcr.io/siderolabs/talosctl:v1.14.7
+              args: [etcd, snapshot, /snapshot/etcd.db]
+              volumeMounts:
+                - name: snapshot
+                  mountPath: /snapshot
+                - name: talos
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true
+              securityContext: &container-security
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+                readOnlyRootFilesystem: true
+          containers:
+            - name: backup
+              image: docker.io/restic/restic:0.20.0
+              command: [/bin/sh, /scripts/backup.sh]
+              env:
+                - name: AWS_DEFAULT_REGION
+                  value: us-east-1
+                - name: HOME
+                  value: /tmp
+                - name: POD_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: BACKUP_HOST
+                  value: ${cluster_name}/$(POD_NAMESPACE)
+                - name: RESTIC_REPOSITORY
+                  value: s3:${backup_endpoint}/${backup_bucket}/files/$(POD_NAMESPACE)
+              envFrom:
+                - secretRef:
+                    name: backup-credentials
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: snapshot
+                  mountPath: /snapshot
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+              securityContext: *container-security
+          volumes:
+            - name: script
+              configMap:
+                name: etcd-backup
+            - name: snapshot
+              emptyDir:
+                sizeLimit: 4Gi
+            - name: talos
+              secret:
+                secretName: etcd-backup
+            - name: tmp
+              emptyDir: {}
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
