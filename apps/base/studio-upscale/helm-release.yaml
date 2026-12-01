@@ -11,7 +11,7 @@ spec:
         annotations:
           studio.excloo.dev/backend: seedvr2
           studio.excloo.dev/capabilities: upscale
-          studio.excloo.dev/label: SeedVR2
+          studio.excloo.dev/label: Upscale
         labels:
           studio.excloo.dev/kind: image
         strategy: Recreate
