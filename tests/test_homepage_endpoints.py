@@ -8,14 +8,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from support import ROOT, read_yaml
-
-APP = ROOT / "apps/base/homepage"
-FIXTURE = ROOT / "tests/fixtures/homepage/homelab"
-INFRASTRUCTURE = ROOT / "tests/fixtures/homepage/infrastructure.json"
+from homepage_support import APP, HOMELAB, INFRASTRUCTURE
+from support import read_yaml
 
 
-def resolve(document, homelab=FIXTURE, infrastructure=INFRASTRUCTURE):
+def resolve(document, homelab=HOMELAB, infrastructure=INFRASTRUCTURE):
     return subprocess.run(
         ["yq", "-o=json", "--from-file", str(APP / "resolve_endpoints.yq"), "-"],
         input=json.dumps(document),
@@ -36,7 +33,7 @@ class HomepageEndpointsTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name)
         self.homelab = self.directory / "homelab"
-        shutil.copytree(FIXTURE, self.homelab)
+        shutil.copytree(HOMELAB, self.homelab)
 
     def resolved(self, document, **arguments):
         result = resolve(document, **arguments)

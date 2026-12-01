@@ -10,6 +10,7 @@ from support import ROOT, read_yaml
 
 APP = ROOT / "apps/base/homepage"
 HOMELAB = ROOT / "tests/fixtures/homepage/homelab"
+INFRASTRUCTURE = ROOT / "tests/fixtures/homepage/infrastructure.json"
 
 
 def route(name, **annotations):
@@ -123,9 +124,7 @@ else:
             env=os.environ
             | {
                 "HOMELAB_DIRECTORY": str(HOMELAB),
-                "HOMELAB_INFRASTRUCTURE_FILE": str(
-                    ROOT / "tests/fixtures/homepage/infrastructure.json"
-                ),
+                "HOMELAB_INFRASTRUCTURE_FILE": str(INFRASTRUCTURE),
                 "HOMEPAGE_CLUSTER": "mbk",
                 "HTTP_ROUTES": str(self.routes),
                 "KUBECTL": str(self.kubectl),
