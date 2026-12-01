@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: miniflux-homepage-key
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: publisher
+              env:
+                - name: ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: ADMIN_PASSWORD
+                      name: miniflux
+                - name: ADMIN_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      key: ADMIN_USERNAME
+                      name: miniflux

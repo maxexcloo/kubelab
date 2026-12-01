@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: miniflux-homepage-key
+  name: application-homepage-key
 spec:
   concurrencyPolicy: Forbid
   failedJobsHistoryLimit: 1
@@ -14,25 +14,14 @@ spec:
       template:
         metadata:
           labels:
-            app.kubernetes.io/name: miniflux-homepage-key
+            app.kubernetes.io/name: application-homepage-key
         spec:
           restartPolicy: Never
-          serviceAccountName: miniflux-homepage-key
+          serviceAccountName: application-homepage-key
           containers:
             - name: publisher
               image: docker.io/alpine/k8s:1.37.3
               command: [sh, /scripts/publish_homepage_key.sh]
-              env:
-                - name: ADMIN_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      key: ADMIN_PASSWORD
-                      name: miniflux
-                - name: ADMIN_USERNAME
-                  valueFrom:
-                    secretKeyRef:
-                      key: ADMIN_USERNAME
-                      name: miniflux
               resources:
                 limits:
                   memory: 128Mi
@@ -58,6 +47,6 @@ spec:
           volumes:
             - name: script
               configMap:
-                name: miniflux-homepage-key-script
+                name: application-homepage-key-script
             - name: temporary
               emptyDir: {}

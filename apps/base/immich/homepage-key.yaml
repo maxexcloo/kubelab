@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: immich-homepage-key
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: publisher
+              env:
+                - name: HOMEPAGE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      key: token
+                      name: immich-homepage-key-existing
+                      optional: true
+                - name: IMMICH_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: password
+                      name: immich-config
+                - name: IMMICH_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      key: username
+                      name: immich-config
