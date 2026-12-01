@@ -34,7 +34,8 @@ spec:
                 runAsNonRoot: true
                 runAsUser: 65532
                 capabilities:
-                  drop: [ALL]
+                  drop:
+                    - ALL
               volumeMounts:
                 - name: script
                   mountPath: /scripts

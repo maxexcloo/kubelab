@@ -115,7 +115,8 @@ Define each value once:
 - 1Password item titles: once per manifest, using YAML anchors for repeats.
 - The app-template chart version: `platform/components/app-template`.
 - Kubernetes client versions: Homelab's cluster data. Renovate groups the kubectl
-  pins; merge them only once Homelab runs that Kubernetes version.
+  pins; merge them only once Homelab runs that Kubernetes version. Merge talosctl
+  minor updates only once Homelab runs that Talos version.
 
 ## Sorting Exceptions
 

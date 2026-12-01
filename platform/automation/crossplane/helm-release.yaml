@@ -41,12 +41,14 @@ spec:
     securityContextCrossplane:
       runAsNonRoot: true
       capabilities:
-        drop: [ALL]
+        drop:
+          - ALL
       seccompProfile:
         type: RuntimeDefault
     securityContextRBACManager:
       runAsNonRoot: true
       capabilities:
-        drop: [ALL]
+        drop:
+          - ALL
       seccompProfile:
         type: RuntimeDefault

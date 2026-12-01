@@ -41,7 +41,8 @@ spec:
               securityContext: &container-security
                 allowPrivilegeEscalation: false
                 capabilities:
-                  drop: [ALL]
+                  drop:
+                    - ALL
                 readOnlyRootFilesystem: true
           containers:
             - name: backup
