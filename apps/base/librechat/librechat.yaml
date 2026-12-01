@@ -268,7 +268,7 @@ mcpServers:
   changes:
     type: streamable-http
     chatMenu: false
-    description: Read and change GitHub, Home Assistant, Immich, Karakeep, LaraPaper and UniFi Network.
+    description: Read and change GitHub, Home Assistant, Immich, Karakeep, LaraPaper, Sure and UniFi Network.
     requiresOAuth: false
     startup: false
     title: Changes
@@ -355,6 +355,22 @@ mcpServers:
       X-Studio-Conversation-Id: "{{LIBRECHAT_BODY_CONVERSATIONID}}"
       X-Studio-Turn-Id: "{{LIBRECHAT_BODY_PARENTMESSAGEID}}"
       x-bf-vk: "${BIFROST_API_KEY}"
+  sure:
+    type: streamable-http
+    chatMenu: false
+    description: Review accounts, transactions, budgets and spending in Sure.
+    requiresOAuth: false
+    startup: false
+    title: Sure
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/sure-read
+    # Finances need an individually authorised key rather than the shared chat key.
+    customUserVars:
+      SURE_API_KEY:
+        description: Your personal Bifrost virtual key authorised for Sure. Ordinary chat keys cannot access these tools.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{SURE_API_KEY}}"
   unifi-network:
     type: streamable-http
     chatMenu: false
