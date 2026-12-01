@@ -18,6 +18,7 @@ spec:
         containers:
           main:
             env:
+              MIOPEN_FIND_MODE: FAST
               STUDIO_UPSCALE_ENGINE: seedvr2
               STUDIO_UPSCALE_MODEL_DIR: &models /models/SEEDVR2
               STUDIO_WORKER_TOKEN:
