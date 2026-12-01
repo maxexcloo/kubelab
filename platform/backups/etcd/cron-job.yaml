@@ -18,12 +18,20 @@ spec:
             app.kubernetes.io/name: etcd-backup
         spec:
           automountServiceAccountToken: false
+          # The Talos API snapshots etcd on the node it is addressed to.
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ""
           restartPolicy: Never
           serviceAccountName: default
           initContainers:
             - name: snapshot
               image: ghcr.io/siderolabs/talosctl:v1.14.7
-              args: [etcd, snapshot, /snapshot/etcd.db]
+              args: [etcd, snapshot, /snapshot/etcd.db, --nodes, $(HOST_IP)]
+              env:
+                - name: HOST_IP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: status.hostIP
               volumeMounts:
                 - name: snapshot
                   mountPath: /snapshot
