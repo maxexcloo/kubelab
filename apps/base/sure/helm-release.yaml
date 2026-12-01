@@ -32,6 +32,7 @@ spec:
         APP_DOMAIN: app.invalid
         AUTH_LOCAL_LOGIN_ENABLED: "false"
         DB_HOST: sure-database-rw
+        MCP_USER_EMAIL: ${owner_email}
         OIDC_BUTTON_LABEL: Sign In With Pocket ID
         OIDC_ISSUER: https://${identity_host}
         OIDC_REDIRECT_URI: https://app.invalid/auth/openid_connect/callback
@@ -51,6 +52,11 @@ spec:
             secretKeyRef:
               name: sure
               key: OIDC_CLIENT_SECRET
+        - name: MCP_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sure
+              key: MCP_API_TOKEN
         - name: OPENAI_ACCESS_TOKEN
           valueFrom:
             secretKeyRef:
