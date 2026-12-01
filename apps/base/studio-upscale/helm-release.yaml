@@ -27,7 +27,7 @@ spec:
                     name: "{{ .Release.Name }}"
             image: &image
               repository: ghcr.io/maxexcloo/studio-upscale-worker
-              tag: sha-d546e618d8dd117549351b07220e683fa5be1c4e
+              tag: sha-348f329353fa089e7b0aaa7d15061908dd642e2e
             probes:
               readiness:
                 enabled: true
