@@ -18,6 +18,7 @@ spec:
         containers:
           main:
             env:
+              MIOPEN_FIND_MODE: FAST
               STUDIO_UPSCALE_ENGINE: seedvr2
               STUDIO_UPSCALE_MODEL_DIR: &models /models/SEEDVR2
               STUDIO_WORKER_TOKEN:
@@ -27,7 +28,7 @@ spec:
                     name: "{{ .Release.Name }}"
             image: &image
               repository: ghcr.io/maxexcloo/studio-upscale-worker
-              tag: sha-d546e618d8dd117549351b07220e683fa5be1c4e
+              tag: sha-348f329353fa089e7b0aaa7d15061908dd642e2e
             probes:
               readiness:
                 enabled: true
