@@ -49,7 +49,7 @@ spec:
               # SignTools' generated bearer key.
               BASIC_AUTH_ENABLE: "false"
               BUILDER_GITHUB_ENABLE: "true"
-              BUILDER_GITHUB_ORG_NAME: maxexcloo
+              BUILDER_GITHUB_ORG_NAME: excloo
               BUILDER_GITHUB_REF: main
               BUILDER_GITHUB_REPO_NAME: signtools-builder
               BUILDER_GITHUB_WORKFLOW_FILE_NAME: sign.yaml
