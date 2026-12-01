@@ -11,13 +11,6 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: traefik
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: pocketbase
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/controller: main
-              app.kubernetes.io/name: pocketbase
         - podSelector:
             matchLabels:
               app.kubernetes.io/controller: embed

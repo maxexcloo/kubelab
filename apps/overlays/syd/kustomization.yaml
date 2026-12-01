@@ -114,7 +114,6 @@ patches:
                 main:
                   env:
                     STUDIO_REDLIB_EMBED_URL: https://app.invalid
-                    STUDIO_REDLIB_MULTI_URL: https://redlib-multi.mini.${public_domain}
 replacements:
   - source:
       kind: HTTPRoute
@@ -151,15 +150,6 @@ replacements:
         options:
           delimiter: /
           index: 2
-      - select:
-          kind: Kustomization
-          name: minilab
-          namespace: flux-system
-        fieldPaths:
-          - spec.postBuild.substitute.REDLIB_STUDIO_URL
-        options:
-          delimiter: /
-          index: 2
   - source:
       kind: HelmRelease
       name: studio
@@ -181,15 +171,6 @@ replacements:
       namespace: redlib
       fieldPath: spec.values.route.public.hostnames.0
     targets:
-      - select:
-          kind: Kustomization
-          name: minilab
-          namespace: flux-system
-        fieldPaths:
-          - spec.postBuild.substitute.REDLIB_URL
-        options:
-          delimiter: /
-          index: 2
       - select:
           kind: HelmRelease
           name: studio
