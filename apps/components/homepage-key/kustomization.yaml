@@ -1,0 +1,80 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# Publishes an app's Homepage API key to the Homepage item. The app generates its
+# <namespace>-homepage-key-script ConfigMap and patches the publisher's credentials.
+resources:
+  - cron-job.yaml
+  - push-secret.yaml
+  - rbac.yaml
+replacements:
+  - source:
+      kind: Namespace
+      fieldPath: metadata.name
+    targets:
+      - select:
+          kind: PushSecret
+          name: application-homepage-key
+        fieldPaths:
+          - spec.data.0.match.remoteRef.property
+        options:
+          delimiter: "-"
+          index: 1
+  - source:
+      kind: Namespace
+      fieldPath: metadata.name
+    targets:
+      - select:
+          kind: CronJob
+          name: application-homepage-key
+        fieldPaths:
+          - metadata.name
+          - spec.jobTemplate.spec.template.metadata.labels.[app.kubernetes.io/name]
+          - spec.jobTemplate.spec.template.spec.serviceAccountName
+          - spec.jobTemplate.spec.template.spec.volumes.[name=script].configMap.name
+        options:
+          delimiter: "-"
+          index: 0
+      - select:
+          kind: PushSecret
+          name: application-homepage-key
+        fieldPaths:
+          - metadata.name
+          - spec.selector.secret.name
+        options:
+          delimiter: "-"
+          index: 0
+      - select:
+          kind: Role
+          name: application-homepage-key
+        fieldPaths:
+          - metadata.name
+          - rules.0.resourceNames.0
+        options:
+          delimiter: "-"
+          index: 0
+      - select:
+          kind: RoleBinding
+          name: application-homepage-key
+        fieldPaths:
+          - metadata.name
+          - roleRef.name
+          - subjects.0.name
+        options:
+          delimiter: "-"
+          index: 0
+      - select:
+          kind: Secret
+          name: application-homepage-key
+        fieldPaths:
+          - metadata.name
+        options:
+          delimiter: "-"
+          index: 0
+      - select:
+          kind: ServiceAccount
+          name: application-homepage-key
+        fieldPaths:
+          - metadata.name
+        options:
+          delimiter: "-"
+          index: 0
