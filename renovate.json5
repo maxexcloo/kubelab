@@ -29,6 +29,13 @@
       matchDepNames: ["docker.io/alpine/k8s", "kubectl"],
     },
     {
+      automerge: false,
+      description: "talosctl follows the Talos version in Homelab",
+      groupName: "Talos Client",
+      matchPackageNames: ["ghcr.io/siderolabs/talosctl"],
+      matchUpdateTypes: ["minor"],
+    },
+    {
       description: "PostgreSQL major upgrades need a data migration",
       enabled: false,
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
