@@ -25,10 +25,14 @@ models:
   # The H3 models take both cards. FastH3's extra attention projection leaves no room for a LoRA
   # slot; H3 has room for one at rank 16, which holds stacked adapters as their best rank-16 fit
   # (Radiance GUIDE §4.9.1-2).
+  # Rows for a 294-frame clip at the full H3 area: the default sizes the activation arena for 345
+  # frames, which leaves no card room for the token embedding when host memory can't pin it.
   fasth3-8-step-v2-i8:
     lora-dir: ""
     model: /models/radiance/.v2/fasth3-8-step-v2-i8.rad
     tp: 2
+    max-model-len: 96870
+    max-num-batched-tokens: 96870
     vision-tower-placement: ram
   flux-3-image-klein-base-iq8r:
     model: /models/radiance/.v2/flux-3-image-klein-base-iq8r.rad
