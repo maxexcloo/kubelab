@@ -14,6 +14,7 @@ configurations:
 configMapGenerator:
   - name: redlib-embed-code
     files:
+      - bridge.css
       - bridge.js
       - embed.mjs
 components:
