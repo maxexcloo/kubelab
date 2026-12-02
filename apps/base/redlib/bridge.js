@@ -37,7 +37,7 @@ window.addEventListener("message", (event) => {
     if (link.target === "_blank") link.relList.add("noopener", "noreferrer");
   }
   const postId = window.location.pathname.match(
-    /^\/(?:r\/\w+\/|u(?:ser)?\/\w+\/)?comments\/([a-z0-9]+)(?:\/|$)/i,
+    /^\/(?:r\/\w+\/|u(?:ser)?\/[\w-]+\/)?comments\/([a-z0-9]+)(?:\/|$)/i,
   )?.[1];
   window.parent.postMessage(
     {
