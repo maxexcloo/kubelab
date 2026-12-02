@@ -27,13 +27,15 @@ try {
 } catch {}
 
 window.addEventListener("message", (event) => {
-  if (
-    !studioOrigins.includes(event.origin) ||
-    event.source !== window.parent ||
-    event.data?.type !== "studio:redlib:identify"
-  )
+  if (!studioOrigins.includes(event.origin) || event.source !== window.parent) return;
+  if (event.data?.type === "studio:scroll-top") {
+    window.scrollTo({ top: 0, behavior: event.data.smooth ? "smooth" : "instant" });
     return;
-  const { theme, font } = event.data;
+  }
+  if (event.data?.type !== "studio:redlib:identify") return;
+  // `views`: what follows a bare front page, subreddit or user path to open it in the account's
+  // view for that kind of listing.
+  const { theme, font, views } = event.data;
   if (theme) {
     dress({ theme, font });
     try {
@@ -50,6 +52,18 @@ window.addEventListener("message", (event) => {
   for (const link of site?.protocol === "https:" ? document.querySelectorAll("a[href]") : []) {
     if (!URL.canParse(link.href)) continue;
     const href = new URL(link.href);
+    const listing =
+      views && href.origin === window.location.origin && !href.search
+        ? /^(?:\/(r)\/[\w+]+|\/(u|user)\/[\w-]+(?:\/submitted)?)?\/?$/.exec(href.pathname)
+        : null;
+    if (listing) {
+      const base = href.pathname.replace(/\/$/, "");
+      link.href = listing[1]
+        ? base + views.subreddit
+        : listing[2]
+          ? base + views.user
+          : views.front;
+    }
     if (
       site.origin !== window.location.origin &&
       href.origin === window.location.origin &&
