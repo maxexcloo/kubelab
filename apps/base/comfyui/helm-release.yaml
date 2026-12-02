@@ -106,6 +106,10 @@ spec:
           securityContext:
             seccompProfile:
               type: RuntimeDefault
+      image-cache:
+        initContainers:
+          pull:
+            image: *image
       prepull:
         serviceAccount:
           name: default

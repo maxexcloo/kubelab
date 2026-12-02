@@ -63,6 +63,10 @@ spec:
           resourceClaims:
             - name: gpu
               resourceClaimTemplateName: gpu-2
+      image-cache:
+        initContainers:
+          pull:
+            image: *image
       prepull:
         # The release ServiceAccount is created after pre-install hooks.
         serviceAccount:

@@ -49,6 +49,10 @@ spec:
           resourceClaims:
             - name: gpu
               resourceClaimTemplateName: gpu-1
+      image-cache:
+        initContainers:
+          pull:
+            image: *image
       prepull:
         serviceAccount:
           name: default
