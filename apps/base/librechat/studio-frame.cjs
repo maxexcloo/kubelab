@@ -1,0 +1,39 @@
+// Preloaded through NODE_OPTIONS. Studio frames LibreChat edge to edge, so a framed page keeps its
+// scrolling to itself: nothing chains or bounces out to Studio, a thread lands on its newest
+// message by scrolling only its own list (WebKit carries scrollIntoView on to the framing page),
+// and Studio's top tap (`studio:scroll-top`) returns the list in view to its top.
+const fs = require("node:fs");
+
+function framed() {
+  if (window.parent === window) return;
+  const style = document.createElement("style");
+  style.textContent = "html,body{overscroll-behavior:none}";
+  document.head.append(style);
+  const scroller = (element) => {
+    for (let node = element; node; node = node.parentElement) {
+      const { overflowY } = getComputedStyle(node);
+      if (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight) return node;
+    }
+  };
+  const scrollIntoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (options) {
+    if (this.id !== "messages-end") return scrollIntoView.call(this, options);
+    const behavior = options?.behavior === "smooth" ? "smooth" : "instant";
+    const list = scroller(this);
+    list?.scrollTo({ top: list.scrollHeight, behavior });
+  };
+  addEventListener("message", ({ source, data }) => {
+    if (source !== window.parent || data?.type !== "studio:scroll-top") return;
+    const shown = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    scroller(shown)?.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+const index = "/app/client/dist/index.html";
+const { readFileSync } = fs;
+fs.readFileSync = function (file, ...rest) {
+  const content = readFileSync.call(this, file, ...rest);
+  return file === index && typeof content === "string"
+    ? content.replace("</head>", `<script>(${framed})()</script></head>`)
+    : content;
+};
