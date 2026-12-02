@@ -166,6 +166,15 @@ spec:
         parentRefs:
           - name: private
             namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+            filters:
+              # Only Cloudflare may name the client; Studio's sign-in rate limit trusts it first.
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  remove:
+                    - CF-Connecting-IP
       public:
         annotations:
           external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
@@ -186,6 +195,15 @@ spec:
         parentRefs:
           - name: public-tunnel
             namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Strict-Transport-Security
+                      value: max-age=31536000
     service:
       main:
         ports:
