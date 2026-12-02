@@ -1,5 +1,6 @@
 /* Once Studio has sent its look (bridge.js), Redlib reads as part of Studio's page: Studio's bar
-   replaces Redlib's navbar and footer, and its colours and font replace Redlib's theme. */
+   replaces Redlib's navbar, footer and listing sorts, its colours and font replace Redlib's theme,
+   and the page ends with room to scroll past Studio's floating actions. */
 :root[data-studio="dark"] {
   color-scheme: dark;
 }
@@ -23,14 +24,15 @@
   font-family: "Studio", "Inter", sans-serif;
 }
 :root[data-studio] body > .top_bars,
-:root[data-studio] body > footer {
+:root[data-studio] body > footer,
+:root[data-studio] :is(#sort, #search_sort) {
   display: none;
 }
 :root[data-studio] body,
 :root[data-studio] body.fixed_navbar {
   min-height: 0;
   padding-top: 0;
-  padding-bottom: 0;
+  padding-bottom: var(--studio-browser-room, 0);
 }
 :root[data-studio],
 :root[data-studio] body.fixed_navbar {
