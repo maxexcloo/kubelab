@@ -25,7 +25,8 @@
 }
 :root[data-studio] body > .top_bars,
 :root[data-studio] body > footer,
-:root[data-studio] :is(#sort, #search_sort) {
+:root[data-studio] :is(#sort, #search_sort),
+:root[data-studio] form:has(> #multisub) {
   display: none;
 }
 :root[data-studio] body,

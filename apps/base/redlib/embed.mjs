@@ -60,6 +60,19 @@ const server = createServer(async (req, res) => {
   const proxy = request(url, { method: req.method, headers, timeout: 30_000 }, async (response) => {
     try {
       const incoming = response.headers;
+      // The public original can be available when Reddit refuses its generated preview.
+      const original = /^\/preview\/pre\/([a-z0-9]+\.(?:avif|gif|jpe?g|png|webp))$/i.exec(
+        url.pathname,
+      )?.[1];
+      if (
+        original &&
+        url.searchParams.get("format") !== "mp4" &&
+        [403, 404].includes(response.statusCode)
+      ) {
+        response.resume();
+        res.writeHead(307, { Location: `/img/${original}` });
+        return res.end();
+      }
       if (incoming.location) {
         const location = localPath(incoming.location, url);
         if (!location) {
