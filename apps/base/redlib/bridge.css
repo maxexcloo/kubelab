@@ -22,15 +22,25 @@
 :root[data-studio] :not(code, pre, code *, pre *) {
   font-family: "Studio", "Inter", sans-serif;
 }
-:root[data-studio] body > nav,
+:root[data-studio] body > .top_bars,
 :root[data-studio] body > footer {
   display: none;
 }
-:root[data-studio] body {
+:root[data-studio] body,
+:root[data-studio] body.fixed_navbar {
   min-height: 0;
   padding-top: 0;
   padding-bottom: 0;
 }
-:root[data-studio].fixed_navbar {
+:root[data-studio],
+:root[data-studio] body.fixed_navbar {
   scroll-padding-top: 0;
+}
+/* Redlib's phone layout pushes these below its fixed navbar. */
+@media screen and (max-width: 800px) {
+  :root[data-studio]
+    body.fixed_navbar
+    :is(#subreddit, #user, #settings, div.post.highlighted, #sort) {
+    margin-top: 0;
+  }
 }
