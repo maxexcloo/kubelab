@@ -150,6 +150,14 @@ replacements:
         options:
           delimiter: /
           index: 2
+      - select:
+          kind: HTTPRoute
+          namespace: librechat
+        fieldPaths:
+          - spec.rules.0.filters.0.responseHeaderModifier.add.0.value
+        options:
+          delimiter: " https://"
+          index: 1
   - source:
       kind: HelmRelease
       name: studio
@@ -164,6 +172,14 @@ replacements:
           - spec.values.controllers.embed.containers.main.env.STUDIO_ALIAS_ORIGIN
         options:
           delimiter: /
+          index: 2
+      - select:
+          kind: HTTPRoute
+          namespace: librechat
+        fieldPaths:
+          - spec.rules.0.filters.0.responseHeaderModifier.add.0.value
+        options:
+          delimiter: " https://"
           index: 2
   - source:
       kind: HelmRelease

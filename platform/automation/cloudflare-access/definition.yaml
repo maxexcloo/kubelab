@@ -48,4 +48,10 @@ spec:
                     type: string
                   maxItems: 20
                   type: array
+                sessionDuration:
+                  description: >-
+                    How long a login lasts before Access asks again, in hours, such
+                    as 720h. Cloudflare's 24h applies when omitted.
+                  pattern: ^[1-9][0-9]*h$
+                  type: string
               required: [hostname, name]
