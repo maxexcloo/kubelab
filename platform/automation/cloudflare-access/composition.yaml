@@ -56,6 +56,7 @@ spec:
                             destinations: [$uris[] | {type: "public", uri: .}],
                             app_launcher_visible: (($paths | length) == 0),
                             auto_redirect_to_identity: true,
+                            session_duration: (.payload.body.sessionDuration // "24h"),
                             policies: (if ($paths | length) > 0
                               then [{id: "{{ cloudflare-access:crossplane-system:bypass }}", precedence: 1}]
                               else [
@@ -134,5 +135,6 @@ spec:
                           and [$apps[0].destinations[]? | .uri] == $uris
                           and $apps[0].app_launcher_visible == (($paths | length) == 0)
                           and $apps[0].auto_redirect_to_identity == true
+                          and $apps[0].session_duration == ($spec.sessionDuration // "24h")
                           and ([$apps[0].policies[]?] | sort_by(.precedence) | map(.id)) == $policies)
                       type: Format

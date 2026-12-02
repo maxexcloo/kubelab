@@ -728,6 +728,7 @@ class CloudflareAccessApplicationTests(unittest.TestCase):
             "destinations": [{"type": "public", "uri": uri} for uri in uris],
             "app_launcher_visible": not spec.get("paths"),
             "auto_redirect_to_identity": True,
+            "session_duration": spec.get("sessionDuration", "24h"),
             "policies": [
                 {"id": policy, "precedence": index + 1, "decision": "allow"}
                 for index, policy in enumerate(policies)
@@ -761,6 +762,7 @@ class CloudflareAccessApplicationTests(unittest.TestCase):
                 )
             ],
             [self.application(spec, ACCESS_ALLOW, app_launcher_visible=False)],
+            [self.application(spec, ACCESS_ALLOW, session_duration="720h")],
         ]:
             with self.subTest(apps=apps):
                 self.assertFalse(self.in_sync(spec, apps))
@@ -781,6 +783,10 @@ class CloudflareAccessApplicationTests(unittest.TestCase):
         self.assertEqual(body["domain"], "photos.example.com")
         self.assertEqual([p["id"] for p in body["policies"]], ACCESS_ALLOW)
         self.assertTrue(body["app_launcher_visible"])
+        self.assertEqual(body["session_duration"], "24h")
+        lasting = dict(login, sessionDuration="720h")
+        body = evaluate(self.mappings["CREATE"]["body"], self.data(lasting, []))
+        self.assertEqual(body["session_duration"], "720h")
         body = evaluate(self.mappings["CREATE"]["body"], self.data(bypass, []))
         self.assertEqual(
             [d["uri"] for d in body["destinations"]],
