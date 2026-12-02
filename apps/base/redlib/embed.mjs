@@ -5,9 +5,15 @@ const upstream = new URL(process.env.REDLIB_UPSTREAM);
 const studioOrigins = [process.env.STUDIO_ORIGIN, process.env.STUDIO_ALIAS_ORIGIN]
   .map((value) => new URL(value).origin)
   .join(" ");
-const bridgePath = "/_studio/redlib.js";
-const bridge = readFileSync(new URL("./bridge.js", import.meta.url));
-const script = `<script src="${bridgePath}" data-studio-origins="${studioOrigins}" defer></script>`;
+const assets = new Map([
+  ["/_studio/redlib.css", ["text/css", readFileSync(new URL("./bridge.css", import.meta.url))]],
+  [
+    "/_studio/redlib.js",
+    ["text/javascript", readFileSync(new URL("./bridge.js", import.meta.url))],
+  ],
+]);
+// The bridge runs before the page renders, so it can apply Studio's saved look without a flash.
+const head = `<link rel="stylesheet" href="/_studio/redlib.css"><script src="/_studio/redlib.js" data-studio-origins="${studioOrigins}"></script>`;
 const framePolicy = `frame-ancestors ${studioOrigins}`;
 const pageLimit = 5 * 1024 * 1024;
 
@@ -35,9 +41,10 @@ const server = createServer(async (req, res) => {
   };
   if (req.method !== "GET" && req.method !== "HEAD") return reply(405, "Method not allowed.");
   if (req.url === "/_studio/health") return reply(200, "OK");
-  if (req.url === bridgePath) {
-    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
-    return res.end(req.method === "HEAD" ? undefined : bridge);
+  const asset = assets.get(req.url);
+  if (asset) {
+    res.writeHead(200, { "Content-Type": `${asset[0]}; charset=utf-8` });
+    return res.end(req.method === "HEAD" ? undefined : asset[1]);
   }
   let path;
   try {
@@ -99,7 +106,7 @@ const server = createServer(async (req, res) => {
         throw new Error();
       const html = Buffer.concat(chunks).toString();
       res.writeHead(response.statusCode, { "Content-Type": incoming["content-type"] });
-      res.end(html.replace("</head>", `${script}</head>`));
+      res.end(html.replace("</head>", `${head}</head>`));
     } catch {
       response.destroy();
       failed();
