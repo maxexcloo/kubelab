@@ -58,9 +58,13 @@ spec:
     librechat:
       adminPanelUrl: https://librechat-admin.invalid
       configEnv:
+        # Accounts sign in only through Excloo ID, so the password form only fails.
+        ALLOW_EMAIL_LOGIN: "false"
         ALLOW_REGISTRATION: "false"
         ALLOW_SOCIAL_LOGIN: "true"
         ALLOW_SOCIAL_REGISTRATION: "true"
+        # Tailnet clients all arrive from one node address, so one person's ban would ban everyone.
+        BAN_VIOLATIONS: "false"
         DOMAIN_CLIENT: https://app.invalid
         DOMAIN_SERVER: https://app.invalid
         ENDPOINTS: custom
@@ -74,10 +78,12 @@ spec:
         OPENID_ISSUER: https://${identity_host}/.well-known/openid-configuration
         OPENID_SCOPE: openid profile email groups
         OPENID_USE_PKCE: "true"
-        # Matches the Access session in cloudflare-access.yaml.
-        REFRESH_TOKEN_EXPIRY: 1000 * 60 * 60 * 24 * 30
+        # Ten years; browsers still drop the cookie after 400 days.
+        REFRESH_TOKEN_EXPIRY: 1000 * 60 * 60 * 24 * 3650
         SCHEDULES_SINGLE_PROCESS: "true"
         SEARCH: "true"
+        # cloudflared names the client, then Traefik appends cloudflared's address.
+        TRUST_PROXY: "2"
         TZ: ${time_zone}
         # The route's Content-Security-Policy limits framing to Studio.
         X_FRAME_OPTIONS: "false"

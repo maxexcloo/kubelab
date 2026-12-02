@@ -5,5 +5,5 @@ metadata:
 spec:
   hostname: app.invalid
   name: LibreChat
-  # Studio frames Chat, where an expired login cannot sign in again.
+  # Studio frames Chat, where an expired login cannot sign in again. Access allows at most one month.
   sessionDuration: 720h

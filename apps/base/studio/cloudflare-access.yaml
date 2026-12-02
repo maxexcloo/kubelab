@@ -5,6 +5,8 @@ metadata:
 spec:
   hostname: app.invalid
   name: Studio
+  # Access allows at most one month.
+  sessionDuration: 720h
 ---
 apiVersion: automation.excloo.dev/v1alpha1
 kind: CloudflareAccessApplication

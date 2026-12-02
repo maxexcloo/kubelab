@@ -22,6 +22,8 @@ spec:
               OTEL_EXPORTER_PROMETHEUS_HOST: 0.0.0.0
               OTEL_METRICS_EXPORTER: prometheus
               REQUIRE_USER_EMAIL: "true"
+              # Ten years in minutes; browsers still drop the cookie after 400 days.
+              SESSION_DURATION: "5256000"
               SMTP_FROM: pocket-id@${mail_domain}
               SMTP_HOST: smtp.resend.com
               SMTP_PORT: "465"
