@@ -42,7 +42,7 @@ spec:
                 key: BIFROST_OWNER_API_KEY
                 name: bifrost
           - name: NODE_OPTIONS
-            value: --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs
+            value: --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
           - name: STUDIO_MCP_API_KEY
             valueFrom:
               secretKeyRef:
