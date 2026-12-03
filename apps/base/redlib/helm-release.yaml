@@ -67,7 +67,7 @@ spec:
                     name: "{{ .Release.Name }}"
             image:
               repository: controldns/ctrld
-              tag: 1.5.11
+              tag: 1.5.12
             resources:
               limits:
                 memory: 128Mi
