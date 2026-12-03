@@ -34,6 +34,11 @@ models:
     max-model-len: 96870
     max-num-batched-tokens: 96870
     vision-tower-placement: ram
+  flux-3-image-klein-base-bf16-fast:
+    model: /models/radiance/flux-3-image-klein-base-bf16.rad
+    tp: 2
+    max-loras: 4
+    max-lora-rank: 64
   flux-3-image-klein-base-iq8r:
     model: /models/radiance/.v2/flux-3-image-klein-base-iq8r.rad
     tp: 1
@@ -41,6 +46,11 @@ models:
     model: /models/radiance/.v2/flux-3-image-klein-base-iq8r.rad
     tp: 2
     tp-wire: wht6
+  flux-3-image-klein-bf16-fast:
+    model: /models/radiance/flux-3-image-klein-bf16.rad
+    tp: 2
+    max-loras: 4
+    max-lora-rank: 64
   flux-3-image-klein-iq8r:
     model: /models/radiance/.v2/flux-3-image-klein-iq8r.rad
     tp: 1
