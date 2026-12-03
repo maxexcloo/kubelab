@@ -23,6 +23,7 @@
 :root[data-studio] :not(code, pre, code *, pre *) {
   font-family: "Studio", "Inter", sans-serif;
 }
+#multisub,
 :root[data-studio] body > .top_bars,
 :root[data-studio] body > footer,
 :root[data-studio] :is(#sort, #search_sort),
