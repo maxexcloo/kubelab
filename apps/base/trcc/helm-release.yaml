@@ -11,7 +11,7 @@ spec:
           main:
             image: &image
               repository: ghcr.io/maxexcloo/trcc
-              tag: v9.12.5-360
+              tag: v9.12.6-362
             probes:
               readiness: &health
                 enabled: true
