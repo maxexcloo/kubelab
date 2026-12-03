@@ -79,7 +79,7 @@ spec:
                     name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio-model-library
-              tag: sha-de2873586d1323d2ee88f593ee961317c2df1c10
+              tag: sha-22e096cd04e03b76d8d5a85f23c650d3703107d8
             probes:
               readiness:
                 enabled: true
