@@ -27,7 +27,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image: &image
               repository: ghcr.io/maxexcloo/studio-worker
-              tag: 2026.12.3.26
+              tag: 2026.12.3.62
             # Readiness only, as under Docker: loading never restarts the worker.
             probes:
               readiness:
