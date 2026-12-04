@@ -22,10 +22,27 @@ function framed() {
     const list = scroller(this);
     list?.scrollTo({ top: list.scrollHeight, behavior });
   };
-  addEventListener("message", ({ source, data }) => {
-    if (source !== window.parent || data?.type !== "studio:scroll-top") return;
-    const shown = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-    scroller(shown)?.scrollTo({ top: 0, behavior: "smooth" });
+  let studioOrigin;
+  const reportPage = () => {
+    if (studioOrigin)
+      window.parent.postMessage(
+        { type: "studio:chat:page", path: location.pathname },
+        studioOrigin,
+      );
+  };
+  (window.navigation ?? window).addEventListener(
+    window.navigation ? "currententrychange" : "popstate",
+    reportPage,
+  );
+  addEventListener("message", ({ source, origin, data }) => {
+    if (source !== window.parent) return;
+    if (data?.type === "studio:chat:identify") {
+      studioOrigin = origin;
+      reportPage();
+    } else if (data?.type === "studio:scroll-top") {
+      const shown = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      scroller(shown)?.scrollTo({ top: 0, behavior: data.smooth ? "smooth" : "instant" });
+    }
   });
 }
 
