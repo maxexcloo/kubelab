@@ -36,6 +36,7 @@ spec:
         - matchName: mise-versions.jdx.dev
         - matchName: nodejs.org
         - matchName: registry.npmjs.org
+        - matchName: tuf-repo-cdn.sigstore.dev
       toPorts:
         - ports:
             - port: "443"
