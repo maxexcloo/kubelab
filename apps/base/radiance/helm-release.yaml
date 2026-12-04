@@ -63,7 +63,7 @@ spec:
               UPSTREAM_URI: "http://127.0.0.1:{{ ternary 8188 8000 .Values.controllers.main.containers.upscale.enabled }}"
           upscale:
             # Enable with the Service targetPort set to 8188 after rollback and ROCm qualification.
-            enabled: false
+            enabled: &upscaleEnabled false
             env:
               MIOPEN_FIND_MODE: FAST
               STUDIO_RADIANCE_KEY:
@@ -81,7 +81,7 @@ spec:
                   secretKeyRef:
                     key: STUDIO_WORKER_TOKEN
                     name: radiance
-            image:
+            image: &upscaleImage
               repository: ghcr.io/maxexcloo/studio-upscale-worker
               tag: sha-aef9cda93c0b31e30ccbf47f91af497a540d76c0
             probes:
@@ -108,10 +108,28 @@ spec:
         initContainers:
           pull:
             image: *image
+          upscale: &pullUpscale
+            enabled: *upscaleEnabled
+            command:
+              - /bin/sh
+              - -c
+              - "true"
+            image: *upscaleImage
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
       prepull:
         # The release ServiceAccount is created after pre-install hooks.
         serviceAccount:
           name: default
+        initContainers:
+          upscale: *pullUpscale
         containers:
           main:
             image: *image
