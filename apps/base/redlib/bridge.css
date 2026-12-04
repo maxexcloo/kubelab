@@ -1,50 +1,23 @@
-/* Once Studio has sent its look (bridge.js), Redlib reads as part of Studio's page: Studio's bar
-   replaces Redlib's navbar, footer and listing sorts, its colours and font replace Redlib's theme,
-   and the page ends with room to scroll past Studio's floating actions. */
-:root[data-studio="dark"] {
-  color-scheme: dark;
-}
-:root[data-studio="light"] {
-  color-scheme: light;
-}
-:root[data-studio],
-:root[data-studio] body {
-  --accent: var(--studio-accent);
-  --background: var(--studio-body);
-  --foreground: var(--studio-control);
-  --highlighted: var(--studio-control-hover);
-  --outside: var(--studio-surface);
-  --panel-border: 1px solid var(--studio-border);
-  --post: var(--studio-surface);
-  --shadow: none;
-  --text: var(--studio-text);
-  --visited: var(--studio-dimmed);
-}
-:root[data-studio] :not(code, pre, code *, pre *) {
-  font-family: "Studio", "Inter", sans-serif;
-}
-#multisub,
-:root[data-studio] body > .top_bars,
-:root[data-studio] body > footer,
-:root[data-studio] :is(#sort, #search_sort),
-:root[data-studio] form:has(> #multisub) {
+body > .top_bars,
+body > footer,
+:is(#sort, #search_sort),
+form:has(> #multisub) {
   display: none;
 }
-:root[data-studio] body,
-:root[data-studio] body.fixed_navbar {
+
+body,
+body.fixed_navbar {
   min-height: 0;
-  padding-top: 0;
-  padding-bottom: var(--studio-browser-room, 0);
+  padding-block: 0;
 }
-:root[data-studio],
-:root[data-studio] body.fixed_navbar {
+
+html.fixed_navbar {
   scroll-padding-top: 0;
 }
+
 /* Redlib's phone layout pushes these below its fixed navbar. */
 @media screen and (max-width: 800px) {
-  :root[data-studio]
-    body.fixed_navbar
-    :is(#subreddit, #user, #settings, div.post.highlighted, #sort) {
+  body.fixed_navbar :is(#subreddit, #user, #settings, div.post.highlighted) {
     margin-top: 0;
   }
 }
