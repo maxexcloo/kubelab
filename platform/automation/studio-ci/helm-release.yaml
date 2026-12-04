@@ -54,6 +54,11 @@ spec:
       spec:
         nodeSelector:
           kubernetes.io/hostname: saturn
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          seccompProfile:
+            type: RuntimeDefault
         containers:
           - name: listener
             resources:
@@ -62,11 +67,18 @@ spec:
                 memory: 64Mi
               limits:
                 memory: 192Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+              readOnlyRootFilesystem: true
     template:
       spec:
         nodeSelector:
           kubernetes.io/hostname: saturn
         securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
           seccompProfile:
             type: RuntimeDefault
         containers:
