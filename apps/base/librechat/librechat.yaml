@@ -13,6 +13,9 @@ interface:
   # retention deadlines before returning to the temporary-only mode.
   generalChatRetention: 8760
   modelSelect: true
+  # Preserve the ordinary controls when a model spec is configured.
+  parameters: true
+  presets: true
   retainAgentFiles: true
   retentionMode: all
   # Scheduled chats run in this single replica; Redis holds the shared streams.
@@ -26,6 +29,17 @@ summarization:
   trigger:
     type: token_ratio
     value: 0.9
+modelSpecs:
+  enforce: false
+  prioritize: false
+  list:
+    - name: studio
+      label: Studio
+      showInMenu: false
+      mcpServers:
+        - studio
+      preset:
+        endpoint: Cloud
 registration:
   socialLogins:
     - openid

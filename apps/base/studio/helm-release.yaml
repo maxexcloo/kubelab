@@ -44,6 +44,7 @@ spec:
                 value: $(ROUTE_HOST),$(ROUTE_ALIAS_HOST),studio.studio.svc.cluster.local
               # Studio's assistant writes through Bifrost with its own key (external-secrets.yaml).
               STUDIO_ASSISTANT_CLOUD_MODEL: cloud/deepseek-flash
+              STUDIO_ASSISTANT_DASHBOARD_URL: https://bifrost.invalid
               STUDIO_ASSISTANT_UNCENSORED_CLOUD_MODEL: cloud/deepseek-flash-uncensored
               STUDIO_ASSISTANT_URL: http://bifrost.bifrost.svc.cluster.local:8080
               # Settings › Workers benchmarks Radiance's text model with this image, taking its
@@ -51,9 +52,10 @@ spec:
               # renovate: datasource=docker depName=ghcr.io/maxexcloo/betterbench
               STUDIO_BENCHMARK_IMAGE: ghcr.io/maxexcloo/betterbench:v0.6.1-308
               STUDIO_BENCHMARK_SECRET: radiance
-              # The navigation's Chat item opens LibreChat (apps/base/librechat/route.yaml).
-              STUDIO_CHAT_URL: https://librechat.invalid
+              # The frame selects the Studio spec and its model when Studio opens a new chat.
+              STUDIO_CHAT_URL: https://librechat.invalid/?endpoint=Cloud&model=cloud%2Fdeepseek-flash&spec=studio
               # Grok media goes straight to CLIProxyAPI with Studio's key (external-secrets.yaml).
+              STUDIO_CLIPROXYAPI_DASHBOARD_URL: https://cliproxyapi.invalid
               STUDIO_CLIPROXYAPI_URL: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
               # Studio scales these GPU deployments (apps/components/studio-runtime).
               # Pools: the GPU node's two GPUs.
@@ -81,7 +83,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image: &image
               repository: ghcr.io/maxexcloo/studio
-              tag: 2026.12.4.10
+              tag: 2026.12.4.23
             probes:
               liveness:
                 path: /api/ping
