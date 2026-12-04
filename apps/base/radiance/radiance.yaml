@@ -34,6 +34,10 @@ models:
     max-model-len: 96870
     max-num-batched-tokens: 96870
     vision-tower-placement: ram
+  fineporn-v7-iq8r-fast:
+    model: /models/radiance/fineporn-v7-iq8r.rad
+    tp: 2
+    tp-wire: wht6
   flux-3-image-klein-base-bf16-fast:
     model: /models/radiance/flux-3-image-klein-base-bf16.rad
     tp: 2
