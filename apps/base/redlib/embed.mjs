@@ -12,7 +12,6 @@ const assets = new Map([
     ["text/javascript", readFileSync(new URL("./bridge.js", import.meta.url))],
   ],
 ]);
-// The bridge runs before the page renders, so it can apply Studio's saved look without a flash.
 const head = `<link rel="stylesheet" href="/_studio/redlib.css"><script src="/_studio/redlib.js" data-studio-origins="${studioOrigins}"></script>`;
 const framePolicy = `frame-ancestors ${studioOrigins}`;
 const pageLimit = 5 * 1024 * 1024;
