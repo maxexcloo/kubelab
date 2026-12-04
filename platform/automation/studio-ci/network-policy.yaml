@@ -32,6 +32,7 @@ spec:
         - matchPattern: "*.githubusercontent.com"
         - matchPattern: "*.actions.githubusercontent.com"
         - matchPattern: "*.blob.core.windows.net"
+        - matchName: conda.anaconda.org
         - matchName: mise.jdx.dev
         - matchName: mise-versions.jdx.dev
         - matchName: nodejs.org
