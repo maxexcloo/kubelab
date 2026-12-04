@@ -1,0 +1,108 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: studio-ci-controller
+  namespace: studio-ci
+spec:
+  interval: 30m
+  releaseName: studio-ci-controller
+  chartRef:
+    kind: OCIRepository
+    name: studio-ci-controller
+    namespace: flux-system
+  values:
+    flags:
+      logLevel: info
+      watchSingleNamespace: studio-ci
+    nodeSelector:
+      kubernetes.io/hostname: saturn
+    resources:
+      requests:
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        memory: 256Mi
+    serviceAccount:
+      name: studio-ci-controller
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: studio-ci-runners
+  namespace: studio-ci
+spec:
+  interval: 30m
+  releaseName: studio-ci-runners
+  chartRef:
+    kind: OCIRepository
+    name: studio-ci-runners
+    namespace: flux-system
+  dependsOn:
+    - name: studio-ci-controller
+  values:
+    githubConfigUrl: https://github.com/excloo/studio-ci
+    githubConfigSecret: studio-ci-registration
+    runnerScaleSetName: studio-browser
+    minRunners: 0
+    maxRunners: 2
+    containerMode:
+      type: kubernetes-novolume
+    controllerServiceAccount:
+      namespace: studio-ci
+      name: studio-ci-controller
+    listenerTemplate:
+      spec:
+        nodeSelector:
+          kubernetes.io/hostname: saturn
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65532
+          seccompProfile:
+            type: RuntimeDefault
+        containers:
+          - name: listener
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 192Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+              readOnlyRootFilesystem: true
+    template:
+      spec:
+        nodeSelector:
+          kubernetes.io/hostname: saturn
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          seccompProfile:
+            type: RuntimeDefault
+        containers:
+          - name: runner
+            image: ghcr.io/actions/actions-runner:2.338.2
+            command: ["/home/runner/run.sh"]
+            env:
+              - name: ACTIONS_RUNNER_CONTAINER_HOOK_TEMPLATE
+                value: /etc/studio-ci/job-pod.yaml
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 768Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+            volumeMounts:
+              - name: job-pod
+                mountPath: /etc/studio-ci
+                readOnly: true
+        volumes:
+          - name: job-pod
+            configMap:
+              name: studio-ci-job-pod
