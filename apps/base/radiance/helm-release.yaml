@@ -85,7 +85,7 @@ spec:
                     name: radiance
             image: &upscaleImage
               repository: ghcr.io/maxexcloo/studio-upscale-worker
-              tag: sha-eb6179ff0c2dd6310508ea860cc0f0df4f2745a4
+              tag: 2026.12.4.27
             probes:
               readiness:
                 enabled: true
