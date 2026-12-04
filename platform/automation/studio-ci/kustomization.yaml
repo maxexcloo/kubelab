@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - source.yaml
+  - storage.yaml
 configMapGenerator:
   - name: studio-ci-job-pod
     namespace: studio-ci

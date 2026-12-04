@@ -11,12 +11,15 @@ spec:
       type: RuntimeDefault
   containers:
     - name: $job
+      env:
+        - name: npm_config_cache
+          value: /var/cache/npm
       resources:
         requests:
-          cpu: "2"
+          cpu: "4"
           memory: 3Gi
         limits:
-          cpu: "3"
+          cpu: "4"
           memory: 3Gi
       securityContext:
         allowPrivilegeEscalation: false
@@ -28,8 +31,13 @@ spec:
       volumeMounts:
         - name: chromium-shm
           mountPath: /dev/shm
+        - name: npm-cache
+          mountPath: /var/cache/npm
   volumes:
     - name: chromium-shm
       emptyDir:
         medium: Memory
         sizeLimit: 512Mi
+    - name: npm-cache
+      persistentVolumeClaim:
+        claimName: studio-ci-npm-cache
