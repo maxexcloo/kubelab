@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - flux-webhook
   - ../../../platform
+  - ../../../platform/automation/studio-ci
   - certificate.yaml
   - gateway-public-direct.yaml
 patches:
