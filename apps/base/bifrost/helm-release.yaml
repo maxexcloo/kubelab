@@ -344,6 +344,10 @@ spec:
           model: &qwen-flash-next qwen3.8-flash-next
           pricing_patch:
             context_length: 262144
+        - <<: *local-model
+          model: &qwen4-35b-a3b qwen4-35b-a3b
+          pricing_patch:
+            context_length: 4096
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off. The credentials keep the
@@ -1085,6 +1089,7 @@ spec:
                 - *qwen-27b-iq4r
                 - *qwen-27b-uncensored
                 - *qwen-flash-next
+                - *qwen4-35b-a3b
               aliases:
                 flux-pup: flux-3-image-klein-pup
               value: env.AI_API_KEY
