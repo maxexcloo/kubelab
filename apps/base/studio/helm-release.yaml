@@ -51,8 +51,8 @@ spec:
               # renovate: datasource=docker depName=ghcr.io/maxexcloo/betterbench
               STUDIO_BENCHMARK_IMAGE: ghcr.io/maxexcloo/betterbench:v0.6.1-308
               STUDIO_BENCHMARK_SECRET: radiance
-              # The navigation's Chat item opens LibreChat (apps/base/librechat/route.yaml).
-              STUDIO_CHAT_URL: https://librechat.invalid
+              # The frame selects the Studio spec and its model when Studio opens a new chat.
+              STUDIO_CHAT_URL: https://librechat.invalid/?endpoint=Cloud&model=cloud%2Fdeepseek-flash&spec=studio
               # Grok media goes straight to CLIProxyAPI with Studio's key (external-secrets.yaml).
               STUDIO_CLIPROXYAPI_URL: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
               # Studio scales these GPU deployments (apps/components/studio-runtime).

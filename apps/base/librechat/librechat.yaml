@@ -3,17 +3,19 @@ cache: true
 interface:
   # Studio passes its colour scheme to the Chat it frames.
   colorModeFromUrl: true
-  defaultPinnedTools: []
+  defaultPinnedTools:
+    - artifacts
+    - mcp
+    - web_search
   # File search needs the RAG API, which this deployment does not run.
   fileSearch: false
   # Expiry covers regular chats as well as temporary ones. Drop the general
   # retention deadlines before returning to the temporary-only mode.
   generalChatRetention: 8760
-  landingFooter: false
-  messageAuthor: whenDifferent
   modelSelect: true
-  parameters: false
-  presets: false
+  # Preserve the ordinary controls when a model spec is configured.
+  parameters: true
+  presets: true
   retainAgentFiles: true
   retentionMode: all
   # Scheduled chats run in this single replica; Redis holds the shared streams.
@@ -28,16 +30,16 @@ summarization:
     type: token_ratio
     value: 0.9
 modelSpecs:
+  enforce: false
   prioritize: false
   list:
     - name: studio
       label: Studio
-      softDefault: true
+      showInMenu: false
       mcpServers:
         - studio
       preset:
         endpoint: Cloud
-        model: cloud/deepseek-flash
 registration:
   socialLogins:
     - openid
