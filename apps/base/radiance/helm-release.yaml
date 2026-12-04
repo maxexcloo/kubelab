@@ -10,6 +10,7 @@ spec:
           studio.excloo.dev/backend: radiance
           studio.excloo.dev/capabilities: image,text,video
           studio.excloo.dev/label: Radiance
+          studio.excloo.dev/upscale-engines: '{{ if .Values.controllers.main.containers.upscale.enabled }}{{ .Values.controllers.main.containers.upscale.env.STUDIO_UPSCALE_MODELS | fromJson | keys | sortAlpha | join "," }}{{ end }}'
           studio.excloo.dev/vision: "true"
           studio.excloo.dev/worker: radiance
         labels:
@@ -26,6 +27,7 @@ spec:
                   secretKeyRef:
                     key: API_KEY
                     name: radiance
+              STUDIO_UPSCALE_SIDECAR: "{{ .Values.controllers.main.containers.upscale.enabled }}"
             image: &image
               repository: docker.io/stilldeadcode/radiance
               tag: 2.4.1
@@ -58,7 +60,48 @@ spec:
                     key: authorization
                     name: radiance
               UPSTREAM_REQUEST_HEADERS: "[{name: Authorization, values: [{secretSource: {fromEnv: UPSTREAM_AUTHORIZATION}}]}]"
-              UPSTREAM_URI: http://127.0.0.1:8000
+              UPSTREAM_URI: "http://127.0.0.1:{{ ternary 8188 8000 .Values.controllers.main.containers.upscale.enabled }}"
+          upscale:
+            enabled: &upscaleEnabled true
+            env:
+              MIOPEN_FIND_MODE: FAST
+              STUDIO_RADIANCE_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    key: API_KEY
+                    name: radiance
+              # Measured peaks plus GPU margin and at least 8 GiB of host headroom.
+              STUDIO_UPSCALE_MODELS: >-
+                {
+                  "seedvr2": {"directory": "/models/comfyui/SEEDVR2", "vramMiB": 20480, "ramMiB": 16384},
+                  "kandinsky-image": {"directory": "/models/comfyui/kandinsky-image-sr", "vramMiB": 27648, "ramMiB": 24576}
+                }
+              STUDIO_UPSCALE_RADIANCE_DIR: /data
+              STUDIO_UPSCALE_RADIANCE_URL: http://127.0.0.1:8000
+              STUDIO_WORKER_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    key: STUDIO_WORKER_TOKEN
+                    name: radiance
+            image: &upscaleImage
+              repository: ghcr.io/maxexcloo/studio-upscale-worker
+              tag: sha-eb6179ff0c2dd6310508ea860cc0f0df4f2745a4
+            probes:
+              readiness:
+                enabled: true
+                path: /health
+                port: 8188
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+            resources:
+              claims:
+                - name: gpu
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
         pod:
           resourceClaims:
             - name: gpu
@@ -67,10 +110,28 @@ spec:
         initContainers:
           pull:
             image: *image
+          upscale: &pullUpscale
+            enabled: *upscaleEnabled
+            command:
+              - /bin/sh
+              - -c
+              - "true"
+            image: *upscaleImage
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
       prepull:
         # The release ServiceAccount is created after pre-install hooks.
         serviceAccount:
           name: default
+        initContainers:
+          upscale: *pullUpscale
         containers:
           main:
             image: *image
@@ -98,6 +159,8 @@ spec:
           main:
             main:
               - path: /data
+            upscale:
+              - path: /data
       models:
         hostPath: ${dataset_root}/ai/models
         hostPathType: Directory
@@ -105,6 +168,9 @@ spec:
         advancedMounts:
           main:
             main:
+              - path: /models
+                readOnly: true
+            upscale:
               - path: /models
                 readOnly: true
     route:
@@ -133,5 +199,6 @@ spec:
         ports:
           http:
             port: 8000
+            targetPort: 8188
           oauth2-proxy:
             port: 4180
