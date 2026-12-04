@@ -26,8 +26,50 @@ try {
   if (saved) dress({ theme: saved.theme, font: saved.font && Uint8Array.fromBase64(saved.font) });
 } catch {}
 
+const singleEntry = window.parent !== window && window.name === "studio-redlib-single-entry";
+let restoredScroll = false;
+document.addEventListener("click", (event) => {
+  if (
+    !singleEntry ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return;
+  const link = event.target instanceof Element && event.target.closest("a[href]");
+  if (
+    !(link instanceof HTMLAnchorElement) ||
+    (link.target && link.target !== "_self") ||
+    link.hasAttribute("download")
+  )
+    return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin) return;
+  event.preventDefault();
+  if (url.pathname === location.pathname && url.search === location.search) {
+    if (url.hash !== location.hash) location.replace(url.href);
+    return;
+  }
+  const target = {
+    type: "studio:redlib:navigate",
+    path: url.pathname + url.search + url.hash,
+    from: location.pathname + location.search + location.hash,
+    scroll: window.scrollY,
+  };
+  for (const origin of studioOrigins) window.parent.postMessage(target, origin);
+});
+
 window.addEventListener("message", (event) => {
   if (!studioOrigins.includes(event.origin) || event.source !== window.parent) return;
+  if (event.data?.type === "studio:redlib:single-entry") {
+    if (!restoredScroll && singleEntry && event.data.scroll > 0)
+      window.scrollTo({ top: event.data.scroll, behavior: "instant" });
+    restoredScroll = true;
+    return;
+  }
   if (event.data?.type === "studio:scroll-top") {
     window.scrollTo({ top: 0, behavior: event.data.smooth ? "smooth" : "instant" });
     return;
