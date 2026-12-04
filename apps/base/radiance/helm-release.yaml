@@ -10,6 +10,7 @@ spec:
           studio.excloo.dev/backend: radiance
           studio.excloo.dev/capabilities: image,text,video
           studio.excloo.dev/label: Radiance
+          studio.excloo.dev/upscale-engines: '{{ if .Values.controllers.main.containers.upscale.enabled }}{{ .Values.controllers.main.containers.upscale.env.STUDIO_UPSCALE_MODELS | fromJson | keys | sortAlpha | join "," }}{{ end }}'
           studio.excloo.dev/vision: "true"
           studio.excloo.dev/worker: radiance
         labels:
@@ -26,6 +27,7 @@ spec:
                   secretKeyRef:
                     key: API_KEY
                     name: radiance
+              STUDIO_UPSCALE_SIDECAR: "{{ .Values.controllers.main.containers.upscale.enabled }}"
             image: &image
               repository: docker.io/stilldeadcode/radiance
               tag: 2.4.1
@@ -58,7 +60,46 @@ spec:
                     key: authorization
                     name: radiance
               UPSTREAM_REQUEST_HEADERS: "[{name: Authorization, values: [{secretSource: {fromEnv: UPSTREAM_AUTHORIZATION}}]}]"
-              UPSTREAM_URI: http://127.0.0.1:8000
+              UPSTREAM_URI: "http://127.0.0.1:{{ ternary 8188 8000 .Values.controllers.main.containers.upscale.enabled }}"
+          upscale:
+            # Enable with the Service targetPort set to 8188 after rollback and ROCm qualification.
+            enabled: false
+            env:
+              MIOPEN_FIND_MODE: FAST
+              STUDIO_RADIANCE_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    key: API_KEY
+                    name: radiance
+              STUDIO_UPSCALE_MIN_RAM_MIB: "8192"
+              STUDIO_UPSCALE_MIN_VRAM_MIB: "20480"
+              STUDIO_UPSCALE_MODELS: '{"seedvr2":"/models/comfyui/SEEDVR2"}'
+              STUDIO_UPSCALE_RADIANCE_DIR: /data
+              STUDIO_UPSCALE_RADIANCE_URL: http://127.0.0.1:8000
+              STUDIO_WORKER_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    key: STUDIO_WORKER_TOKEN
+                    name: radiance
+            image:
+              repository: ghcr.io/maxexcloo/studio-upscale-worker
+              tag: sha-aef9cda93c0b31e30ccbf47f91af497a540d76c0
+            probes:
+              readiness:
+                enabled: true
+                path: /health
+                port: 8188
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+            resources:
+              claims:
+                - name: gpu
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
         pod:
           resourceClaims:
             - name: gpu
@@ -98,6 +139,8 @@ spec:
           main:
             main:
               - path: /data
+            upscale:
+              - path: /data
       models:
         hostPath: ${dataset_root}/ai/models
         hostPathType: Directory
@@ -105,6 +148,9 @@ spec:
         advancedMounts:
           main:
             main:
+              - path: /models
+                readOnly: true
+            upscale:
               - path: /models
                 readOnly: true
     route:

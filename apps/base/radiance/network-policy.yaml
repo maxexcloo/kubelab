@@ -24,6 +24,7 @@ spec:
               app.kubernetes.io/name: betterbench
       ports:
         - port: 8000
+        - port: 8188
     - from:
         - namespaceSelector:
             matchLabels:
