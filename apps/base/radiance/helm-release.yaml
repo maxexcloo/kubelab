@@ -62,8 +62,7 @@ spec:
               UPSTREAM_REQUEST_HEADERS: "[{name: Authorization, values: [{secretSource: {fromEnv: UPSTREAM_AUTHORIZATION}}]}]"
               UPSTREAM_URI: "http://127.0.0.1:{{ ternary 8188 8000 .Values.controllers.main.containers.upscale.enabled }}"
           upscale:
-            # Enable with the Service targetPort set to 8188 after rollback and ROCm qualification.
-            enabled: &upscaleEnabled false
+            enabled: &upscaleEnabled true
             env:
               MIOPEN_FIND_MODE: FAST
               STUDIO_RADIANCE_KEY:
@@ -71,9 +70,12 @@ spec:
                   secretKeyRef:
                     key: API_KEY
                     name: radiance
-              STUDIO_UPSCALE_MIN_RAM_MIB: "8192"
-              STUDIO_UPSCALE_MIN_VRAM_MIB: "20480"
-              STUDIO_UPSCALE_MODELS: '{"seedvr2":"/models/comfyui/SEEDVR2"}'
+              # Measured peaks plus GPU margin and at least 8 GiB of host headroom.
+              STUDIO_UPSCALE_MODELS: >-
+                {
+                  "seedvr2": {"directory": "/models/comfyui/SEEDVR2", "vramMiB": 20480, "ramMiB": 16384},
+                  "kandinsky-image": {"directory": "/models/comfyui/kandinsky-image-sr", "vramMiB": 27648, "ramMiB": 24576}
+                }
               STUDIO_UPSCALE_RADIANCE_DIR: /data
               STUDIO_UPSCALE_RADIANCE_URL: http://127.0.0.1:8000
               STUDIO_WORKER_TOKEN:
@@ -83,7 +85,7 @@ spec:
                     name: radiance
             image: &upscaleImage
               repository: ghcr.io/maxexcloo/studio-upscale-worker
-              tag: sha-65cda86ea45f38f0c142530d915397682e9e49c6
+              tag: sha-eb6179ff0c2dd6310508ea860cc0f0df4f2745a4
             probes:
               readiness:
                 enabled: true
@@ -197,5 +199,6 @@ spec:
         ports:
           http:
             port: 8000
+            targetPort: 8188
           oauth2-proxy:
             port: 4180
