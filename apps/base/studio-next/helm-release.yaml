@@ -167,6 +167,11 @@ spec:
         mcp:
           enabled: true
           signing-key-env: STUDIO_MCP_SIGNING_KEY
+        # Production's Redlib sites (apps/overlays/syd), ready for when Reddit is enabled.
+        reddit:
+          enabled: false
+          redlib-embed-url: https://app.invalid
+          redlib-url: https://redlib.invalid
       radiance:
         api-key-env: RADIANCE_API_KEY
         url: http://radiance.radiance.svc.cluster.local:8000

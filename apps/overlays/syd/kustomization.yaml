@@ -223,6 +223,15 @@ replacements:
           index: 2
       - select:
           kind: HelmRelease
+          name: studio-next
+          namespace: studio-next
+        fieldPaths:
+          - spec.values.studio.plugins.reddit.redlib-url
+        options:
+          delimiter: /
+          index: 2
+      - select:
+          kind: HelmRelease
           name: studio
           namespace: studio
         fieldPaths:
@@ -239,6 +248,15 @@ replacements:
           namespace: studio
         fieldPaths:
           - spec.values.controllers.main.containers.main.env.STUDIO_REDLIB_EMBED_URL
+        options:
+          delimiter: /
+          index: 2
+      - select:
+          kind: HelmRelease
+          name: studio-next
+          namespace: studio-next
+        fieldPaths:
+          - spec.values.studio.plugins.reddit.redlib-embed-url
         options:
           delimiter: /
           index: 2
