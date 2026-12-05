@@ -137,6 +137,10 @@ spec:
         client-secret-env: STUDIO_OIDC_CLIENT_SECRET
         issuer: https://${identity_host}
         mode: oidc
+        # The iPhone app's exact sign-in redirects: the app, and Expo Go on the tailnet.
+        native-redirect-uris:
+          - studio://auth
+          - exp://100.101.240.89:8081/--/auth
       data-dir: /data
       # Taste needs a Radiance embedding model, which Radiance doesn't serve yet; Dream needs
       # Taste. Reddit needs a Reddit API token, which production doesn't have.
