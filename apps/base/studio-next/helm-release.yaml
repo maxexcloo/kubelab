@@ -105,6 +105,14 @@ spec:
           main:
             main:
               - path: /data
+      legacy:
+        existingClaim: legacy
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /legacy
+                readOnly: true
     route:
       private:
         annotations:
