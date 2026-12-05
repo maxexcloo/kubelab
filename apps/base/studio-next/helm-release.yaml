@@ -156,12 +156,15 @@ spec:
       downloader:
         key-env: STUDIO_DOWNLOADER_KEY
         url: http://radiance-downloader.radiance.svc.cluster.local:8790
+      # Describes and embeds gallery media while the queue is idle, with Radiance's models.
+      gallery:
+        embedding-model: &embedding embeddinggemma-2
+        vision-model: &vision gemma-4-31b-heretic
       # Production Studio's data, mounted read-only (storage.yaml), which Studio syncs from.
       legacy:
         interval: 15m
         source: /legacy
-      # Taste needs a Radiance embedding model, which Radiance doesn't serve yet; Dream needs
-      # Taste. Reddit needs a Reddit API token, which production doesn't have.
+      # Reddit needs a Reddit API token, which production doesn't have.
       plugins:
         chat:
           enabled: true
@@ -178,6 +181,19 @@ spec:
           url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
         compare:
           enabled: true
+        # Daily limits as production's defaults; the first video model is the best, which
+        # remasters kept videos.
+        dream:
+          enabled: true
+          image-daily-limit: 500
+          image-models:
+            - flux-3-image-klein-iq8r-fast
+            - qwen-image-2.1-iq8r
+          video-daily-limit: 100
+          video-models:
+            - minimax-h3-i8
+            - fasth3-8-step-v2-i8
+          vision-model: *vision
         library:
           enabled: true
         mcp:
@@ -188,6 +204,10 @@ spec:
           enabled: false
           redlib-embed-url: https://app.invalid
           redlib-url: https://redlib.invalid
+        taste:
+          caption-model: *vision
+          embedding-model: *embedding
+          enabled: true
       radiance:
         api-key-env: RADIANCE_API_KEY
         # Radiance's upscale sidecar answers at its address and takes Studio's worker token.
