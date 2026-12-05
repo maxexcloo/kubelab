@@ -1,0 +1,73 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              STUDIO_CONFIG: /etc/studio/studio.yaml
+              TZ: ${time_zone}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/maxexcloo/studio-next
+              tag: 2026.12.5.2
+            probes:
+              liveness: &ping
+                path: /api/ping
+              readiness: *ping
+              startup: *ping
+            resources:
+              limits:
+                memory: 2Gi
+              requests:
+                cpu: 50m
+                memory: 128Mi
+    defaultPodOptions:
+      # Studio drains jobs and event streams on SIGTERM; leave it room.
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+    persistence:
+      configuration:
+        name: studio-next
+        type: configMap
+        globalMounts:
+          - path: /etc/studio
+            readOnly: true
+      data:
+        existingClaim: data
+        type: persistentVolumeClaim
+        globalMounts:
+          - path: /data
+    route:
+      private:
+        annotations:
+          gethomepage.dev/description: Image & Video Studio (Preview)
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Artificial Intelligence
+          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/legacy/frontend/public/favicon.svg
+          gethomepage.dev/name: &title Studio Next
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/path: /api/ping
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - next.studio.excloo.com
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+    service:
+      main:
+        ports:
+          http:
+            port: 8787

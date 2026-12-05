@@ -9,8 +9,9 @@ spec:
     - "*.${public_domain}"
     - "*.mini.${public_domain}"
     - "*.${cluster_name}.excloo.dev"
-    # One level deeper than the wildcard: the Redlib www redirect serves this
-    # name directly, unproxied, on both the public and private gateways.
+    # One level deeper than the wildcard: Studio Next's private route, and the
+    # Redlib www redirect served directly, unproxied, on both gateways.
+    - "next.studio.${public_domain}"
     - "www.reddit.${public_domain}"
   issuerRef:
     kind: ClusterIssuer
