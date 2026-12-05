@@ -205,7 +205,6 @@ spec:
           redlib-embed-url: https://app.invalid
           redlib-url: https://redlib.invalid
         taste:
-          caption-model: *vision
           embedding-model: *embedding
           enabled: true
       radiance:
