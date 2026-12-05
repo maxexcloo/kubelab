@@ -1,13 +1,18 @@
-"""List the new images when a change contains only Studio release tags."""
+"""List the new images when a change contains only a Studio release branch's tags."""
 
 import re
 import subprocess
 import sys
 
-STUDIO = "apps/base/studio/helm-release.yaml"
-IMAGES = {
-    STUDIO: b"ghcr.io/maxexcloo/studio",
-    "apps/base/comfyui/helm-release.yaml": b"ghcr.io/maxexcloo/studio-worker",
+# Each release branch's primary chart, then every chart its release may also retag.
+RELEASES = {
+    "studio-next-release": {
+        "apps/base/studio-next/helm-release.yaml": b"ghcr.io/maxexcloo/studio-next",
+    },
+    "studio-release": {
+        "apps/base/studio/helm-release.yaml": b"ghcr.io/maxexcloo/studio",
+        "apps/base/comfyui/helm-release.yaml": b"ghcr.io/maxexcloo/studio-worker",
+    },
 }
 
 
@@ -15,16 +20,18 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
-def release_images(base, head):
+def release_images(branch, base, head):
+    images = RELEASES[branch]
+    primary = next(iter(images))
     diff = ("--no-renames", base, head)
     changed = git("diff", "--name-only", "-z", *diff).decode(errors="surrogateescape")
     paths = set(changed.split("\0")) - {""}
-    if STUDIO not in paths or paths - IMAGES.keys() or git("diff", "--summary", *diff):
+    if primary not in paths or paths - images.keys() or git("diff", "--summary", *diff):
         return []
 
     tags = {}
     for path in sorted(paths):
-        repository = IMAGES[path]
+        repository = images[path]
         pattern = re.compile(
             rb"(?m)^([ ]+)repository: "
             + re.escape(repository)
