@@ -28,11 +28,14 @@ jobs:
       - name: Verify Studio Release Images
         if: >-
           github.event_name == 'pull_request' && github.base_ref == 'main' &&
-          github.head_ref == 'studio-release' && github.event.pull_request.head.repo.full_name == github.repository
+          contains(fromJSON('["studio-next-release", "studio-release"]'), github.head_ref) &&
+          github.event.pull_request.head.repo.full_name == github.repository
         id: studio
         shell: bash
+        env:
+          BRANCH: ${{ github.head_ref }}
         run: |
-          images="$(python scripts/studio_release_images.py HEAD^1 HEAD)"
+          images="$(python scripts/studio_release_images.py "$BRANCH" HEAD^1 HEAD)"
           if [[ -z "$images" ]]; then
             exit 0
           fi
