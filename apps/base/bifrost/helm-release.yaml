@@ -347,7 +347,7 @@ spec:
         - <<: *local-model
           model: &qwen4-35b-a3b qwen4-35b-a3b
           pricing_patch:
-            context_length: 4096
+            context_length: 1048576
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off. The credentials keep the
