@@ -28,9 +28,10 @@ spec:
                     key: API_KEY
                     name: radiance
               STUDIO_UPSCALE_SIDECAR: "{{ .Values.controllers.main.containers.upscale.enabled }}"
+            # Radiance 2.5.0 with the LTX-2 vocoder fix (maxexcloo/radiance fix-ltx-25).
             image: &image
-              repository: docker.io/stilldeadcode/radiance
-              tag: 2.5.0
+              repository: ghcr.io/maxexcloo/radiance
+              tag: sha-14357ee1eab21d57be42926526086a9caa6a6ee4
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
