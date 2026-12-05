@@ -29,8 +29,8 @@ spec:
                     name: radiance
               STUDIO_UPSCALE_SIDECAR: "{{ .Values.controllers.main.containers.upscale.enabled }}"
             image: &image
-              repository: ghcr.io/maxexcloo/radiance
-              tag: sha-00c654fcba8de4588fbcf503a0c3a0b4b986577d
+              repository: docker.io/stilldeadcode/radiance
+              tag: 2.5.0
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
@@ -85,7 +85,7 @@ spec:
                     name: radiance
             image: &upscaleImage
               repository: ghcr.io/maxexcloo/studio-upscale-worker
-              tag: sha-eb6179ff0c2dd6310508ea860cc0f0df4f2745a4
+              tag: 2026.12.4.27
             probes:
               readiness:
                 enabled: true
