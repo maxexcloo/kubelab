@@ -52,7 +52,11 @@
       automerge: true,
       description: "Studio releases every verified commit as YYYY.M.D.N; deploy each release without review",
       groupName: "Studio",
-      matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-worker"],
+      matchPackageNames: [
+        "ghcr.io/maxexcloo/studio",
+        "ghcr.io/maxexcloo/studio-next",
+        "ghcr.io/maxexcloo/studio-worker",
+      ],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
     },
     {

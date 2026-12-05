@@ -34,6 +34,7 @@ resources:
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
+  - ../../base/studio-next
   - ../../base/studio-upscale
   - ../../base/sure
   - ../../base/trcc
