@@ -9,6 +9,11 @@ spec:
       web:
         expose:
           private: true
+        proxyProtocol:
+          trustedIPs: &tailnetForwarders
+            - 10.100.1.77/32
+            - 10.100.2.47/32
+            - 10.100.3.13/32
       webdirect:
         exposedPort: 80
         port: 8082
@@ -25,6 +30,8 @@ spec:
       websecure:
         expose:
           private: true
+        proxyProtocol:
+          trustedIPs: *tailnetForwarders
       websecuredirect:
         exposedPort: 443
         port: 8444
