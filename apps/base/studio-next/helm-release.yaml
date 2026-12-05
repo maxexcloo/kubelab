@@ -86,12 +86,29 @@ spec:
         issuer: https://${identity_host}
         mode: oidc
       data-dir: /data
-      # Only plugins that need nothing beyond Radiance.
+      # Taste needs a Radiance embedding model, which Radiance doesn't serve yet; Dream needs
+      # Taste. Reddit needs a Reddit API token, which production doesn't have.
       plugins:
         chat:
           enabled: true
+        civitai:
+          api-token-env: CIVITAI_API_TOKEN
+          enabled: true
+          url: https://civitai.com/api/v1
+        cloud:
+          api-key-env: STUDIO_CLOUD_API_KEY
+          daily-limit: 10
+          enabled: true
+          media-hosts:
+            - imagine-public.x.ai
+          url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
+        compare:
+          enabled: true
         library:
           enabled: true
+        mcp:
+          enabled: true
+          signing-key-env: STUDIO_MCP_SIGNING_KEY
       radiance:
         api-key-env: RADIANCE_API_KEY
         url: http://radiance.radiance.svc.cluster.local:8000
