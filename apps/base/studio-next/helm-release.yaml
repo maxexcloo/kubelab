@@ -99,7 +99,7 @@ spec:
               - path: /etc/ctrld
                 readOnly: true
       data:
-        existingClaim: data
+        existingClaim: retained-data
         type: persistentVolumeClaim
         advancedMounts:
           main:
