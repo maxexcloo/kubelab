@@ -289,3 +289,13 @@ models:
     prefix-cache-mib: 4096
     reasoning-effort-map: high=xhigh
     tp-wire: wht6
+  qwen4-35b-a3b:
+    lora-dir: ""
+    model: /models/radiance/qwen4-35b-a3b-iqr-v4.rad
+    aliases: [chat/qwen4-35b-a3b]
+    tp: 2
+    checkpoint-slots: 0
+    kv-cache-dtype: i8
+    max-model-len: 4096
+    max-num-seqs: 8
+    num-speculative-tokens: 3

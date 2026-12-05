@@ -86,8 +86,7 @@ endpoints:
       # tests/test_app_settings.py checks. cloud/ prices are its datasheet overrides' marginal USD
       # per million tokens; local ids take their context from the model's max-model-len in
       # apps/base/radiance/radiance.yaml. The local/ key covers a model
-      # published without an entry here and takes LibreChat's 32k baseline; every other name is at
-      # least 131k.
+      # published without an entry here and takes LibreChat's 32k baseline.
       tokenConfig:
         /:
           prompt: 0
@@ -165,6 +164,10 @@ endpoints:
           prompt: 0
           completion: 0
           context: 262144
+        local/qwen4-35b-a3b:
+          prompt: 0
+          completion: 0
+          context: 4096
       titleConvo: true
       # Titles use the conversation's own model, so a cloud chat titles through cloud/ and a local one through local/.
       titleModel: current_model
