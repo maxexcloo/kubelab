@@ -105,6 +105,14 @@ spec:
           main:
             main:
               - path: /data
+      legacy:
+        existingClaim: legacy
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /legacy
+                readOnly: true
     route:
       private:
         annotations:
@@ -138,6 +146,10 @@ spec:
         issuer: https://${identity_host}
         mode: oidc
       data-dir: /data
+      # Production Studio's data, mounted read-only (storage.yaml), which Studio syncs from.
+      legacy:
+        interval: 15m
+        source: /legacy
       # Taste needs a Radiance embedding model, which Radiance doesn't serve yet; Dream needs
       # Taste. Reddit needs a Reddit API token, which production doesn't have.
       plugins:
