@@ -151,7 +151,17 @@ spec:
         native-redirect-uris:
           - studio://auth
           - exp://100.101.240.89:8081/--/auth
+      # Background work paces itself against Radiance's whole fleet (/admin/fleet). Captions load
+      # the 31B vision model, which can evict production's resident image model, so they run
+      # overnight; embeddings run whenever the fleet is idle.
+      background:
+        timezone: ${time_zone}
+        window: "01:00-07:00"
       data-dir: /data
+      # Describes and embeds gallery media with Radiance's models, within background's pacing.
+      gallery:
+        embedding-model: embeddinggemma-2
+        vision-model: gemma-4-31b-heretic
       # Radiance's model and LoRA downloader (apps/base/radiance), with the key they share.
       downloader:
         key-env: STUDIO_DOWNLOADER_KEY
