@@ -45,3 +45,26 @@ spec:
       app.kubernetes.io/name: radiance
   policyTypes:
     - Ingress
+---
+# Only Studio Next reaches the model and LoRA downloader.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: radiance-downloader
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio-next
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: studio-next
+      ports:
+        - port: 8790
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: downloader
+      app.kubernetes.io/name: radiance
+  policyTypes:
+    - Ingress

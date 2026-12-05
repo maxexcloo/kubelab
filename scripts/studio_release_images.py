@@ -8,6 +8,7 @@ import sys
 RELEASES = {
     "studio-next-release": {
         "apps/base/studio-next/helm-release.yaml": b"ghcr.io/maxexcloo/studio-next",
+        "apps/base/radiance/helm-release.yaml": b"ghcr.io/maxexcloo/studio-next-downloader",
     },
     "studio-release": {
         "apps/base/studio/helm-release.yaml": b"ghcr.io/maxexcloo/studio",
