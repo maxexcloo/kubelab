@@ -7,11 +7,6 @@ spec:
     configMaps:
       config:
         data:
-          # Images before Studio's --config flag read this through STUDIO_CONFIG and ignore the
-          # arguments.
-          previous.yaml: >-
-            {{ toYaml (merge (dict "listen" (printf "%s:%v" .Values.studio.server.host .Values.studio.server.port)
-            "public-url" (index .Values.studio.server "public-url")) (omit .Values.studio "server")) }}
           studio.yaml: "{{ toYaml .Values.studio }}"
     controllers:
       main:
@@ -21,7 +16,6 @@ spec:
               - --config
               - /etc/studio/studio.yaml
             env:
-              STUDIO_CONFIG: /etc/studio/previous.yaml
               TZ: ${time_zone}
             envFrom:
               - secretRef:
