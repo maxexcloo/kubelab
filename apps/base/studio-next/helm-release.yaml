@@ -156,10 +156,6 @@ spec:
       downloader:
         key-env: STUDIO_DOWNLOADER_KEY
         url: http://radiance-downloader.radiance.svc.cluster.local:8790
-      # Describes and embeds gallery media while the queue is idle, with Radiance's models.
-      gallery:
-        embedding-model: &embedding embeddinggemma-2
-        vision-model: &vision gemma-4-31b-heretic
       # Production Studio's data, mounted read-only (storage.yaml), which Studio syncs from.
       legacy:
         interval: 15m
@@ -193,7 +189,7 @@ spec:
           video-models:
             - minimax-h3-i8
             - fasth3-8-step-v2-i8
-          vision-model: *vision
+          vision-model: gemma-4-31b-heretic
         library:
           enabled: true
         mcp:
@@ -205,7 +201,7 @@ spec:
           redlib-embed-url: https://app.invalid
           redlib-url: https://redlib.invalid
         taste:
-          embedding-model: *embedding
+          embedding-model: embeddinggemma-2
           enabled: true
       radiance:
         api-key-env: RADIANCE_API_KEY
