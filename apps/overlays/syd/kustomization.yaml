@@ -34,6 +34,7 @@ resources:
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
+  - ../../base/studio-next
   - ../../base/studio-upscale
   - ../../base/sure
   - ../../base/trcc
@@ -115,6 +116,30 @@ patches:
                   env:
                     STUDIO_REDLIB_EMBED_URL: https://app.invalid
 replacements:
+  - source:
+      kind: HTTPRoute
+      name: bifrost
+      namespace: bifrost
+      fieldPath: metadata.annotations.[gethomepage.dev/href]
+    targets:
+      - select:
+          kind: HelmRelease
+          name: studio
+          namespace: studio
+        fieldPaths:
+          - spec.values.controllers.main.containers.main.env.STUDIO_ASSISTANT_DASHBOARD_URL
+  - source:
+      kind: HelmRelease
+      name: cliproxyapi
+      namespace: cliproxyapi
+      fieldPath: spec.values.route.private.annotations.[gethomepage.dev/href]
+    targets:
+      - select:
+          kind: HelmRelease
+          name: studio
+          namespace: studio
+        fieldPaths:
+          - spec.values.controllers.main.containers.main.env.STUDIO_CLIPROXYAPI_DASHBOARD_URL
   - source:
       kind: HTTPRoute
       name: openspeedtest-neptune

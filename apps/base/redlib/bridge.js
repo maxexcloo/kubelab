@@ -7,24 +7,7 @@ if (window.parent === window) {
   window.location.replace(studio);
 }
 
-// Studio's colours and font (bridge.css applies them and hides Redlib's own chrome), kept from
-// its last message so later pages open in them without a flash.
-const root = document.documentElement;
-let dressedFont = false;
-function dress({ theme, font }) {
-  if (!theme) return;
-  root.dataset.studio = theme.scheme;
-  for (const [name, value] of Object.entries(theme))
-    root.style.setProperty(`--studio-${name}`, value);
-  if (font && !dressedFont) {
-    document.fonts.add(new FontFace("Studio", font, { weight: "100 900" }));
-    dressedFont = true;
-  }
-}
-try {
-  const saved = JSON.parse(localStorage.getItem("studio-look"));
-  if (saved) dress({ theme: saved.theme, font: saved.font && Uint8Array.fromBase64(saved.font) });
-} catch {}
+let linksPrepared = false;
 
 window.addEventListener("message", (event) => {
   if (!studioOrigins.includes(event.origin) || event.source !== window.parent) return;
@@ -33,22 +16,30 @@ window.addEventListener("message", (event) => {
     return;
   }
   if (event.data?.type !== "studio:redlib:identify") return;
-  // `views`: what follows a bare front page, subreddit or user path to open it in the account's
-  // view for that kind of listing.
-  const { theme, font, views } = event.data;
-  if (theme) {
-    dress({ theme, font });
-    try {
-      localStorage.setItem(
-        "studio-look",
-        JSON.stringify({ theme, font: font && new Uint8Array(font).toBase64() }),
-      );
-    } catch {}
+  // Older Studio releases still overlay their controls on the frame.
+  const room = event.data.theme?.["browser-room"];
+  if (typeof room === "string") document.body.style.paddingBottom = room;
+  if (!linksPrepared) {
+    linksPrepared = true;
+    prepareLinks(event.data);
   }
+  const postId = window.location.pathname.match(
+    /^\/(?:r\/\w+\/|u(?:ser)?\/[\w-]+\/)?comments\/([a-z0-9]+)(?:\/|$)/i,
+  )?.[1];
+  window.parent.postMessage(
+    {
+      type: "studio:redlib:post",
+      postId: postId?.toLowerCase() ?? null,
+      path,
+    },
+    event.origin,
+  );
+});
+
+// The first identify for this document arrives after its links have loaded.
+function prepareLinks({ views, site: standalone }) {
   const site =
-    typeof event.data.site === "string" && URL.canParse(event.data.site)
-      ? new URL(event.data.site)
-      : null;
+    typeof standalone === "string" && URL.canParse(standalone) ? new URL(standalone) : null;
   for (const link of site?.protocol === "https:" ? document.querySelectorAll("a[href]") : []) {
     if (!URL.canParse(link.href)) continue;
     const href = new URL(link.href);
@@ -79,15 +70,4 @@ window.addEventListener("message", (event) => {
     }
     if (link.target === "_blank") link.relList.add("noopener", "noreferrer");
   }
-  const postId = window.location.pathname.match(
-    /^\/(?:r\/\w+\/|u(?:ser)?\/[\w-]+\/)?comments\/([a-z0-9]+)(?:\/|$)/i,
-  )?.[1];
-  window.parent.postMessage(
-    {
-      type: "studio:redlib:post",
-      postId: postId?.toLowerCase() ?? null,
-      path,
-    },
-    event.origin,
-  );
-});
+}

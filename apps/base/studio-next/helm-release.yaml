@@ -1,0 +1,107 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    configMaps:
+      config:
+        data:
+          # Images before Studio's --config flag read this through STUDIO_CONFIG and ignore the
+          # arguments.
+          previous.yaml: >-
+            {{ toYaml (merge (dict "listen" (printf "%s:%v" .Values.studio.server.host .Values.studio.server.port)
+            "public-url" (index .Values.studio.server "public-url")) (omit .Values.studio "server")) }}
+          studio.yaml: "{{ toYaml .Values.studio }}"
+    controllers:
+      main:
+        containers:
+          main:
+            args:
+              - --config
+              - /etc/studio/studio.yaml
+            env:
+              STUDIO_CONFIG: /etc/studio/previous.yaml
+              TZ: ${time_zone}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/maxexcloo/studio-next
+              tag: 2026.12.5.32
+            probes:
+              liveness: &ping
+                path: /api/ping
+              readiness: *ping
+              startup: *ping
+            resources:
+              limits:
+                memory: 2Gi
+              requests:
+                cpu: 50m
+                memory: 128Mi
+    defaultPodOptions:
+      # Studio drains jobs and event streams on SIGTERM; leave it room.
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+    persistence:
+      configuration:
+        identifier: config
+        type: configMap
+        globalMounts:
+          - path: /etc/studio
+            readOnly: true
+      data:
+        existingClaim: data
+        type: persistentVolumeClaim
+        globalMounts:
+          - path: /data
+    route:
+      private:
+        annotations:
+          gethomepage.dev/description: Image & Video Studio (Preview)
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Artificial Intelligence
+          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/legacy/frontend/public/favicon.svg
+          gethomepage.dev/name: &title Studio Next
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/path: /api/ping
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - next.studio.excloo.com
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+    service:
+      main:
+        ports:
+          http:
+            port: 8787
+    # Studio's settings (config/studio.example.yaml in maxexcloo/studio). Secrets come from the
+    # studio-next Secret by the environment variable named here (external-secrets.yaml).
+    studio:
+      auth:
+        client-id: client.invalid
+        client-secret-env: STUDIO_OIDC_CLIENT_SECRET
+        issuer: https://${identity_host}
+        mode: oidc
+      data-dir: /data
+      # Only plugins that need nothing beyond Radiance.
+      plugins:
+        chat:
+          enabled: true
+        library:
+          enabled: true
+      radiance:
+        api-key-env: RADIANCE_API_KEY
+        url: http://radiance.radiance.svc.cluster.local:8000
+      server:
+        host: 0.0.0.0
+        port: 8787
+        public-url: https://app.invalid
