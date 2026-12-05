@@ -106,6 +106,103 @@ spec:
           resourceClaims:
             - name: gpu
               resourceClaimTemplateName: gpu-2
+      # Fetches model and LoRA files into the models dataset for Studio Next (maxexcloo/studio
+      # cmd/studio-downloader). It runs in its own pod, so Radiance's pod and DNS stay untouched.
+      downloader:
+        containers:
+          # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
+          # through production Studio's Control D profile, which proxies them (external-secrets.yaml).
+          ctrld:
+            workingDir: /etc/controld
+            args:
+              - --config=/etc/ctrld/ctrld.toml
+            command:
+              - /ctrld
+              - run
+            image:
+              repository: controldns/ctrld
+              tag: 1.5.12
+            resources:
+              limits:
+                memory: 128Mi
+              requests:
+                cpu: 10m
+                memory: 32Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              runAsGroup: 65534
+              runAsUser: 65534
+              capabilities:
+                add:
+                  - NET_BIND_SERVICE
+                drop:
+                  - ALL
+          main:
+            args:
+              - --listen
+              - :8790
+              - --lora-dir
+              - /models/comfyui/loras
+              - --model-dir
+              - /models/radiance
+              - --key-env
+              - STUDIO_DOWNLOADER_KEY
+              - --civitai-token-env
+              - CIVITAI_API_TOKEN
+            env:
+              CIVITAI_API_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    key: CIVITAI_API_TOKEN
+                    name: radiance
+              STUDIO_DOWNLOADER_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    key: STUDIO_DOWNLOADER_KEY
+                    name: radiance
+            image:
+              repository: ghcr.io/maxexcloo/studio-next-downloader
+              tag: 2026.12.5.345
+            probes:
+              liveness: &downloaderHealth
+                enabled: true
+                path: /health
+                port: 8790
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+              readiness: *downloaderHealth
+            resources:
+              limits:
+                memory: 256Mi
+              requests:
+                cpu: 10m
+                memory: 32Mi
+            # Files on the models dataset belong to Syncthing's user (apps/overlays/syd/syncthing-venus).
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsGroup: 1000
+              runAsUser: 1000
+        pod:
+          # kubectl exec and logs reach the downloader, not the ctrld sidecar listed first.
+          annotations:
+            kubectl.kubernetes.io/default-container: main
+          # ctrld answers first and sends all but Civitai's names to kube-dns (Homelab's service
+          # subnet), listed after it as the fallback.
+          dnsPolicy: None
+          dnsConfig:
+            nameservers:
+              - 127.0.0.1
+              - ${dns_service_ip}
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          terminationGracePeriodSeconds: 30
       image-cache:
         initContainers:
           pull:
@@ -153,6 +250,20 @@ spec:
         globalMounts:
           - path: /etc/radiance
             readOnly: true
+      controld:
+        type: emptyDir
+        advancedMounts:
+          downloader:
+            ctrld:
+              - path: /etc/controld
+      ctrld:
+        name: "{{ .Release.Name }}-ctrld"
+        type: secret
+        advancedMounts:
+          downloader:
+            ctrld:
+              - path: /etc/ctrld
+                readOnly: true
       data:
         type: emptyDir
         advancedMounts:
@@ -166,6 +277,9 @@ spec:
         hostPathType: Directory
         type: hostPath
         advancedMounts:
+          downloader:
+            main:
+              - path: /models
           main:
             main:
               - path: /models
@@ -194,8 +308,15 @@ spec:
               - identifier: main
                 port: 4180
     service:
+      downloader:
+        controller: downloader
+        ports:
+          http:
+            port: 8790
       main:
         controller: main
+        # A second service would otherwise rename this one radiance-main.
+        forceRename: "{{ .Release.Name }}"
         ports:
           http:
             port: 8000

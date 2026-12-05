@@ -59,7 +59,10 @@
       automerge: true,
       description: "Studio Next releases every verified main commit as YYYY.M.D.N; deploy each release without review",
       groupName: "Studio Next",
-      matchPackageNames: ["ghcr.io/maxexcloo/studio-next"],
+      matchPackageNames: [
+        "ghcr.io/maxexcloo/studio-next",
+        "ghcr.io/maxexcloo/studio-next-downloader",
+      ],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
     },
     {

@@ -152,6 +152,10 @@ spec:
           - studio://auth
           - exp://100.101.240.89:8081/--/auth
       data-dir: /data
+      # Radiance's model and LoRA downloader (apps/base/radiance), with the key they share.
+      downloader:
+        key-env: STUDIO_DOWNLOADER_KEY
+        url: http://radiance-downloader.radiance.svc.cluster.local:8790
       # Production Studio's data, mounted read-only (storage.yaml), which Studio syncs from.
       legacy:
         interval: 15m
