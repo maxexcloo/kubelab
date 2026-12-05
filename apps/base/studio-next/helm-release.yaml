@@ -7,11 +7,6 @@ spec:
     configMaps:
       config:
         data:
-          # Images before Studio's --config flag read this through STUDIO_CONFIG and ignore the
-          # arguments.
-          previous.yaml: >-
-            {{ toYaml (merge (dict "listen" (printf "%s:%v" .Values.studio.server.host .Values.studio.server.port)
-            "public-url" (index .Values.studio.server "public-url")) (omit .Values.studio "server")) }}
           studio.yaml: "{{ toYaml .Values.studio }}"
     controllers:
       main:
@@ -21,14 +16,13 @@ spec:
               - --config
               - /etc/studio/studio.yaml
             env:
-              STUDIO_CONFIG: /etc/studio/previous.yaml
               TZ: ${time_zone}
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio-next
-              tag: 2026.12.5.32
+              tag: 2026.12.5.62
             probes:
               liveness: &ping
                 path: /api/ping
@@ -66,7 +60,7 @@ spec:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Artificial Intelligence
           gethomepage.dev/href: https://app.invalid
-          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/legacy/frontend/public/favicon.svg
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/main/web/public/favicon.svg
           gethomepage.dev/name: &title Studio Next
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /api/ping
@@ -92,12 +86,29 @@ spec:
         issuer: https://${identity_host}
         mode: oidc
       data-dir: /data
-      # Only plugins that need nothing beyond Radiance.
+      # Taste needs a Radiance embedding model, which Radiance doesn't serve yet; Dream needs
+      # Taste. Reddit needs a Reddit API token, which production doesn't have.
       plugins:
         chat:
           enabled: true
+        civitai:
+          api-token-env: CIVITAI_API_TOKEN
+          enabled: true
+          url: https://civitai.com/api/v1
+        cloud:
+          api-key-env: STUDIO_CLOUD_API_KEY
+          daily-limit: 10
+          enabled: true
+          media-hosts:
+            - imagine-public.x.ai
+          url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
+        compare:
+          enabled: true
         library:
           enabled: true
+        mcp:
+          enabled: true
+          signing-key-env: STUDIO_MCP_SIGNING_KEY
       radiance:
         api-key-env: RADIANCE_API_KEY
         url: http://radiance.radiance.svc.cluster.local:8000

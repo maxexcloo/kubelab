@@ -272,10 +272,11 @@ webSearch:
   searchProvider: keenable
   serperApiKey: ${SERPER_API_KEY}
   tavilyApiKey: ${TAVILY_API_KEY}
-# Bifrost's MCP gateway is an internal service; exempt just that host and port.
+# Bifrost's MCP gateway and Studio Next are internal services; exempt just those hosts and ports.
 mcpSettings:
   allowedAddresses:
     - bifrost.bifrost.svc.cluster.local:8080
+    - studio-next.studio-next.svc.cluster.local:8787
 # Bifrost's config declares the MCP servers and serves each at /mcp/<slug>.
 # Grant keys access in Bifrost's config and add an entry here to offer a server.
 # The read servers use the read-only instances' slugs; Changes uses Bifrost's shared /mcp.
@@ -374,6 +375,23 @@ mcpServers:
       X-Studio-Conversation-Id: "{{LIBRECHAT_BODY_CONVERSATIONID}}"
       X-Studio-Turn-Id: "{{LIBRECHAT_BODY_PARENTMESSAGEID}}"
       x-bf-vk: "${BIFROST_API_KEY}"
+  # Studio Next serves MCP itself and authorises each user with a token made in its MCP settings.
+  studio-next:
+    type: streamable-http
+    description: Create and manage images and videos in Studio Next (preview).
+    requiresOAuth: false
+    serverInstructions: true
+    startup: false
+    timeout: 1860000
+    title: Studio Next
+    url: http://studio-next.studio-next.svc.cluster.local:8787/mcp
+    customUserVars:
+      STUDIO_NEXT_TOKEN:
+        description: A token from Studio Next's MCP settings.
+        sensitive: true
+        title: Studio Next Token
+    headers:
+      Authorization: "Bearer {{STUDIO_NEXT_TOKEN}}"
   sure:
     type: streamable-http
     chatMenu: false

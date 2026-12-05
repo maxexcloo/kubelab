@@ -27,6 +27,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: studio
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio-next
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: studio-next
       ports:
         - port: 8317
   podSelector:
