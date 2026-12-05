@@ -133,6 +133,8 @@ spec:
     # studio-next Secret by the environment variable named here (external-secrets.yaml).
     studio:
       auth:
+        # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
+        admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
         client-id: client.invalid
         client-secret-env: STUDIO_OIDC_CLIENT_SECRET
         issuer: https://${identity_host}
