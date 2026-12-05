@@ -8,8 +8,9 @@ spec:
       main:
         containers:
           main:
+            args: [--config, /etc/studio/studio.yaml]
             env:
-              STUDIO_CONFIG: /etc/studio/studio.yaml
+              STUDIO_CONFIG: /etc/studio/previous.yaml
               TZ: ${time_zone}
             envFrom:
               - secretRef:

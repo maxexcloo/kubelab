@@ -1,0 +1,16 @@
+# studio.yaml in the format images before Studio's --config flag read through STUDIO_CONFIG.
+listen: "0.0.0.0:8787"
+public-url: https://next.studio.excloo.com
+data-dir: /data
+auth:
+  mode: oidc
+  issuer: https://id.excloo.com
+  client-id: studio-next
+  client-secret-env: STUDIO_OIDC_CLIENT_SECRET
+radiance:
+  url: http://radiance.radiance.svc.cluster.local:8000
+  api-key-env: RADIANCE_API_KEY
+# Only plugins that need nothing beyond Radiance.
+plugins:
+  chat: { enabled: true }
+  library: { enabled: true }
