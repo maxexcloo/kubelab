@@ -46,7 +46,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio-next
-              tag: 2026.12.6.470
+              tag: 2026.12.6.494
             probes:
               liveness: &ping
                 path: /api/ping
@@ -140,6 +140,8 @@ spec:
     # Studio's settings (config/studio.example.yaml in maxexcloo/studio). Secrets come from the
     # studio-next Secret by the environment variable named here (external-secrets.yaml).
     studio:
+      # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
+      assistant-model: cloud/deepseek-flash
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
@@ -180,6 +182,10 @@ spec:
           url: https://civitai.com/api/v1
         cloud:
           api-key-env: STUDIO_CLOUD_API_KEY
+          # Bifrost serves the cloud/ chat models with Studio's virtual key (external-secrets.yaml).
+          chat:
+            api-key-env: STUDIO_CLOUD_CHAT_API_KEY
+            url: http://bifrost.bifrost.svc.cluster.local:8080
           daily-limit: 10
           enabled: true
           media-hosts:
