@@ -142,8 +142,6 @@ spec:
     studio:
       # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
       assistant-model: cloud/deepseek-flash
-      # Writes them on Radiance when the cloud model fails (apps/base/radiance/radiance.yaml).
-      assistant-fallback-model: qwen3.8-27b-iq4r
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
@@ -162,10 +160,6 @@ spec:
         timezone: ${time_zone}
         window: "01:00-07:00"
       data-dir: /data
-      # Describes and embeds gallery media with Radiance's models, within background's pacing.
-      gallery:
-        embedding-model: embeddinggemma-2
-        vision-model: gemma-4-31b-heretic
       # Radiance's model and LoRA downloader (apps/base/radiance), with the key they share.
       downloader:
         key-env: STUDIO_DOWNLOADER_KEY
@@ -197,8 +191,9 @@ spec:
           enabled: true
         # Daily limits as production's defaults; the first video model is the best, which
         # remasters kept videos.
+        # Off while Taste is, which Dream requires.
         dream:
-          enabled: true
+          enabled: false
           image-daily-limit: 500
           image-models:
             - flux-3-image-klein-iq8r-fast
@@ -218,9 +213,10 @@ spec:
           enabled: false
           redlib-embed-url: https://app.invalid
           redlib-url: https://redlib.invalid
+        # Off for now, with Dream and the gallery describer: Studio Next sends no background work
+        # to the Radiance production shares, which parked production's image models.
         taste:
-          embedding-model: embeddinggemma-2
-          enabled: true
+          enabled: false
       radiance:
         api-key-env: RADIANCE_API_KEY
         # Radiance's upscale sidecar answers at its address and takes Studio's worker token.
