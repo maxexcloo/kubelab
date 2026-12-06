@@ -50,7 +50,7 @@ spec:
               # Settings › Workers benchmarks Radiance's text model with this image, taking its
               # key from the radiance Secret in its namespace (apps/base/radiance).
               # renovate: datasource=docker depName=ghcr.io/maxexcloo/betterbench
-              STUDIO_BENCHMARK_IMAGE: ghcr.io/maxexcloo/betterbench:v0.6.1-308
+              STUDIO_BENCHMARK_IMAGE: ghcr.io/maxexcloo/betterbench:v0.6.1-372
               STUDIO_BENCHMARK_SECRET: radiance
               # The frame selects the Studio spec and its model when Studio opens a new chat.
               STUDIO_CHAT_URL: https://librechat.invalid/?endpoint=Cloud&model=cloud%2Fdeepseek-flash&spec=studio
