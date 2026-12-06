@@ -47,7 +47,6 @@ spec:
                   key: token
                   name: beszel-agent
           image: docker.io/henrygd/beszel-agent:0.21.2
-          imagePullPolicy: IfNotPresent
           livenessProbe: &health
             exec:
               command:

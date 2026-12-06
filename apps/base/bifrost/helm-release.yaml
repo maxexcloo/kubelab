@@ -59,7 +59,6 @@ spec:
           - secretRef:
               name: bifrost-oauth2-proxy
         image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
-        imagePullPolicy: IfNotPresent
         livenessProbe: &proxy-probe
           httpGet:
             path: /ping
@@ -102,7 +101,6 @@ spec:
           - name: CLIPROXY_URL
             value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
         image: docker.io/library/python:3.15.2-alpine3.24
-        imagePullPolicy: IfNotPresent
         livenessProbe: &router-probe
           httpGet:
             path: /healthz
