@@ -509,6 +509,9 @@ spec:
             name: Antigravity
             value: env.VIRTUAL_KEY_ANTIGRAVITY
             mcp_configs: &agent-mcp
+              - &mcp-beszel
+                mcp_client_name: beszel
+                tools_to_execute: ["*"]
               - &mcp-firecrawl
                 mcp_client_name: firecrawl
                 tools_to_execute: ["*"]
@@ -703,6 +706,7 @@ spec:
             allow_all_providers: true
             value: env.VIRTUAL_KEY_OWNER
             mcp_configs:
+              - *mcp-beszel
               - *mcp-firecrawl
               - mcp_client_name: github_changes
                 tools_to_execute: ["*"]
@@ -785,6 +789,16 @@ spec:
         # up front. Studio stays direct: LibreChat's Studio tools need their native
         # names and the set is small.
         clientConfigs:
+          - name: beszel
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: http://beszel.beszel.svc.cluster.local:8090/mcp
+            connectionType: http
+            endpointSlug: beszel
+            headers:
+              Authorization: env.BESZEL_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
           - name: firecrawl
             isCodeModeClient: true
             authType: headers
