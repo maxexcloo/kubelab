@@ -142,6 +142,8 @@ spec:
     studio:
       # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
       assistant-model: cloud/deepseek-flash
+      # Writes them on Radiance when the cloud model fails (apps/base/radiance/radiance.yaml).
+      assistant-fallback-model: qwen3.8-27b-iq4r
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
