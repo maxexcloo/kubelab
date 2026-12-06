@@ -42,10 +42,6 @@ models:
     max-model-len: 96870
     max-num-batched-tokens: 96870
     vision-tower-placement: ram
-  fineporn-v7-iq8r-fast:
-    model: /models/radiance/fineporn-v7-iq8r.rad
-    tp: 2
-    tp-wire: wht6
   flux-3-image-klein-base-bf16-fast:
     model: /models/radiance/flux-3-image-klein-base-bf16.rad
     tp: 2
@@ -119,22 +115,6 @@ models:
     num-speculative-tokens: 7
     prefix-cache-mib: 4096
     vision-tower-placement: ram
-  juggernaut-moss-bf16dit: &juggernaut-moss-bf16dit
-    model: /models/radiance/.v2/juggernaut-moss-bf16dit.rad
-    tp: 1
-    max-lora-rank: 64
-    max-loras: 1
-  juggernaut-moss-bf16dit-fast:
-    <<: *juggernaut-moss-bf16dit
-    tp: 2
-  juggernaut-moss-turbo-beta-bf16dit: &juggernaut-moss-turbo-beta-bf16dit
-    model: /models/radiance/.v2/juggernaut-moss-turbo-beta-bf16dit.rad
-    tp: 1
-    max-lora-rank: 64
-    max-loras: 1
-  juggernaut-moss-turbo-beta-bf16dit-fast:
-    <<: *juggernaut-moss-turbo-beta-bf16dit
-    tp: 2
   krea-2-turbo-iq8r:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 1
@@ -142,23 +122,6 @@ models:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 2
     tp-wire: wht6
-  kromoss-bf16dit: &kromoss-bf16dit
-    model: /models/radiance/.v2/kromoss-bf16dit.rad
-    tp: 1
-    # The DMD2 recipe uses a fixed rank-128 adapter.
-    max-lora-rank: 128
-    max-loras: 1
-  kromoss-bf16dit-fast:
-    <<: *kromoss-bf16dit
-    tp: 2
-  kromoss-opd-priming-bf16dit: &kromoss-opd-priming-bf16dit
-    model: /models/radiance/.v2/kromoss-opd-priming-bf16dit.rad
-    tp: 1
-    max-lora-rank: 64
-    max-loras: 1
-  kromoss-opd-priming-bf16dit-fast:
-    <<: *kromoss-opd-priming-bf16dit
-    tp: 2
   # Rows for a 192-frame clip at the full H3 area: the default sizes the activation arena for 345
   # frames, which leaves H3 too little room to start once another model has used the cards.
   minimax-h3-i8:
@@ -176,22 +139,6 @@ models:
     max-loras: 1
   moss-image-base-bf16dit-fast:
     <<: *moss-image-base-bf16dit
-    tp: 2
-  moss-image-mix-v2-bf16dit: &moss-image-mix-v2-bf16dit
-    model: /models/radiance/.v2/moss-image-mix-v2-bf16dit.rad
-    tp: 1
-    max-lora-rank: 64
-    max-loras: 1
-  moss-image-mix-v2-bf16dit-fast:
-    <<: *moss-image-mix-v2-bf16dit
-    tp: 2
-  moss-image-realism-stable-yogi-v2-bf16dit: &moss-image-realism-stable-yogi-v2-bf16dit
-    model: /models/radiance/.v2/moss-image-realism-stable-yogi-v2-bf16dit.rad
-    tp: 1
-    max-lora-rank: 64
-    max-loras: 1
-  moss-image-realism-stable-yogi-v2-bf16dit-fast:
-    <<: *moss-image-realism-stable-yogi-v2-bf16dit
     tp: 2
   moss-image-sft-bf16dit: &moss-image-sft-bf16dit
     model: /models/radiance/.v2/moss-image-sft-bf16dit.rad
@@ -228,14 +175,6 @@ models:
   # A Qwen-Image request holds two sequences of max-model-len tokens, and the model's own 33600
   # is more than the cards. 8192 on one card holds three references with their prompt; Studio sends
   # four to the -refs entry, whose 20480 on two cards holds four.
-  noctq-v4-iq8r:
-    model: /models/radiance/.v2/noctq-v4-iq8r.rad
-    tp: 1
-    max-model-len: 8192
-  noctq-v4-iq8r-refs:
-    model: /models/radiance/.v2/noctq-v4-iq8r.rad
-    tp: 2
-    max-model-len: 20480
   qwen-image-2.1-iq8r:
     model: /models/radiance/.v2/qwen-image-2.1-iq8r.rad
     tp: 1
