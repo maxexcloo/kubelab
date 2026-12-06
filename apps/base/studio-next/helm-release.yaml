@@ -142,6 +142,8 @@ spec:
     studio:
       # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
       assistant-model: cloud/deepseek-flash
+      # Writes them on Radiance's resident Qwen when the cloud model fails.
+      assistant-fallback-model: qwen3.8-27b-iq4r
       # Reads images for Recreate with AI, through the same gateway.
       assistant-vision-model: cloud/kimi
       auth:
@@ -155,13 +157,15 @@ spec:
         native-redirect-uris:
           - studio://auth
           - exp://100.101.240.89:8081/--/auth
-      # Background work paces itself against Radiance's whole fleet (/admin/fleet). Captions load
-      # the 31B vision model, which can evict production's resident image model, so they run
-      # overnight; embeddings run whenever the fleet is idle.
+      # Background work only uses models already resident on Radiance's fleet (/admin/fleet), and
+      # never loads, parks or evicts one; captions also wait for the overnight window.
       background:
         timezone: ${time_zone}
         window: "01:00-07:00"
       data-dir: /data
+      gallery:
+        embedding-model: embeddinggemma-2
+        vision-model: gemma-4-31b-heretic
       # Radiance's model and LoRA downloader (apps/base/radiance), with the key they share.
       downloader:
         key-env: STUDIO_DOWNLOADER_KEY
@@ -193,9 +197,8 @@ spec:
           enabled: true
         # Daily limits as production's defaults; the first video model is the best, which
         # remasters kept videos.
-        # Off while Taste is, which Dream requires.
         dream:
-          enabled: false
+          enabled: true
           image-daily-limit: 500
           image-models:
             - flux-3-image-klein-iq8r-fast
@@ -215,10 +218,9 @@ spec:
           enabled: false
           redlib-embed-url: https://app.invalid
           redlib-url: https://redlib.invalid
-        # Off for now, with Dream and the gallery describer: Studio Next sends no background work
-        # to the Radiance production shares, which parked production's image models.
         taste:
-          enabled: false
+          embedding-model: embeddinggemma-2
+          enabled: true
       radiance:
         api-key-env: RADIANCE_API_KEY
         # Radiance's upscale sidecar answers at its address and takes Studio's worker token.
