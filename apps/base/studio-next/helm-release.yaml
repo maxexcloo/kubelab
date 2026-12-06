@@ -142,6 +142,8 @@ spec:
     studio:
       # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
       assistant-model: cloud/deepseek-flash
+      # Reads images for Recreate with AI, through the same gateway.
+      assistant-vision-model: cloud/kimi
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
