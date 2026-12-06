@@ -139,10 +139,21 @@ spec:
     mongodb:
       enabled: true
       fullnameOverride: mongodb
-      livenessProbe:
+      # Bitnami's default probes spawn mongosh every 10 s; keep mongosh for startup only.
+      customLivenessProbe:
         failureThreshold: 3
         periodSeconds: 10
         timeoutSeconds: 5
+        tcpSocket:
+          port: mongodb
+      customReadinessProbe:
+        failureThreshold: 3
+        periodSeconds: 10
+        timeoutSeconds: 5
+        tcpSocket:
+          port: mongodb
+      livenessProbe:
+        enabled: false
       nodeSelector:
         node.excloo.dev/network: internal
       persistence:
@@ -153,9 +164,7 @@ spec:
         fsGroup: 1001
         fsGroupChangePolicy: OnRootMismatch
       readinessProbe:
-        failureThreshold: 3
-        periodSeconds: 10
-        timeoutSeconds: 5
+        enabled: false
       resources:
         limits:
           memory: 1Gi
