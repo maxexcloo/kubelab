@@ -29,13 +29,19 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/controller: reactive-resume
-        # Studio writes prompts and chats with its own virtual key.
+        # Studio and Studio Next write prompts and chat with Studio's virtual key.
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: studio
           podSelector:
             matchLabels:
               app.kubernetes.io/name: studio
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio-next
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: studio-next
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: sure
