@@ -19,6 +19,7 @@ a::after { color: #08f; content: "Install"; float: right; }
 <body>
 <h1>Apps</h1>
 EOF
+# shellcheck disable=SC2045 # App IDs are UUIDs, and ls -t lists the newest first.
 for app in $(ls -t /data/apps); do
   [ -e "/data/apps/$app/signed" ] || continue
   name=$(sed 's/\.ipa$//' "/data/apps/$app/name")

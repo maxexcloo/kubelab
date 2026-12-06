@@ -390,8 +390,11 @@ mcpServers:
         description: A token from Studio Next's MCP settings.
         sensitive: true
         title: Studio Next Token
+    # Studio Next names each result's LibreChat conversation and groups a turn's results.
     headers:
       Authorization: "Bearer {{STUDIO_NEXT_TOKEN}}"
+      X-Studio-Conversation-Id: "{{LIBRECHAT_BODY_CONVERSATIONID}}"
+      X-Studio-Turn-Id: "{{LIBRECHAT_BODY_PARENTMESSAGEID}}"
   sure:
     type: streamable-http
     chatMenu: false

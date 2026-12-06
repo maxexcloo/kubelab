@@ -78,13 +78,20 @@ spec:
               metadata:
                 name: cloudflare-waf
               spec:
-                managementPolicies: [Create, LateInitialize, Observe, Update]
+                managementPolicies: [Create, Delete, LateInitialize, Observe, Update]
                 forProvider:
                   expectedResponseCheck:
                     type: CUSTOM
                   headers:
                     Content-Type: [application/json]
                     User-Agent: [kubelab-crossplane/1.0]
+                  isRemovedCheck:
+                    logic: |-
+                      .payload.body.ref as $ref
+                      | .response.statusCode == 200
+                      and .response.body.success == true
+                      and (any(.response.body.result.rules[]?; .ref == $ref) | not)
+                    type: CUSTOM
                   mappings:
                     - action: CREATE
                       body: |-
@@ -96,6 +103,14 @@ spec:
                       url: .payload.baseUrl
                     - action: OBSERVE
                       url: .payload.baseUrl
+                    # Other rules share the zone's entrypoint, so only this rule is deleted.
+                    - action: REMOVE
+                      method: DELETE
+                      url: |-
+                        .payload.body.ref as $ref
+                        | .response.body.result as $ruleset
+                        | (.payload.baseUrl | sub("phases/http_request_firewall_custom/entrypoint$"; ""))
+                          + $ruleset.id + "/rules/" + first($ruleset.rules[] | select(.ref == $ref) | .id)
                     - action: UPDATE
                       body: |-
                         .payload.body as $wanted

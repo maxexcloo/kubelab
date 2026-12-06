@@ -46,7 +46,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio-next
-              tag: 2026.12.6.543
+              tag: 2026.12.6.659
             probes:
               liveness: &ping
                 path: /api/ping
@@ -142,8 +142,10 @@ spec:
     studio:
       # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
       assistant-model: cloud/deepseek-flash
-      # Writes them on Radiance when the cloud model fails (apps/base/radiance/radiance.yaml).
+      # Writes them on Radiance's resident Qwen when the cloud model fails.
       assistant-fallback-model: qwen3.8-27b-iq4r
+      # Reads images for Recreate with AI, through the same gateway.
+      assistant-vision-model: cloud/kimi
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
@@ -155,14 +157,12 @@ spec:
         native-redirect-uris:
           - studio://auth
           - exp://100.101.240.89:8081/--/auth
-      # Background work paces itself against Radiance's whole fleet (/admin/fleet). Captions load
-      # the 31B vision model, which can evict production's resident image model, so they run
-      # overnight; embeddings run whenever the fleet is idle.
+      # Background work only uses models already resident on Radiance's fleet (/admin/fleet), and
+      # never loads, parks or evicts one; captions also wait for the overnight window.
       background:
         timezone: ${time_zone}
         window: "01:00-07:00"
       data-dir: /data
-      # Describes and embeds gallery media with Radiance's models, within background's pacing.
       gallery:
         embedding-model: embeddinggemma-2
         vision-model: gemma-4-31b-heretic
