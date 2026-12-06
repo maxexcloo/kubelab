@@ -21,6 +21,8 @@ scheduler:
 defaults:
   # Requests name any LoRA under this folder in their loras field.
   lora-dir: /models/comfyui/loras
+  # Admits the request with the least uncached prefill first, so sessions keep their cached context.
+  sched-policy: throughput
 models:
   # Text and image embeddings, 768 wide. It holds about 1.6 GiB of one card, so it loads beside a
   # one-card model.
@@ -302,7 +304,7 @@ models:
     model: /models/radiance/.v2/qwen4-35b-a3b-iq8r-df2.rad
     aliases: [chat/qwen4-35b-a3b]
     tp: 2
-    checkpoint-slots: 0
+    checkpoint-slots: 32
     kv-cache-dtype: i8
     max-model-len: 1048576
     max-num-batched-tokens: 1024

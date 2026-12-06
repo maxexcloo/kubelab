@@ -27,6 +27,8 @@ spec:
                   secretKeyRef:
                     key: API_KEY
                     name: radiance
+              # Chained decode attention for Flash-Next at two ranks; output is byte-identical.
+              R4D_ATTN_GQ_CHAIN: "1"
               STUDIO_UPSCALE_SIDECAR: "{{ .Values.controllers.main.containers.upscale.enabled }}"
             image: &image
               repository: docker.io/stilldeadcode/radiance
