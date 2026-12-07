@@ -44,6 +44,11 @@ models:
     max-model-len: 96870
     max-num-batched-tokens: 96870
     vision-tower-placement: ram
+  flux-3-image-klein-base-bf16:
+    model: /models/radiance/flux-3-image-klein-base-bf16.rad
+    tp: 1
+    max-loras: 4
+    max-lora-rank: 64
   flux-3-image-klein-base-bf16-fast:
     model: /models/radiance/flux-3-image-klein-base-bf16.rad
     tp: 2
@@ -56,6 +61,11 @@ models:
     model: /models/radiance/.v2/flux-3-image-klein-base-iq8r.rad
     tp: 2
     tp-wire: wht6
+  flux-3-image-klein-bf16:
+    model: /models/radiance/flux-3-image-klein-bf16.rad
+    tp: 1
+    max-loras: 4
+    max-lora-rank: 64
   flux-3-image-klein-bf16-fast:
     model: /models/radiance/flux-3-image-klein-bf16.rad
     tp: 2
@@ -124,6 +134,11 @@ models:
     model: /models/radiance/kandinsky-imagesr-all-scale.rad
     tp: 1
     max-num-seqs: 1
+  krea-2-turbo-bf16:
+    model: /models/radiance/krea-2-turbo-bf16.rad
+    tp: 2
+    max-loras: 4
+    max-lora-rank: 64
   krea-2-turbo-iq8r:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 1
@@ -184,6 +199,12 @@ models:
   # A Qwen-Image request holds two sequences of max-model-len tokens, and the model's own 33600
   # is more than the cards. 8192 on one card holds three references with their prompt; Studio sends
   # four to the -refs entry, whose 20480 on two cards holds four.
+  qwen-image-2.1-bf16:
+    model: /models/radiance/qwen-image-2.1-bf16.rad
+    tp: 2
+    max-model-len: 8192
+    max-loras: 4
+    max-lora-rank: 64
   qwen-image-2.1-iq8r:
     model: /models/radiance/.v2/qwen-image-2.1-iq8r.rad
     tp: 1
@@ -192,6 +213,12 @@ models:
     model: /models/radiance/.v2/qwen-image-2.1-iq8r.rad
     tp: 2
     max-model-len: 20480
+  qwen-image-2.1-turbo-bf16:
+    model: /models/radiance/qwen-image-2.1-turbo-bf16.rad
+    tp: 2
+    max-model-len: 8192
+    max-loras: 4
+    max-lora-rank: 64
   qwen-image-2.1-turbo-iq8r:
     model: /models/radiance/.v2/qwen-image-2.1-turbo-iq8r.rad
     tp: 1
