@@ -108,7 +108,7 @@ spec:
           resourceClaims:
             - name: gpu
               resourceClaimTemplateName: gpu-2
-      # Fetches model and LoRA files into the models dataset for Studio Next (maxexcloo/studio
+      # Fetches model and LoRA files into the models dataset for Studio (maxexcloo/studio
       # cmd/studio-downloader). It runs in its own pod, so Radiance's pod and DNS stay untouched.
       downloader:
         containers:
@@ -323,7 +323,7 @@ spec:
           http:
             port: 8000
             targetPort: 8188
-          # Radiance itself, bypassing the upscale sidecar's proxy; Studio Next calls it directly.
+          # Radiance itself, bypassing the upscale sidecar's proxy; Studio calls it directly.
           direct:
             port: 8001
             targetPort: 8000

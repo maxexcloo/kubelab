@@ -34,7 +34,6 @@ resources:
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
-  - ../../base/studio-next
   - ../../base/studio-upscale
   - ../../base/sure
   - ../../base/trcc
@@ -101,45 +100,7 @@ patches:
                 nodeSelector:
                   kubernetes.io/hostname: venus
   - path: minilab.yaml
-  - patch: |-
-      apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      metadata:
-        name: studio
-        namespace: studio
-      spec:
-        values:
-          controllers:
-            main:
-              containers:
-                main:
-                  env:
-                    STUDIO_REDLIB_EMBED_URL: https://app.invalid
 replacements:
-  - source:
-      kind: HTTPRoute
-      name: bifrost
-      namespace: bifrost
-      fieldPath: metadata.annotations.[gethomepage.dev/href]
-    targets:
-      - select:
-          kind: HelmRelease
-          name: studio
-          namespace: studio
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.STUDIO_ASSISTANT_DASHBOARD_URL
-  - source:
-      kind: HelmRelease
-      name: cliproxyapi
-      namespace: cliproxyapi
-      fieldPath: spec.values.route.private.annotations.[gethomepage.dev/href]
-    targets:
-      - select:
-          kind: HelmRelease
-          name: studio
-          namespace: studio
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.STUDIO_CLIPROXYAPI_DASHBOARD_URL
   - source:
       kind: HTTPRoute
       name: openspeedtest-neptune
@@ -207,36 +168,6 @@ replacements:
           delimiter: " https://"
           index: 2
   - source:
-      kind: HelmRelease
-      name: redlib
-      namespace: redlib
-      fieldPath: spec.values.route.public.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-          name: studio
-          namespace: studio
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.STUDIO_REDLIB_URL
-        options:
-          delimiter: /
-          index: 2
-      - select:
-          kind: HelmRelease
-          name: studio-next
-          namespace: studio-next
-        fieldPaths:
-          - spec.values.studio.plugins.reddit.redlib-url
-        options:
-          delimiter: /
-          index: 2
-      - select:
-          kind: HelmRelease
-          name: studio
-          namespace: studio
-        fieldPaths:
-          - spec.values.defaultPodOptions.hostAliases.0.hostnames.0
-  - source:
       kind: HTTPRoute
       name: redlib-studio-private
       namespace: redlib
@@ -246,15 +177,6 @@ replacements:
           kind: HelmRelease
           name: studio
           namespace: studio
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.STUDIO_REDLIB_EMBED_URL
-        options:
-          delimiter: /
-          index: 2
-      - select:
-          kind: HelmRelease
-          name: studio-next
-          namespace: studio-next
         fieldPaths:
           - spec.values.studio.plugins.reddit.redlib-embed-url
         options:
@@ -272,15 +194,6 @@ replacements:
           namespace: librechat-admin
         fieldPaths:
           - spec.values.controllers.main.containers.main.env.VITE_API_BASE_URL
-        options:
-          delimiter: /
-          index: 2
-      - select:
-          kind: HelmRelease
-          name: studio
-          namespace: studio
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.STUDIO_CHAT_URL
         options:
           delimiter: /
           index: 2

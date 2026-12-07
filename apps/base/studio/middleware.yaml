@@ -3,7 +3,7 @@
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: studio-next-legacy-preview
+  name: studio-legacy-preview
 spec:
   replacePathRegex:
     regex: ^/mcp/results/([A-Za-z0-9]{10})\.jpg$
@@ -12,7 +12,7 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: studio-next-legacy-result
+  name: studio-legacy-result
 spec:
   replacePathRegex:
     regex: ^/mcp/results/([A-Za-z0-9]{10})$

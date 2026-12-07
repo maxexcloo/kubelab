@@ -4,6 +4,7 @@ namespace: studio
 resources:
   - cloudflare-access.yaml
   - external-secrets.yaml
+  - middleware.yaml
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
@@ -11,7 +12,7 @@ resources:
 components:
   - ../../components/application
   - ../../components/default-deny
-  - ../../components/prepull
+  - ../../components/private-dns-control-d-only
 patches:
   - path: helm-release.yaml
     target:
@@ -24,7 +25,7 @@ replacements:
       - select:
           kind: HelmRelease
         fieldPaths:
-          - spec.values.controllers.main.containers.main.env.STUDIO_OIDC_CLIENT_ID
+          - spec.values.studio.auth.client-id
   - source:
       kind: HelmRelease
       fieldPath: spec.values.route.public.hostnames.0
@@ -32,11 +33,7 @@ replacements:
       - select:
           kind: HelmRelease
         fieldPaths:
-          - spec.values.controllers.main.containers.main.env.ROUTE_HOST
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.STUDIO_OIDC_REDIRECT_URI
+          - spec.values.studio.server.public-url
         options:
           delimiter: /
           index: 2

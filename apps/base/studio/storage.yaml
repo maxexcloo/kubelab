@@ -1,3 +1,41 @@
+# Studio's data, on its own NVMe dataset.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: retained-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Ti
+  storageClassName: ""
+  volumeName: studio-media
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: studio-media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 1Ti
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: ${dataset_root}/truenas-nvme/studio-next
+    type: Directory
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - ${storage_node}
+---
+# The legacy app's data, which Studio reads only to sync it until the legacy cleanup.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

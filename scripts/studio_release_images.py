@@ -7,12 +7,8 @@ import sys
 # Each release branch's primary chart, then every chart its release may also retag.
 RELEASES = {
     "studio-next-release": {
-        "apps/base/studio-next/helm-release.yaml": b"ghcr.io/maxexcloo/studio-next",
+        "apps/base/studio/helm-release.yaml": b"ghcr.io/maxexcloo/studio-next",
         "apps/base/radiance/helm-release.yaml": b"ghcr.io/maxexcloo/studio-next-downloader",
-    },
-    "studio-release": {
-        "apps/base/studio/helm-release.yaml": b"ghcr.io/maxexcloo/studio",
-        "apps/base/comfyui/helm-release.yaml": b"ghcr.io/maxexcloo/studio-worker",
     },
 }
 

@@ -17,7 +17,7 @@ spec:
   name: "Studio: MCP"
   # MCP takes a personal token, which a Grok connector puts in the path, and result links
   # are signed. OAuth discovery reaches Studio's plain 404 rather than the login page.
-  # Studio Next's share links carry their own signed token.
+  # Studio's share links carry their own signed token.
   paths:
     - .well-known/oauth-authorization-server
     - .well-known/oauth-protected-resource
