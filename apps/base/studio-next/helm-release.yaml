@@ -178,6 +178,11 @@ spec:
       plugins:
         chat:
           enabled: true
+          # Imports LibreChat conversations through LibreChat's read-only MongoDB user
+          # (apps/base/librechat/studio-reader.yaml).
+          librechat:
+            interval: 15m
+            mongo-url-env: LIBRECHAT_MONGO_URL
         civitai:
           api-token-env: CIVITAI_API_TOKEN
           enabled: true
