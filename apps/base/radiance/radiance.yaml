@@ -273,7 +273,9 @@ models:
     model: /models/radiance/.v2/qwen4-35b-a3b-iq8r-df2.rad
     aliases: [chat/qwen4-35b-a3b]
     tp: 2
+    checkpoint-draft-window: true
     checkpoint-slots: 32
+    draft-depth: adaptive
     kv-cache-dtype: i8
     max-model-len: 1048576
     max-num-batched-tokens: 1024
