@@ -45,22 +45,8 @@
       automerge: true,
       description: "Studio releases every verified main commit as YYYY.M.D.N; deploy each release without review",
       groupName: "Studio",
-      matchPackageNames: [
-        "ghcr.io/maxexcloo/studio",
-        "ghcr.io/maxexcloo/studio-downloader",
-        "ghcr.io/maxexcloo/studio-worker",
-      ],
+      matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-downloader"],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
-    },
-    {
-      allowedVersions: "/^\\d+\\./",
-      automerge: true,
-      description: "Studio publishes an upscale tag only when the Radiance sidecar image changes",
-      groupName: "Studio",
-      matchFileNames: ["apps/base/radiance/helm-release.yaml"],
-      matchPackageNames: ["ghcr.io/maxexcloo/studio-upscale-worker"],
-      separateMajorMinor: false,
-      versioning: "regex:^(?:sha-[0-9a-f]{40}|(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+))$",
     },
     {
       description: "VectorChord images are built per PostgreSQL major, which follows the CloudNativePG cluster",

@@ -23,7 +23,6 @@ configMapGenerator:
       - librechat.yaml
   - name: librechat-patches
     files:
-      - studio-attachments.cjs
       - studio-frame.cjs
       - tool-history.cjs
   - name: studio-reader
