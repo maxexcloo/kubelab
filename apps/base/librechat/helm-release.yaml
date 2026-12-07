@@ -41,6 +41,12 @@ spec:
               secretKeyRef:
                 key: BIFROST_OWNER_API_KEY
                 name: bifrost
+          # The OpenAI image tools generate and edit through Bifrost's local-images provider.
+          - name: IMAGE_GEN_OAI_API_KEY
+            valueFrom:
+              secretKeyRef:
+                key: BIFROST_API_KEY
+                name: bifrost
           - name: NODE_OPTIONS
             value: --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
         existingSecretName: librechat
@@ -61,6 +67,9 @@ spec:
         DOMAIN_CLIENT: https://app.invalid
         DOMAIN_SERVER: https://app.invalid
         ENDPOINTS: custom
+        IMAGE_GEN_OAI_BASEURL: http://bifrost.bifrost.svc.cluster.local:8080/v1
+        # One model serves both tools, so it must edit as well as generate.
+        IMAGE_GEN_OAI_MODEL: local-images/flux-3-image-klein-iq8r
         OPENID_ADMIN_ROLE: administrators
         OPENID_ADMIN_ROLE_PARAMETER_PATH: groups
         OPENID_ADMIN_ROLE_TOKEN_KIND: id
