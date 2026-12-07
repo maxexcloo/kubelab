@@ -226,7 +226,6 @@ spec:
         # The iPhone app's exact sign-in redirects: the app, and Expo Go on the tailnet.
         native-redirect-uris:
           - studio://auth
-          - exp://100.101.240.89:8081/--/auth
       # Background work only uses models already resident on Radiance's fleet (/admin/fleet), and
       # never loads, parks or evicts one; captions also wait for the overnight window.
       background:
