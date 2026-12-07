@@ -235,6 +235,15 @@ spec:
             url: http://bifrost.bifrost.svc.cluster.local:8080
           daily-limit: 10
           enabled: true
+          # The local models that take cloud work Grok refuses, or that the hold keeps local.
+          fallback:
+            image: qwen-image-2.1-iq8r
+            video: minimax-h3-i8
+          # Grok's weekly credits, read through CLIProxyAPI's management API; past 80%, Studio's
+          # own cloud work (Dream, chats, MCP) runs on the fallback models until the week resets.
+          grok-usage:
+            management-key-env: STUDIO_CLIPROXY_MANAGEMENT_KEY
+            url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
           media-hosts:
             - imagine-public.x.ai
           url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
