@@ -307,11 +307,9 @@ spec:
         mcp:
           enabled: true
           signing-key-env: STUDIO_MCP_SIGNING_KEY
-        # Browses Redlib's Studio embed (apps/overlays/syd) until Studio lists Reddit natively;
-        # lists and imports through Studio's own Redlib (controllers.redlib).
+        # Lists Reddit, shows comments and imports through Studio's own Redlib (controllers.redlib).
         reddit:
           enabled: true
-          redlib-embed-url: https://app.invalid
           redlib-url: http://studio-redlib:8080
       radiance:
         api-key-env: RADIANCE_API_KEY

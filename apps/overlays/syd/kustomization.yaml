@@ -97,30 +97,11 @@ replacements:
         fieldPaths:
           - spec.endpoints.0.dnsName
   - source:
-      kind: HTTPRoute
-      name: redlib-studio-private
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: DNSEndpoint
-          name: external-ingress
-        fieldPaths:
-          - spec.endpoints.1.dnsName
-  - source:
       kind: HelmRelease
       name: studio
       namespace: studio
       fieldPath: spec.values.route.public.hostnames.0
     targets:
-      - select:
-          kind: HelmRelease
-          name: redlib
-          namespace: redlib
-        fieldPaths:
-          - spec.values.controllers.embed.containers.main.env.STUDIO_ORIGIN
-        options:
-          delimiter: /
-          index: 2
       - select:
           kind: HTTPRoute
           namespace: librechat
@@ -136,36 +117,12 @@ replacements:
       fieldPath: spec.values.route.private.hostnames.1
     targets:
       - select:
-          kind: HelmRelease
-          name: redlib
-          namespace: redlib
-        fieldPaths:
-          - spec.values.controllers.embed.containers.main.env.STUDIO_ALIAS_ORIGIN
-        options:
-          delimiter: /
-          index: 2
-      - select:
           kind: HTTPRoute
           namespace: librechat
         fieldPaths:
           - spec.rules.0.filters.0.responseHeaderModifier.add.0.value
         options:
           delimiter: " https://"
-          index: 2
-  - source:
-      kind: HTTPRoute
-      name: redlib-studio-private
-      namespace: redlib
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-          name: studio
-          namespace: studio
-        fieldPaths:
-          - spec.values.studio.plugins.reddit.redlib-embed-url
-        options:
-          delimiter: /
           index: 2
   - source:
       kind: HTTPRoute

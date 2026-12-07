@@ -8,15 +8,6 @@ resources:
   - network-policy.yaml
   - private-redirect.yaml
   - redirect.yaml
-  - studio-route.yaml
-configurations:
-  - name-reference.yaml
-configMapGenerator:
-  - name: redlib-embed-code
-    files:
-      - bridge.css
-      - bridge.js
-      - embed.mjs
 components:
   - ../../components/application
   - ../../components/default-deny

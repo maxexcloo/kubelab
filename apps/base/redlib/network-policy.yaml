@@ -11,43 +11,10 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: traefik
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/controller: embed
-              app.kubernetes.io/name: redlib
-        # Studio imports a post's media through Redlib (plugins.reddit.redlib-url).
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: studio
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: studio
       ports:
         - port: 8080
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: redlib
-  policyTypes:
-    - Ingress
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: redlib-embed
-spec:
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: networking
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: traefik
-      ports:
-        - port: 8081
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/controller: embed
       app.kubernetes.io/name: redlib
   policyTypes:
     - Ingress
