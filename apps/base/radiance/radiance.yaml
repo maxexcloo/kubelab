@@ -199,12 +199,6 @@ models:
   # A Qwen-Image request holds two sequences of max-model-len tokens, and the model's own 33600
   # is more than the cards. 8192 on one card holds three references with their prompt; Studio sends
   # four to the -refs entry, whose 20480 on two cards holds four.
-  qwen-image-2.1-bf16:
-    model: /models/radiance/qwen-image-2.1-bf16.rad
-    tp: 2
-    max-model-len: 8192
-    max-loras: 4
-    max-lora-rank: 64
   qwen-image-2.1-iq8r:
     model: /models/radiance/.v2/qwen-image-2.1-iq8r.rad
     tp: 1
