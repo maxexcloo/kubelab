@@ -272,7 +272,7 @@ webSearch:
   searchProvider: keenable
   serperApiKey: ${SERPER_API_KEY}
   tavilyApiKey: ${TAVILY_API_KEY}
-# Bifrost's MCP gateway and Studio Next are internal services; exempt just those hosts and ports.
+# Bifrost's MCP gateway and Studio are internal services; exempt just those hosts and ports.
 mcpSettings:
   allowedAddresses:
     - bifrost.bifrost.svc.cluster.local:8080
@@ -357,6 +357,7 @@ mcpServers:
     startup: false
     title: Reactive Resume
     url: https://resume.excloo.com/mcp
+  # Studio serves MCP itself and authorises each user with a token made in its MCP settings.
   studio:
     type: streamable-http
     description: Create and manage images and videos in Studio.
@@ -366,33 +367,15 @@ mcpServers:
     # Studio waits up to 31 minutes for generation results.
     timeout: 1860000
     title: Studio
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/studio
-    # Studio numbers results ("result 1") per conversation. Bifrost forwards these through
-    # the allowed extra headers of its configured Studio server.
-    headers:
-      X-AI-User-Email: "{{LIBRECHAT_USER_EMAIL}}"
-      X-AI-User-Id: "{{LIBRECHAT_USER_ID}}"
-      X-Studio-Conversation-Id: "{{LIBRECHAT_BODY_CONVERSATIONID}}"
-      X-Studio-Turn-Id: "{{LIBRECHAT_BODY_PARENTMESSAGEID}}"
-      x-bf-vk: "${BIFROST_API_KEY}"
-  # Studio Next serves MCP itself and authorises each user with a token made in its MCP settings.
-  studio-next:
-    type: streamable-http
-    description: Create and manage images and videos in Studio Next (preview).
-    requiresOAuth: false
-    serverInstructions: true
-    startup: false
-    timeout: 1860000
-    title: Studio Next
     url: http://studio-next.studio-next.svc.cluster.local:8787/mcp
     customUserVars:
-      STUDIO_NEXT_TOKEN:
-        description: A token from Studio Next's MCP settings.
+      STUDIO_TOKEN:
+        description: A token from Studio's MCP settings.
         sensitive: true
-        title: Studio Next Token
-    # Studio Next names each result's LibreChat conversation and groups a turn's results.
+        title: Studio Token
+    # Studio names each result's LibreChat conversation and groups a turn's results.
     headers:
-      Authorization: "Bearer {{STUDIO_NEXT_TOKEN}}"
+      Authorization: "Bearer {{STUDIO_TOKEN}}"
       X-Studio-Conversation-Id: "{{LIBRECHAT_BODY_CONVERSATIONID}}"
       X-Studio-Turn-Id: "{{LIBRECHAT_BODY_PARENTMESSAGEID}}"
   sure:
