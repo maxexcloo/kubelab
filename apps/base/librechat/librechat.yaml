@@ -167,6 +167,10 @@ endpoints:
           prompt: 0
           completion: 0
           context: 1048576
+        local/qwen4-35b-a3b-unbound:
+          prompt: 0
+          completion: 0
+          context: 1048576
       titleConvo: true
       # Titles use the conversation's own model, so a cloud chat titles through cloud/ and a local one through local/.
       titleModel: current_model
