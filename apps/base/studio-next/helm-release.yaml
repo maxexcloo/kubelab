@@ -46,7 +46,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio-next
-              tag: 2026.12.7.690
+              tag: 2026.12.7.711
             probes:
               liveness: &ping
                 path: /api/ping
@@ -115,8 +115,51 @@ spec:
                 readOnly: true
     route:
       private:
+        hostnames:
+          - app.invalid
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+        rules:
+          # Legacy Studio's short result links, now Studio shares (maxexcloo/studio#2043).
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-next-legacy-result
+            backendRefs:
+              - identifier: main
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}\.jpg$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-next-legacy-preview
+            backendRefs:
+              - identifier: main
+          - backendRefs:
+              - identifier: main
+            filters:
+              # Only Cloudflare may name the client; Studio's sign-in rate limit trusts it first.
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  remove:
+                    - CF-Connecting-IP
+      public:
         annotations:
-          gethomepage.dev/description: Image & Video Studio (Preview)
+          external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+          gethomepage.dev/description: Image & Video Studio
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Artificial Intelligence
           gethomepage.dev/href: https://app.invalid
@@ -126,12 +169,47 @@ spec:
           monitoring.excloo.dev/path: /api/ping
           onepassword.excloo.dev/item: *title
         hostnames:
-          - next.studio.excloo.com
+          - studio.excloo.com
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
         parentRefs:
-          - name: private
+          - name: public-tunnel
             namespace: networking
+        rules:
+          # Legacy Studio's short result links, now Studio shares (maxexcloo/studio#2043).
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-next-legacy-result
+            backendRefs:
+              - identifier: main
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}\.jpg$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-next-legacy-preview
+            backendRefs:
+              - identifier: main
+          - backendRefs:
+              - identifier: main
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Strict-Transport-Security
+                      value: max-age=31536000
     service:
       main:
         ports:
@@ -178,6 +256,11 @@ spec:
       plugins:
         chat:
           enabled: true
+          # Imports LibreChat conversations through LibreChat's read-only MongoDB user
+          # (apps/base/librechat/studio-reader.yaml).
+          librechat:
+            interval: 15m
+            mongo-url-env: LIBRECHAT_MONGO_URL
         civitai:
           api-token-env: CIVITAI_API_TOKEN
           enabled: true

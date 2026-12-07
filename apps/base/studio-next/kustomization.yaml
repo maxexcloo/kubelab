@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: studio-next
 resources:
   - external-secrets.yaml
+  - middleware.yaml
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
@@ -10,7 +11,7 @@ resources:
 components:
   - ../../components/application
   - ../../components/default-deny
-  - ../../components/private-dns
+  - ../../components/private-dns-control-d-only
 patches:
   - path: helm-release.yaml
     target:
@@ -26,7 +27,7 @@ replacements:
           - spec.values.studio.auth.client-id
   - source:
       kind: HelmRelease
-      fieldPath: spec.values.route.private.hostnames.0
+      fieldPath: spec.values.route.public.hostnames.0
     targets:
       - select:
           kind: HelmRelease
@@ -36,5 +37,5 @@ replacements:
           delimiter: /
           index: 2
 transformers:
-  - ../../transformers/pocket-id-icon-private
-  - ../../transformers/route-private
+  - ../../transformers/pocket-id-icon-public
+  - ../../transformers/route-public

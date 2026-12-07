@@ -6,6 +6,9 @@ spec:
   values:
     controllers:
       main:
+        # Stopped: Studio Next replaces this app at studio.excloo.com. Its data and config stay
+        # until the cutover copy is verified.
+        replicas: 0
         containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
           # through Control D, which proxies them (external-secrets.yaml).
@@ -158,8 +161,11 @@ spec:
           main:
             main:
               - path: /data
+    # Studio Next serves studio.excloo.com now; the values stay for this app's replacements and its
+    # Access applications, which still guard the hostname.
     route:
       private:
+        enabled: false
         hostnames:
           - app.invalid
         labels:
@@ -177,6 +183,7 @@ spec:
                   remove:
                     - CF-Connecting-IP
       public:
+        enabled: false
         annotations:
           external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Image & Video Studio
