@@ -90,7 +90,7 @@ spec:
           - name: oauth2-proxy
             mountPath: /config
             readOnly: true
-      # Supplies catalogue responses for CLIProxyAPI and the configured cloud aliases.
+      # Supplies catalogue responses for CLIProxyAPI, Radiance and the configured cloud aliases.
       - name: router
         command:
           - python
@@ -100,6 +100,8 @@ spec:
             value: "8090"
           - name: CLIPROXY_URL
             value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
+          - name: RADIANCE_URL
+            value: &radiance-url http://radiance.radiance.svc.cluster.local:8000
         image: docker.io/library/python:3.15.2-alpine3.24
         livenessProbe: &router-probe
           httpGet:
@@ -310,42 +312,6 @@ spec:
             input_cost_per_token: 1.4e-7
             output_cost_per_token: 2.8e-7
             cache_read_input_token_cost: 2.8e-9
-        # Radiance reports max_model_len, but Bifrost reads only context_window from an OpenAI-style list.
-        - &local-model
-          provider: local
-          model: &flux-pup flux-pup
-          mode: chat
-          is_custom: true
-          pricing_patch:
-            context_length: 16384
-        - <<: *local-model
-          model: &gemma-4-31b-heretic gemma-4-31b-heretic
-          pricing_patch:
-            context_length: 169328
-        - <<: *local-model
-          model: &gemma-4-31b-heretic-i8g gemma-4-31b-heretic-i8g
-          pricing_patch:
-            context_length: 262144
-        - <<: *local-model
-          model: &inkling-2-mini inkling-2-mini
-          pricing_patch:
-            context_length: 262144
-        - <<: *local-model
-          model: &qwen-27b-iq4r qwen3.8-27b-iq4r
-          pricing_patch:
-            context_length: 262144
-        - <<: *local-model
-          model: &qwen-27b-uncensored qwen3.8-27b-uncensored
-          pricing_patch:
-            context_length: 262144
-        - <<: *local-model
-          model: &qwen-flash-next qwen3.8-flash-next
-          pricing_patch:
-            context_length: 262144
-        - <<: *local-model
-          model: &qwen4-35b-a3b qwen4-35b-a3b
-          pricing_patch:
-            context_length: 1048576
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off. The credentials keep the
@@ -774,7 +740,7 @@ spec:
             disable_content_logging: true
             provider_configs:
               - provider: local
-                allowed_models: [*qwen-27b-iq4r]
+                allowed_models: [qwen3.8-27b-iq4r]
                 key_ids: ["*"]
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
       # only this pod through their network policies.
@@ -1054,26 +1020,19 @@ spec:
               value: env.DEPLOY_API_KEY
           network_config:
             base_url: https://api.deploy.com/api
+        # The router lists Radiance's chat/ aliases, so the Local section shows only chat models.
         local:
           custom_provider_config:
             base_provider_type: openai
+            request_path_overrides:
+              list_models: http://127.0.0.1:8090/local/v1/models
           keys:
             - name: local
-              models:
-                - *flux-pup
-                - *gemma-4-31b-heretic
-                - *gemma-4-31b-heretic-i8g
-                - *inkling-2-mini
-                - *qwen-27b-iq4r
-                - *qwen-27b-uncensored
-                - *qwen-flash-next
-                - *qwen4-35b-a3b
-              aliases:
-                flux-pup: flux-3-image-klein-pup
+              models: ["*"]
               value: env.AI_API_KEY
           network_config: &radiance-network
             allow_private_network: true
-            base_url: http://radiance.radiance.svc.cluster.local:8000
+            base_url: *radiance-url
             # Leave time for Radiance's 600-second model load and the response to start.
             default_request_timeout_in_seconds: 660
         # Radiance's image models, kept out of local so LibreChat's Local section lists only chat models.

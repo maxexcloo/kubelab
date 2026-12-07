@@ -1,4 +1,4 @@
-"""Supply catalogue responses for CLIProxyAPI and Bifrost's configured aliases."""
+"""Supply catalogue responses for CLIProxyAPI, Radiance and Bifrost's configured aliases."""
 
 import http.client
 import json
@@ -14,6 +14,7 @@ HOP_HEADERS = {
     "transfer-encoding",
 }
 CLIPROXY = urlsplit(os.environ["CLIPROXY_URL"])
+RADIANCE = urlsplit(os.environ["RADIANCE_URL"])
 PORT = int(os.environ["PORT"])
 
 
@@ -28,28 +29,51 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/cloud/v1/models":
             # Bifrost fills the empty list from the cloud key's configured models.
             return self.reply(200, {"data": [], "object": "list"})
+        if self.path == "/local/v1/models":
+            return self.local_models()
         self.reply(404, {"error": {"message": f"{self.path} is not served"}})
 
     def cliproxy_models(self):
-        upstream = http.client.HTTPConnection(
-            CLIPROXY.hostname, CLIPROXY.port, timeout=10
-        )
-        try:
-            upstream.request("GET", "/v1beta/models", headers=self.forwarded())
-            response = upstream.getresponse()
-            if response.status != 200:
-                return self.relay_error(response)
-            models = json.load(response)["models"]
-        finally:
-            upstream.close()
+        models = self.fetch(CLIPROXY, "/v1beta/models")
+        if models is None:
+            return
         data = []
-        for model in models:
+        for model in models["models"]:
             entry = {"id": model["name"].removeprefix("models/"), "object": "model"}
             # Bifrost keeps context_window from an OpenAI-style list as context_length.
             if model.get("inputTokenLimit"):
                 entry["context_window"] = model["inputTokenLimit"]
             data.append(entry)
         self.reply(200, {"data": data, "object": "list"})
+
+    def local_models(self):
+        """List Radiance's chat/ aliases under their own names, with their context."""
+        models = self.fetch(RADIANCE, "/v1/models")
+        if models is None:
+            return
+        data = [
+            {
+                "id": model["id"].removeprefix("chat/"),
+                "object": "model",
+                "context_window": model["max_model_len"],
+            }
+            for model in models["data"]
+            if model["id"].startswith("chat/")
+        ]
+        self.reply(200, {"data": data, "object": "list"})
+
+    def fetch(self, url, path):
+        """Return the upstream's JSON, or relay its error and return None."""
+        upstream = http.client.HTTPConnection(url.hostname, url.port, timeout=10)
+        try:
+            upstream.request("GET", path, headers=self.forwarded())
+            response = upstream.getresponse()
+            if response.status != 200:
+                self.relay_error(response)
+                return None
+            return json.load(response)
+        finally:
+            upstream.close()
 
     def forwarded(self):
         return {k: v for k, v in self.headers.items() if k.lower() not in HOP_HEADERS}

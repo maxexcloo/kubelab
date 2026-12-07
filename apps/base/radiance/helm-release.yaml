@@ -9,9 +9,10 @@ spec:
         strategy: Recreate
         containers:
           main:
-            command:
-              - /bin/sh
-              - /etc/radiance/start.sh
+            # The fleet configuration lives on the models dataset, outside Git.
+            args:
+              - --config
+              - /models/radiance/radiance.yaml
             env:
               API_KEY:
                 valueFrom:
@@ -34,7 +35,7 @@ spec:
                 spec:
                   timeoutSeconds: 5
             # H3 and FastH3 pin about 42.5 GiB of host memory to load, and Radiance keeps 8 GiB
-            # of the limit free beside it (radiance.yaml). Venus has 64 GiB.
+            # of the limit free beside it (its host-headroom-mib). Venus has 64 GiB.
             resources:
               limits:
                 memory: 58Gi
@@ -173,12 +174,6 @@ spec:
           operator: Equal
           value: gpu
     persistence:
-      config:
-        name: radiance
-        type: configMap
-        globalMounts:
-          - path: /etc/radiance
-            readOnly: true
       controld:
         type: emptyDir
         advancedMounts:
@@ -193,12 +188,6 @@ spec:
             ctrld:
               - path: /etc/ctrld
                 readOnly: true
-      data:
-        type: emptyDir
-        advancedMounts:
-          main:
-            main:
-              - path: /data
       models:
         hostPath: ${dataset_root}/ai/models
         hostPathType: Directory
