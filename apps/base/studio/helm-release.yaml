@@ -269,13 +269,6 @@ spec:
     # Studio's settings (config/studio.example.yaml in maxexcloo/studio). Secrets come from the
     # studio Secret by the environment variable named here (external-secrets.yaml).
     studio:
-      assistant:
-        # Writes next steps on Radiance's resident Qwen when the cloud model fails.
-        fallback-model: qwen3.8-27b-iq4r
-        # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
-        model: cloud/deepseek-flash
-        # Reads images for Recreate with AI, through the same gateway.
-        vision-model: cloud/kimi
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
@@ -283,11 +276,6 @@ spec:
         client-secret-env: STUDIO_OIDC_CLIENT_SECRET
         issuer: https://${identity_host}
         mode: oidc
-      # Background work only uses models already resident on Radiance's fleet (/admin/fleet), and
-      # never loads, parks or evicts one; captions also wait for the overnight window.
-      background:
-        timezone: ${time_zone}
-        window: "01:00-07:00"
       data-dir: /data
       # Radiance's model and LoRA downloader (apps/base/radiance), with the key they share.
       downloader:
@@ -295,7 +283,6 @@ spec:
         url: http://radiance-downloader.radiance.svc.cluster.local:8790
       plugins:
         chat:
-          enabled: true
           # Imports LibreChat conversations through LibreChat's read-only MongoDB user
           # (apps/base/librechat/studio-reader.yaml).
           librechat:
@@ -304,42 +291,19 @@ spec:
         civitai:
           api-key-env: CIVITAI_API_TOKEN
           enabled: true
-          url: https://civitai.com/api/v1
         cloud:
           api-key-env: STUDIO_CLOUD_API_KEY
           # Bifrost serves the cloud/ chat models with Studio's virtual key (external-secrets.yaml).
           chat:
             api-key-env: STUDIO_CLOUD_CHAT_API_KEY
             url: http://bifrost.bifrost.svc.cluster.local:8080
-          daily-limit: 10
           enabled: true
-          # The local models that take cloud work Grok refuses, or that the hold keeps local.
-          fallback:
-            image: qwen-image-2.1-iq8r
-            video: minimax-h3-i8
           # Grok's weekly credits, read through CLIProxyAPI's management API; past 80%, Studio's
           # own cloud work (Dream, chats, MCP) runs on the fallback models until the week resets.
           grok-usage:
             management-key-env: STUDIO_CLIPROXY_MANAGEMENT_KEY
             url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-          media-hosts:
-            - imagine-public.x.ai
           url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-        compare:
-          enabled: true
-        # The first video model is the best, which remasters kept videos.
-        dream:
-          enabled: true
-          image-daily-limit: 500
-          image-models:
-            - flux-3-image-klein-iq8r-fast
-            - qwen-image-2.1-iq8r
-          video-daily-limit: 100
-          video-models:
-            - minimax-h3-i8
-            - fasth3-8-step-v2-i8
-        library:
-          enabled: true
         mcp:
           enabled: true
           signing-key-env: STUDIO_MCP_SIGNING_KEY
@@ -349,13 +313,6 @@ spec:
           enabled: true
           redlib-embed-url: https://app.invalid
           redlib-url: http://studio-redlib:8080
-        taste:
-          enabled: true
-      # Captions, Library's describe and people, and Dream reviews share one vision model; Similar
-      # and Taste share one embedding model.
-      models:
-        embedding: embeddinggemma-2
-        vision: gemma-4-31b-heretic
       radiance:
         api-key-env: RADIANCE_API_KEY
         url: http://radiance.radiance.svc.cluster.local:8000
