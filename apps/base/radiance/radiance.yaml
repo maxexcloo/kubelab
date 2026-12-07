@@ -21,6 +21,8 @@ scheduler:
 defaults:
   # Requests name any LoRA under this folder in their loras field.
   lora-dir: /models/comfyui/loras
+  # Admits the request with the least uncached prefill first, so sessions keep their cached context.
+  sched-policy: throughput
 models:
   # Text and image embeddings, 768 wide. It holds about 1.6 GiB of one card, so it loads beside a
   # one-card model.
@@ -115,6 +117,13 @@ models:
     num-speculative-tokens: 7
     prefix-cache-mib: 4096
     vision-tower-placement: ram
+  # Native still restoration at 1x, 2x or 4x (/v1/upscales), one job at a time. The file is
+  # converted by Radiance's tools/imagesr_prep.py and copied in; no downloader serves it.
+  kandinsky-imagesr-2:
+    lora-dir: ""
+    model: /models/radiance/kandinsky-imagesr-all-scale.rad
+    tp: 1
+    max-num-seqs: 1
   krea-2-turbo-iq8r:
     model: /models/radiance/.v2/krea-2-turbo-iq8r.rad
     tp: 1
@@ -241,7 +250,7 @@ models:
     model: /models/radiance/.v2/qwen4-35b-a3b-iq8r-df2.rad
     aliases: [chat/qwen4-35b-a3b]
     tp: 2
-    checkpoint-slots: 0
+    checkpoint-slots: 32
     kv-cache-dtype: i8
     max-model-len: 1048576
     max-num-batched-tokens: 1024
