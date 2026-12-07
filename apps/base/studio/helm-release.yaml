@@ -116,7 +116,8 @@ spec:
             namespace: networking
         rules:
           # Legacy Studio's short result links, now Studio shares (maxexcloo/studio#2043).
-          - matches:
+          - &legacyResult
+            matches:
               - path:
                   type: RegularExpression
                   value: ^/mcp/results/[A-Za-z0-9]{10}$
@@ -128,7 +129,8 @@ spec:
                   name: studio-legacy-result
             backendRefs:
               - identifier: main
-          - matches:
+          - &legacyPreview
+            matches:
               - path:
                   type: RegularExpression
                   value: ^/mcp/results/[A-Za-z0-9]{10}\.jpg$
@@ -169,31 +171,8 @@ spec:
           - name: public-tunnel
             namespace: networking
         rules:
-          # Legacy Studio's short result links, now Studio shares (maxexcloo/studio#2043).
-          - matches:
-              - path:
-                  type: RegularExpression
-                  value: ^/mcp/results/[A-Za-z0-9]{10}$
-            filters:
-              - type: ExtensionRef
-                extensionRef:
-                  group: traefik.io
-                  kind: Middleware
-                  name: studio-legacy-result
-            backendRefs:
-              - identifier: main
-          - matches:
-              - path:
-                  type: RegularExpression
-                  value: ^/mcp/results/[A-Za-z0-9]{10}\.jpg$
-            filters:
-              - type: ExtensionRef
-                extensionRef:
-                  group: traefik.io
-                  kind: Middleware
-                  name: studio-legacy-preview
-            backendRefs:
-              - identifier: main
+          - *legacyResult
+          - *legacyPreview
           - backendRefs:
               - identifier: main
             filters:
