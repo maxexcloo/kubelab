@@ -28,7 +28,7 @@ jobs:
       - name: Verify Studio Release Images
         if: >-
           github.event_name == 'pull_request' && github.base_ref == 'main' &&
-          contains(fromJSON('["studio-next-release", "studio-release"]'), github.head_ref) &&
+          github.head_ref == 'studio-release' &&
           github.event.pull_request.head.repo.full_name == github.repository
         id: studio
         shell: bash

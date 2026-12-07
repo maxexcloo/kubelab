@@ -43,18 +43,12 @@
     },
     {
       automerge: true,
-      description: "Studio releases every verified commit as YYYY.M.D.N; deploy each release without review",
+      description: "Studio releases every verified main commit as YYYY.M.D.N; deploy each release without review",
       groupName: "Studio",
-      matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-worker"],
-      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
-    },
-    {
-      automerge: true,
-      description: "Studio Next releases every verified main commit as YYYY.M.D.N; deploy each release without review",
-      groupName: "Studio Next",
       matchPackageNames: [
-        "ghcr.io/maxexcloo/studio-next",
-        "ghcr.io/maxexcloo/studio-next-downloader",
+        "ghcr.io/maxexcloo/studio",
+        "ghcr.io/maxexcloo/studio-downloader",
+        "ghcr.io/maxexcloo/studio-worker",
       ],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
     },
