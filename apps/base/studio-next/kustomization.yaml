@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: studio-next
 resources:
   - external-secrets.yaml
+  - media-copy.yaml
   - middleware.yaml
   - namespace.yaml
   - network-policy.yaml
