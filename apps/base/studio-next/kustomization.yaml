@@ -11,7 +11,7 @@ resources:
 components:
   - ../../components/application
   - ../../components/default-deny
-  - ../../components/private-dns
+  - ../../components/private-dns-control-d-only
 patches:
   - path: helm-release.yaml
     target:

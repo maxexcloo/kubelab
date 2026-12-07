@@ -6,7 +6,6 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/auth/callback
-      - https://next.studio.excloo.com/api/auth/callback
     description: Image & Video Studio (Preview)
     id: studio-next
     launchURL: https://app.invalid

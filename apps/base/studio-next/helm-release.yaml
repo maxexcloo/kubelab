@@ -117,7 +117,6 @@ spec:
       private:
         hostnames:
           - app.invalid
-          - next.studio.excloo.com
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
