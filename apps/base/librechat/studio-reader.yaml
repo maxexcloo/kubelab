@@ -42,6 +42,9 @@ spec:
             - --file
             - /scripts/studio-reader.js
           env:
+            # mongosh keeps its history and logs under HOME, which the read-only root can't hold.
+            - name: HOME
+              value: /tmp
             - name: MONGODB_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -52,8 +55,9 @@ spec:
                 secretKeyRef:
                   key: STUDIO_READER_PASSWORD
                   name: studio-reader
-          # The chart's MongoDB image, for its mongosh.
-          image: docker.io/bitnamilegacy/mongodb:8.0.13-debian-12-r0
+          # MongoDB's official image of the server's version, for its mongosh. The chart's Bitnami
+          # tag is no longer published, so only the node already holding it could pull it.
+          image: docker.io/library/mongo:8.0.13
           resources:
             limits:
               memory: 256Mi
@@ -74,9 +78,9 @@ spec:
               name: tmp
       restartPolicy: OnFailure
       securityContext:
-        runAsGroup: 1001
+        runAsGroup: 999
         runAsNonRoot: true
-        runAsUser: 1001
+        runAsUser: 999
         seccompProfile:
           type: RuntimeDefault
       volumes:
