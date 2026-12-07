@@ -75,6 +75,9 @@ spec:
               requests:
                 cpu: 100m
                 memory: 1Gi
+            # s6-overlay recreates /run/s6 in the image's root-owned, world-writable /run.
+            securityContext:
+              readOnlyRootFilesystem: false
           valkey:
             args:
               - valkey-server
