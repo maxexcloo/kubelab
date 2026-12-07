@@ -52,6 +52,11 @@
       matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-downloader"],
     },
     {
+      description: "The Radiance fork tags each build image v<upstream version>-mx.<run>",
+      matchPackageNames: ["ghcr.io/maxexcloo/radiance"],
+      versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-mx\\.(?<build>\\d+)$",
+    },
+    {
       description: "VectorChord images are built per PostgreSQL major, which follows the CloudNativePG cluster",
       matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
       versioning: "regex:^pg18-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",

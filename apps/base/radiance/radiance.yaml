@@ -3,6 +3,8 @@
 # container appends Studio's converted fine-tunes (start.sh), so models stays last.
 server:
   api-key-env: API_KEY
+  # Capabilities each model reported when it last loaded, so cold model cards keep them.
+  capabilities-cache: /state/capabilities.json
   host: "::"
   port: 8000
 # host-headroom-mib matches the 8 GiB a load or park always leaves free. host-mib caps what parks may
