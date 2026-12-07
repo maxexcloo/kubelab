@@ -323,5 +323,9 @@ spec:
           http:
             port: 8000
             targetPort: 8188
+          # Radiance itself, bypassing the upscale sidecar's proxy; Studio Next calls it directly.
+          direct:
+            port: 8001
+            targetPort: 8000
           oauth2-proxy:
             port: 4180

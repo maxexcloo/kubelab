@@ -223,7 +223,7 @@ spec:
           enabled: true
       radiance:
         api-key-env: RADIANCE_API_KEY
-        url: http://radiance.radiance.svc.cluster.local:8000
+        url: http://radiance.radiance.svc.cluster.local:8001
       # Signs share links so owners can copy them again.
       shares:
         signing-key-env: STUDIO_SHARE_SIGNING_KEY
