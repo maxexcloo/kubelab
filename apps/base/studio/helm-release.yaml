@@ -105,14 +105,6 @@ spec:
           main:
             main:
               - path: /data
-      legacy:
-        existingClaim: data
-        type: persistentVolumeClaim
-        advancedMounts:
-          main:
-            main:
-              - path: /legacy
-                readOnly: true
     route:
       private:
         hostnames:
@@ -248,10 +240,6 @@ spec:
       downloader:
         key-env: STUDIO_DOWNLOADER_KEY
         url: http://radiance-downloader.radiance.svc.cluster.local:8790
-      # The legacy app's data, mounted read-only (storage.yaml), which Studio syncs from.
-      legacy:
-        interval: 15m
-        source: /legacy
       plugins:
         chat:
           enabled: true
@@ -306,7 +294,7 @@ spec:
           enabled: true
       radiance:
         api-key-env: RADIANCE_API_KEY
-        url: http://radiance.radiance.svc.cluster.local:8001
+        url: http://radiance.radiance.svc.cluster.local:8000
       # Signs share links so owners can copy them again.
       shares:
         signing-key-env: STUDIO_SHARE_SIGNING_KEY

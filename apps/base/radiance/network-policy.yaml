@@ -4,8 +4,7 @@ metadata:
   name: radiance
 spec:
   ingress:
-    # Bifrost serves the text models; Studio queues image and video jobs and lists
-    # the models, Studio parks them, and its BetterBench Jobs benchmark text.
+    # Bifrost serves the text models; Studio queues image and video jobs and lists the models.
     - from:
         - namespaceSelector:
             matchLabels:
@@ -19,12 +18,8 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: studio
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: betterbench
       ports:
         - port: 8000
-        - port: 8188
     - from:
         - namespaceSelector:
             matchLabels:

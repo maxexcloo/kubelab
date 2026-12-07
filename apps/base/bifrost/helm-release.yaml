@@ -623,10 +623,6 @@ spec:
           - id: librechat
             name: LibreChat
             value: env.VIRTUAL_KEY_LIBRECHAT
-            # Studio trusts the forwarded user headers, so only LibreChat may call it.
-            mcp_configs:
-              - mcp_client_name: studio
-                tools_to_execute: ["*"]
             provider_configs:
               - *abliteration
               - *allmodels
@@ -875,25 +871,6 @@ spec:
             endpointSlug: reactive-resume
             headers:
               X-API-Key: env.REACTIVE_RESUME_API_KEY
-            toolsToExecute: ["*"]
-          # Studio maps the forwarded user and conversation headers to its own accounts.
-          - name: studio
-            allowedExtraHeaders:
-              - X-AI-User-Email
-              - X-AI-User-Id
-              - X-Studio-Conversation-Id
-              - X-Studio-Turn-Id
-            authType: headers
-            httpConfig:
-              url: http://studio.studio.svc.cluster.local:8787/mcp
-            connectionType: http
-            endpointSlug: studio
-            headers:
-              Authorization: env.STUDIO_MCP_AUTHORIZATION
-            # Studio waits up to 31 minutes for generation results.
-            toolExecutionTimeout: 1860
-            # Re-list Studio's tools so a deploy that adds or changes one reaches chats.
-            toolSyncInterval: 10m
             toolsToExecute: ["*"]
           - name: sure
             isCodeModeClient: true

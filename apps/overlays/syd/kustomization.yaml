@@ -10,7 +10,6 @@ resources:
   - ../../base/bifrost
   - ../../base/bookorbit
   - ../../base/cliproxyapi
-  - ../../base/comfyui
   - ../../base/home-assistant
   - ../../base/home-assistant-mcp
   - ../../base/homepage
@@ -34,7 +33,6 @@ resources:
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
-  - ../../base/studio-upscale
   - ../../base/sure
   - ../../base/trcc
   - ../../base/unifi-network-mcp
@@ -86,19 +84,6 @@ patches:
     target:
       kind: ConfigMap
   - path: beszel-agent.yaml
-  - patch: |-
-      apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      metadata:
-        name: comfyui
-        namespace: comfyui
-      spec:
-        values:
-          controllers:
-            model-library:
-              pod:
-                nodeSelector:
-                  kubernetes.io/hostname: venus
   - path: minilab.yaml
 replacements:
   - source:
