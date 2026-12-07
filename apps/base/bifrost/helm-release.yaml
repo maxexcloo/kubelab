@@ -778,8 +778,7 @@ spec:
         enabled: true
         # Code Mode exposes each agent server through four discovery and execution
         # meta-tools, so clients load tool definitions on demand instead of all 500+
-        # up front. Studio stays direct: LibreChat's Studio tools need their native
-        # names and the set is small.
+        # up front.
         clientConfigs:
           - name: firecrawl
             isCodeModeClient: true
