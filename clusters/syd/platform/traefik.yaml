@@ -10,10 +10,9 @@ spec:
         expose:
           private: true
         proxyProtocol:
+          # Host-network Tailscale forwarders reach Traefik from each node's Cilium router address.
           trustedIPs: &tailnetForwarders
-            - 10.100.1.77/32
-            - 10.100.2.47/32
-            - 10.100.3.13/32
+            - ${pod_subnet}
       webdirect:
         exposedPort: 80
         port: 8082

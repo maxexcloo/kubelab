@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# ctrld's config for a sidecar that resolves only Civitai's names through Studio's Control D
+# profile, whose resolver ID grants its use. The app mounts the civitai-dns Secret at /etc/ctrld.
+resources:
+  - external-secret.yaml

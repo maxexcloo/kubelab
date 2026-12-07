@@ -5,10 +5,6 @@ components:
 resources:
   - resource-claim-templates.yaml
 patches:
-  - path: image-cache.yaml
-    target:
-      group: helm.toolkit.fluxcd.io
-      kind: HelmRelease
   - path: upgrade.yaml
     target:
       group: helm.toolkit.fluxcd.io

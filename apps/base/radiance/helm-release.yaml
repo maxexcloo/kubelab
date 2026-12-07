@@ -62,7 +62,7 @@ spec:
       downloader:
         containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
-          # through production Studio's Control D profile, which proxies them (external-secrets.yaml).
+          # through production Studio's Control D profile, which proxies them (apps/components/civitai-dns).
           ctrld:
             workingDir: /etc/controld
             args:
@@ -114,7 +114,7 @@ spec:
                     name: radiance
             image:
               repository: ghcr.io/maxexcloo/studio-downloader
-              tag: 2026.12.7.723
+              tag: 2026.12.7.763
             probes:
               liveness: &downloaderHealth
                 enabled: true
@@ -154,10 +154,6 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           terminationGracePeriodSeconds: 30
-      image-cache:
-        initContainers:
-          pull:
-            image: *image
       prepull:
         # The release ServiceAccount is created after pre-install hooks.
         serviceAccount:
@@ -190,7 +186,7 @@ spec:
             ctrld:
               - path: /etc/controld
       ctrld:
-        name: "{{ .Release.Name }}-ctrld"
+        name: civitai-dns
         type: secret
         advancedMounts:
           downloader:
