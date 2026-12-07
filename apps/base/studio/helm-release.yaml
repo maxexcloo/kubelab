@@ -6,6 +6,9 @@ spec:
   values:
     controllers:
       main:
+        # Stopped: Studio Next replaces this app at studio.excloo.com. Its data and config stay
+        # until the cutover copy is verified.
+        replicas: 0
         containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
           # through Control D, which proxies them (external-secrets.yaml).
