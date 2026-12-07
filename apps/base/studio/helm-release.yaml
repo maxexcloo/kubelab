@@ -161,8 +161,11 @@ spec:
           main:
             main:
               - path: /data
+    # Studio Next serves studio.excloo.com now; the values stay for this app's replacements and its
+    # Access applications, which still guard the hostname.
     route:
       private:
+        enabled: false
         hostnames:
           - app.invalid
         labels:
@@ -180,6 +183,7 @@ spec:
                   remove:
                     - CF-Connecting-IP
       public:
+        enabled: false
         annotations:
           external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Image & Video Studio
