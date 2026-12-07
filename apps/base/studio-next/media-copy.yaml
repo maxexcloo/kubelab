@@ -24,7 +24,7 @@ spec:
               free=$(df -kP /data | awk 'NR == 2 {print $4}')
               echo "legacy originals: $need KiB; free: $free KiB"
               [ "$free" -gt "$need" ]
-          image: docker.io/library/busybox:1.37
+          image: docker.io/library/busybox:1.38
           securityContext: &security
             allowPrivilegeEscalation: false
             capabilities:
