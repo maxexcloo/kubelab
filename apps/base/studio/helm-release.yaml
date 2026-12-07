@@ -202,7 +202,7 @@ spec:
         client-secret-env: STUDIO_OIDC_CLIENT_SECRET
         issuer: https://${identity_host}
         mode: oidc
-        # The iPhone app's exact sign-in redirects: the app, and Expo Go on the tailnet.
+        # The iPhone app's exact sign-in redirect.
         native-redirect-uris:
           - studio://auth
       # Background work only uses models already resident on Radiance's fleet (/admin/fleet), and
@@ -243,8 +243,7 @@ spec:
           url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
         compare:
           enabled: true
-        # Daily limits as legacy Studio's defaults; the first video model is the best, which
-        # remasters kept videos.
+        # The first video model is the best, which remasters kept videos.
         dream:
           enabled: true
           image-daily-limit: 500
