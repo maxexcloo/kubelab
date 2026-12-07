@@ -1,5 +1,5 @@
 # Studio's read-only MongoDB user, which Studio imports LibreChat conversations with
-# (apps/base/studio-next). Its own Secret, so LibreChat isn't restarted when it changes.
+# (apps/base/studio). Its own Secret, so LibreChat isn't restarted when it changes.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:

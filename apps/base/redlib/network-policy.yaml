@@ -15,6 +15,13 @@ spec:
             matchLabels:
               app.kubernetes.io/controller: embed
               app.kubernetes.io/name: redlib
+        # Studio imports a post's media through Redlib (plugins.reddit.redlib-url).
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: studio
       ports:
         - port: 8080
   podSelector:

@@ -181,14 +181,14 @@ class BifrostRoutingTests(unittest.TestCase):
         (key,) = self.providers["cloud"]["keys"]
         self.assertCountEqual(key["models"], self.cloud)
         studio = read_yaml(ROOT / "apps/base/studio/helm-release.yaml")
-        env = studio["spec"]["values"]["controllers"]["main"]["containers"]["main"][
-            "env"
+        models = [
+            value
+            for key, value in studio["spec"]["values"]["studio"].items()
+            if key.startswith("assistant-") and value.startswith("cloud/")
         ]
-        for setting in (
-            "STUDIO_ASSISTANT_CLOUD_MODEL",
-            "STUDIO_ASSISTANT_UNCENSORED_CLOUD_MODEL",
-        ):
-            self.assertIn(env[setting].removeprefix("cloud/"), self.cloud)
+        self.assertTrue(models)
+        for model in models:
+            self.assertIn(model.removeprefix("cloud/"), self.cloud)
         for model in self.cloud:
             with self.subTest(model=model):
                 matched = [

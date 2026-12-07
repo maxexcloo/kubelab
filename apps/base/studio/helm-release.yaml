@@ -4,14 +4,15 @@ metadata:
   name: application
 spec:
   values:
+    configMaps:
+      config:
+        data:
+          studio.yaml: "{{ toYaml .Values.studio }}"
     controllers:
       main:
-        # Stopped: Studio Next replaces this app at studio.excloo.com. Its data and config stay
-        # until the cutover copy is verified.
-        replicas: 0
         containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
-          # through Control D, which proxies them (external-secrets.yaml).
+          # through Studio's Control D profile, which proxies them (external-secrets.yaml).
           ctrld:
             workingDir: /etc/controld
             args:
@@ -35,90 +36,32 @@ spec:
                 add:
                   - NET_BIND_SERVICE
           main:
+            args:
+              - --config
+              - /etc/studio/studio.yaml
             env:
-              HOST: 0.0.0.0
-              PORT: "8787"
-              ROUTE_ALIAS_HOST: studio.${cluster_name}.excloo.dev
-              ROUTE_HOST: app.invalid
-              STUDIO_ALLOWED_HOSTS:
-                dependsOn:
-                  - ROUTE_ALIAS_HOST
-                  - ROUTE_HOST
-                value: $(ROUTE_HOST),$(ROUTE_ALIAS_HOST),studio.studio.svc.cluster.local
-              # Studio's assistant writes through Bifrost with its own key (external-secrets.yaml).
-              STUDIO_ASSISTANT_CLOUD_MODEL: cloud/deepseek-flash
-              STUDIO_ASSISTANT_DASHBOARD_URL: https://bifrost.invalid
-              STUDIO_ASSISTANT_UNCENSORED_CLOUD_MODEL: cloud/deepseek-flash-uncensored
-              STUDIO_ASSISTANT_URL: http://bifrost.bifrost.svc.cluster.local:8080
-              # Settings › Workers benchmarks Radiance's text model with this image, taking its
-              # key from the radiance Secret in its namespace (apps/base/radiance).
-              # renovate: datasource=docker depName=ghcr.io/maxexcloo/betterbench
-              STUDIO_BENCHMARK_IMAGE: ghcr.io/maxexcloo/betterbench:v0.6.1-372
-              STUDIO_BENCHMARK_SECRET: radiance
-              # The frame selects the Studio spec and its model when Studio opens a new chat.
-              STUDIO_CHAT_URL: https://librechat.invalid/?endpoint=Cloud&model=cloud%2Fdeepseek-flash&spec=studio
-              # Grok media goes straight to CLIProxyAPI with Studio's key (external-secrets.yaml).
-              STUDIO_CLIPROXYAPI_DASHBOARD_URL: https://cliproxyapi.invalid
-              STUDIO_CLIPROXYAPI_URL: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-              # Studio scales these GPU deployments (apps/components/studio-runtime).
-              # Pools: the GPU node's two GPUs.
-              STUDIO_KUBERNETES_GPUS: '{"gpu": 2}'
-              # Studio finds its workloads from the studio.excloo.dev labels on the GPU
-              # Deployments in these namespaces.
-              STUDIO_KUBERNETES_NAMESPACES: comfyui,radiance,studio-upscale
-              STUDIO_LOCAL_TEXT_MODEL: local/qwen3.8-27b-iq4r
-              # Result links and Grok's /mcp/<token> URL bypass Access (cloudflare-access.yaml).
-              STUDIO_MCP_PUBLIC_URL:
-                dependsOn: ROUTE_HOST
-                value: https://$(ROUTE_HOST)
-              STUDIO_MODEL_LIBRARY_URL: http://comfyui-model-library.comfyui.svc.cluster.local:8188
-              STUDIO_MODEL_MANIFEST_PREFIX: models/comfyui/
-              STUDIO_MULTI_USER: "1"
-              STUDIO_OIDC_CLIENT_ID: client.invalid
-              STUDIO_OIDC_ISSUER: https://${identity_host}
-              STUDIO_OIDC_LABEL: Excloo ID
-              STUDIO_OIDC_REDIRECT_URI: https://app.invalid/api/accounts/oidc/callback
-              # Reddit imports read through Redlib (apps/base/redlib/helm-release.yaml).
-              STUDIO_REDLIB_URL: https://redlib.invalid
               TZ: ${time_zone}
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}"
-            image: &image
-              repository: ghcr.io/maxexcloo/studio
-              tag: 2026.12.6.6
+            image:
+              repository: ghcr.io/maxexcloo/studio-next
+              tag: 2026.12.7.720
             probes:
-              liveness:
+              liveness: &ping
                 path: /api/ping
-              readiness:
-                path: &ready /api/ready
-              startup:
-                path: *ready
+              readiness: *ping
+              startup: *ping
             resources:
               limits:
-                memory: 4Gi
+                memory: 2Gi
               requests:
-                cpu: 100m
-                memory: 512Mi
-        defaultContainerOptions:
-          securityContext:
-            runAsNonRoot: true
-      # Studio's volume holds it to the storage node (storage.yaml).
-      prepull:
-        serviceAccount:
-          name: default
-        containers:
-          main:
-            image: *image
-        pod:
-          nodeSelector:
-            kubernetes.io/hostname: ${storage_node}
+                cpu: 50m
+                memory: 128Mi
     defaultPodOptions:
       # kubectl exec and logs reach Studio, not the ctrld sidecar listed before it.
       annotations:
         kubectl.kubernetes.io/default-container: studio
-      # Studio's service account scales the GPU workloads.
-      automountServiceAccountToken: true
       # ctrld answers first and sends all but Civitai's names to kube-dns (Homelab's service
       # subnet), listed after it as the fallback.
       dnsPolicy: None
@@ -126,20 +69,21 @@ spec:
         nameservers:
           - 127.0.0.1
           - ${dns_service_ip}
-      # Redlib's public host challenges server-side fetches, so Studio reaches it through the
-      # private gateway.
-      hostAliases:
-        - hostnames:
-            - redlib.invalid
-          ip: ${tailscale_ingress_target}
-      # Studio drains in-flight requests for up to 30 s on SIGTERM (backend/shutdown.js); leave it room.
+      # Studio drains jobs and event streams on SIGTERM; leave it room.
       terminationGracePeriodSeconds: 45
-      # Files on the TrueNAS datasets belong to the image's node user.
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000
         runAsUser: 1000
     persistence:
+      configuration:
+        identifier: config
+        type: configMap
+        advancedMounts:
+          main:
+            main:
+              - path: /etc/studio
+                readOnly: true
       controld:
         type: emptyDir
         advancedMounts:
@@ -155,17 +99,22 @@ spec:
               - path: /etc/ctrld
                 readOnly: true
       data:
-        existingClaim: data
+        existingClaim: retained-data
         type: persistentVolumeClaim
         advancedMounts:
           main:
             main:
               - path: /data
-    # Studio Next serves studio.excloo.com now; the values stay for this app's replacements and its
-    # Access applications, which still guard the hostname.
+      legacy:
+        existingClaim: data
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /legacy
+                readOnly: true
     route:
       private:
-        enabled: false
         hostnames:
           - app.invalid
         labels:
@@ -174,6 +123,31 @@ spec:
           - name: private
             namespace: networking
         rules:
+          # Legacy Studio's short result links, now Studio shares (maxexcloo/studio#2043).
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-legacy-result
+            backendRefs:
+              - identifier: main
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}\.jpg$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-legacy-preview
+            backendRefs:
+              - identifier: main
           - backendRefs:
               - identifier: main
             filters:
@@ -183,7 +157,6 @@ spec:
                   remove:
                     - CF-Connecting-IP
       public:
-        enabled: false
         annotations:
           external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Image & Video Studio
@@ -204,6 +177,31 @@ spec:
           - name: public-tunnel
             namespace: networking
         rules:
+          # Legacy Studio's short result links, now Studio shares (maxexcloo/studio#2043).
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-legacy-result
+            backendRefs:
+              - identifier: main
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/mcp/results/[A-Za-z0-9]{10}\.jpg$
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: traefik.io
+                  kind: Middleware
+                  name: studio-legacy-preview
+            backendRefs:
+              - identifier: main
           - backendRefs:
               - identifier: main
             filters:
@@ -217,3 +215,102 @@ spec:
         ports:
           http:
             port: 8787
+    # Studio's settings (config/studio.example.yaml in maxexcloo/studio). Secrets come from the
+    # studio Secret by the environment variable named here (external-secrets.yaml).
+    studio:
+      # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
+      assistant-model: cloud/deepseek-flash
+      # Writes them on Radiance's resident Qwen when the cloud model fails.
+      assistant-fallback-model: qwen3.8-27b-iq4r
+      # Reads images for Recreate with AI, through the same gateway.
+      assistant-vision-model: cloud/kimi
+      auth:
+        # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
+        admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
+        client-id: client.invalid
+        client-secret-env: STUDIO_OIDC_CLIENT_SECRET
+        issuer: https://${identity_host}
+        mode: oidc
+        # The iPhone app's exact sign-in redirects: the app, and Expo Go on the tailnet.
+        native-redirect-uris:
+          - studio://auth
+          - exp://100.101.240.89:8081/--/auth
+      # Background work only uses models already resident on Radiance's fleet (/admin/fleet), and
+      # never loads, parks or evicts one; captions also wait for the overnight window.
+      background:
+        timezone: ${time_zone}
+        window: "01:00-07:00"
+      data-dir: /data
+      gallery:
+        embedding-model: embeddinggemma-2
+        vision-model: gemma-4-31b-heretic
+      # Radiance's model and LoRA downloader (apps/base/radiance), with the key they share.
+      downloader:
+        key-env: STUDIO_DOWNLOADER_KEY
+        url: http://radiance-downloader.radiance.svc.cluster.local:8790
+      # The legacy app's data, mounted read-only (storage.yaml), which Studio syncs from.
+      legacy:
+        interval: 15m
+        source: /legacy
+      plugins:
+        chat:
+          enabled: true
+          # Imports LibreChat conversations through LibreChat's read-only MongoDB user
+          # (apps/base/librechat/studio-reader.yaml).
+          librechat:
+            interval: 15m
+            mongo-url-env: LIBRECHAT_MONGO_URL
+        civitai:
+          api-token-env: CIVITAI_API_TOKEN
+          enabled: true
+          url: https://civitai.com/api/v1
+        cloud:
+          api-key-env: STUDIO_CLOUD_API_KEY
+          # Bifrost serves the cloud/ chat models with Studio's virtual key (external-secrets.yaml).
+          chat:
+            api-key-env: STUDIO_CLOUD_CHAT_API_KEY
+            url: http://bifrost.bifrost.svc.cluster.local:8080
+          daily-limit: 10
+          enabled: true
+          media-hosts:
+            - imagine-public.x.ai
+          url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
+        compare:
+          enabled: true
+        # Daily limits as legacy Studio's defaults; the first video model is the best, which
+        # remasters kept videos.
+        dream:
+          enabled: true
+          image-daily-limit: 500
+          image-models:
+            - flux-3-image-klein-iq8r-fast
+            - qwen-image-2.1-iq8r
+          video-daily-limit: 100
+          video-models:
+            - minimax-h3-i8
+            - fasth3-8-step-v2-i8
+          vision-model: gemma-4-31b-heretic
+        library:
+          enabled: true
+        mcp:
+          enabled: true
+          signing-key-env: STUDIO_MCP_SIGNING_KEY
+        # Browses Redlib's Studio embed (apps/overlays/syd) and imports post media through Redlib
+        # inside the cluster (apps/base/redlib/network-policy.yaml).
+        reddit:
+          enabled: true
+          redlib-embed-url: https://app.invalid
+          redlib-url: http://redlib.redlib.svc.cluster.local:8080
+        taste:
+          embedding-model: embeddinggemma-2
+          enabled: true
+      radiance:
+        api-key-env: RADIANCE_API_KEY
+        url: http://radiance.radiance.svc.cluster.local:8001
+      # Signs share links so owners can copy them again.
+      shares:
+        signing-key-env: STUDIO_SHARE_SIGNING_KEY
+      server:
+        host: 0.0.0.0
+        port: 8787
+        public-url: https://app.invalid

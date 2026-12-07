@@ -276,7 +276,7 @@ webSearch:
 mcpSettings:
   allowedAddresses:
     - bifrost.bifrost.svc.cluster.local:8080
-    - studio-next.studio-next.svc.cluster.local:8787
+    - studio.studio.svc.cluster.local:8787
 # Bifrost's config declares the MCP servers and serves each at /mcp/<slug>.
 # Grant keys access in Bifrost's config and add an entry here to offer a server.
 # The read servers use the read-only instances' slugs; Changes uses Bifrost's shared /mcp.
@@ -367,7 +367,7 @@ mcpServers:
     # Studio waits up to 31 minutes for generation results.
     timeout: 1860000
     title: Studio
-    url: http://studio-next.studio-next.svc.cluster.local:8787/mcp
+    url: http://studio.studio.svc.cluster.local:8787/mcp
     customUserVars:
       STUDIO_TOKEN:
         description: A token from Studio's MCP settings.

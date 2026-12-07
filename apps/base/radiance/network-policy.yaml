@@ -4,7 +4,7 @@ metadata:
   name: radiance
 spec:
   ingress:
-    # Bifrost serves the text models; Studio and Studio Next queue image and video jobs and list
+    # Bifrost serves the text models; Studio queues image and video jobs and lists
     # the models, Studio parks them, and its BetterBench Jobs benchmark text.
     - from:
         - namespaceSelector:
@@ -19,12 +19,6 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: studio
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: studio-next
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: studio-next
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: betterbench
@@ -46,7 +40,7 @@ spec:
   policyTypes:
     - Ingress
 ---
-# Only Studio Next reaches the model and LoRA downloader.
+# Only Studio reaches the model and LoRA downloader.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -56,10 +50,10 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: studio-next
+              kubernetes.io/metadata.name: studio
           podSelector:
             matchLabels:
-              app.kubernetes.io/name: studio-next
+              app.kubernetes.io/name: studio
       ports:
         - port: 8790
   podSelector:

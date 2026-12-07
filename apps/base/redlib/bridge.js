@@ -3,7 +3,7 @@ const path = window.location.pathname + window.location.search + window.location
 
 if (window.parent === window) {
   const studio = new URL("/images", studioOrigins[0]);
-  studio.searchParams.set("redlib", path);
+  studio.searchParams.set("reddit", path);
   window.location.replace(studio);
 }
 
@@ -13,6 +13,10 @@ window.addEventListener("message", (event) => {
   if (!studioOrigins.includes(event.origin) || event.source !== window.parent) return;
   if (event.data?.type === "studio:scroll-top") {
     window.scrollTo({ top: 0, behavior: event.data.smooth ? "smooth" : "instant" });
+    return;
+  }
+  if (event.data?.type === "studio:redlib:reload") {
+    window.location.reload();
     return;
   }
   if (event.data?.type !== "studio:redlib:identify") return;
@@ -26,15 +30,53 @@ window.addEventListener("message", (event) => {
   const postId = window.location.pathname.match(
     /^\/(?:r\/\w+\/|u(?:ser)?\/[\w-]+\/)?comments\/([a-z0-9]+)(?:\/|$)/i,
   )?.[1];
+  // Studio numbers the frame's history entries: a new page takes the number Studio offers and
+  // keeps it in its entry, so Back and Forward report where they land.
+  let entry = window.history.state?.studioEntry;
+  const fresh = typeof entry !== "number" && typeof event.data.entry === "number";
+  if (fresh) {
+    entry = event.data.entry;
+    window.history.replaceState({ ...window.history.state, studioEntry: entry }, "");
+  }
   window.parent.postMessage(
     {
       type: "studio:redlib:post",
       postId: postId?.toLowerCase() ?? null,
       path,
+      entry: entry ?? null,
+      fresh,
+      post: postId ? readPost() : null,
     },
     event.origin,
   );
 });
+
+// The post's title, author, subreddit and media, as paths on this site, for Studio to import.
+function readPost() {
+  const post = document.querySelector(".post.highlighted");
+  if (!post) return null;
+  const text = (selector) => post.querySelector(selector)?.textContent.trim() ?? "";
+  const title = post.querySelector(".post_title")?.cloneNode(true);
+  for (const flair of title?.querySelectorAll("a, .post_flair") ?? []) flair.remove();
+  const media = [];
+  for (const element of post.querySelectorAll(
+    ".post_media_content > a.post_media_image, .gallery figure > a, video.post_media_video",
+  )) {
+    const video = element.matches("video");
+    const path = video
+      ? (element.querySelector('source[type="video/mp4"]')?.getAttribute("src") ??
+        element.getAttribute("src"))
+      : element.getAttribute("href");
+    if (path && /^\/(?:img|packaged|preview|vid)\//.test(path))
+      media.push({ kind: video ? "video" : "image", path });
+  }
+  return {
+    title: title?.textContent.replace(/\s+/g, " ").trim() ?? "",
+    author: text(".post_author").replace(/^u\//, ""),
+    subreddit: text(".post_subreddit").replace(/^r\//, ""),
+    media,
+  };
+}
 
 // The first identify for this document arrives after its links have loaded.
 function prepareLinks({ views, site: standalone }) {
