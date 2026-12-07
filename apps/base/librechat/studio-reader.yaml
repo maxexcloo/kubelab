@@ -57,7 +57,7 @@ spec:
                   name: studio-reader
           # MongoDB's official image of the server's version, for its mongosh. The chart's Bitnami
           # tag is no longer published, so only the node already holding it could pull it.
-          image: docker.io/library/mongo:8.0.13
+          image: docker.io/library/mongo:8.3.17
           resources:
             limits:
               memory: 256Mi

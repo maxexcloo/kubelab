@@ -1,0 +1,19 @@
+# Rewrite legacy Studio's short result links to the Studio shares the legacy sync imported
+# (maxexcloo/studio#2043): internal rewrites, so clients that don't follow redirects still work.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: studio-next-legacy-preview
+spec:
+  replacePathRegex:
+    regex: ^/mcp/results/([A-Za-z0-9]{10})\.jpg$
+    replacement: /api/shares/$1/thumb
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: studio-next-legacy-result
+spec:
+  replacePathRegex:
+    regex: ^/mcp/results/([A-Za-z0-9]{10})$
+    replacement: /api/shares/$1/file
