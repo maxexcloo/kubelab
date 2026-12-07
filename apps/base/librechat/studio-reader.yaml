@@ -1,0 +1,87 @@
+# Studio's read-only MongoDB user, which Studio imports LibreChat conversations with
+# (apps/base/studio-next). Its own Secret, so LibreChat isn't restarted when it changes.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: studio-reader
+  annotations:
+    onepassword.excloo.dev/field-formats: '{"studio-reader-password":"alphanumeric"}'
+    onepassword.excloo.dev/generate-fields: studio-reader-password
+    onepassword.excloo.dev/item: &item LibreChat
+spec:
+  data:
+    - remoteRef:
+        key: *item
+        property: studio-reader-password
+      secretKey: STUDIO_READER_PASSWORD
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    name: studio-reader
+---
+# Its pod mounts the script's content-hashed ConfigMap, and Flux replaces the Job when that
+# changes, so a changed script runs again.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: studio-reader
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: mongosh
+          command:
+            - mongosh
+            - --nodb
+            - --quiet
+            - --file
+            - /scripts/studio-reader.js
+          env:
+            - name: MONGODB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: mongodb-root-password
+                  name: mongodb
+            - name: STUDIO_READER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: STUDIO_READER_PASSWORD
+                  name: studio-reader
+          # The chart's MongoDB image, for its mongosh.
+          image: docker.io/bitnamilegacy/mongodb:8.0.13-debian-12-r0
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /scripts
+              name: script
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+      restartPolicy: OnFailure
+      securityContext:
+        runAsGroup: 1001
+        runAsNonRoot: true
+        runAsUser: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - configMap:
+            name: studio-reader
+          name: script
+        - emptyDir: {}
+          name: tmp
