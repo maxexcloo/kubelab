@@ -164,8 +164,8 @@ spec:
                     key: STUDIO_DOWNLOADER_KEY
                     name: radiance
             image:
-              repository: ghcr.io/maxexcloo/studio-next-downloader
-              tag: 2026.12.7.700
+              repository: ghcr.io/maxexcloo/studio-downloader
+              tag: 2026.12.7.723
             probes:
               liveness: &downloaderHealth
                 enabled: true
