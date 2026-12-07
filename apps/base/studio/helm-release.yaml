@@ -12,7 +12,7 @@ spec:
       main:
         containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
-          # through Studio's Control D profile, which proxies them (external-secrets.yaml).
+          # through Studio's Control D profile, which proxies them (apps/components/civitai-dns).
           ctrld:
             workingDir: /etc/controld
             args:
@@ -91,7 +91,7 @@ spec:
             ctrld:
               - path: /etc/controld
       ctrld:
-        name: "{{ .Release.Name }}-ctrld"
+        name: civitai-dns
         type: secret
         advancedMounts:
           main:

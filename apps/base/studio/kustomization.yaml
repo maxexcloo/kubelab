@@ -11,6 +11,7 @@ resources:
   - storage.yaml
 components:
   - ../../components/application
+  - ../../components/civitai-dns
   - ../../components/default-deny
   - ../../components/private-dns-control-d-only
 patches:

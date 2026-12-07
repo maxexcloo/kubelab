@@ -11,6 +11,7 @@ components:
   - ../../components/gpu
   - ../../components/default-deny
   - ../../components/oauth2-proxy
+  - ../../components/civitai-dns
 configurations:
   - name-reference.yaml
 configMapGenerator:
