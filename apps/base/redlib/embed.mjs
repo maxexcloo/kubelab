@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { createServer, request } from "node:http";
 
 const upstream = new URL(process.env.REDLIB_UPSTREAM);
-const studioOrigins = [process.env.STUDIO_ORIGIN, process.env.STUDIO_ALIAS_ORIGIN]
+const studioOrigins = [
+  process.env.STUDIO_ORIGIN,
+  process.env.STUDIO_ALIAS_ORIGIN,
+  process.env.STUDIO_NEXT_ORIGIN,
+]
   .map((value) => new URL(value).origin)
   .join(" ");
 const assets = new Map([

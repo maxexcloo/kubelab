@@ -174,7 +174,6 @@ spec:
       legacy:
         interval: 15m
         source: /legacy
-      # Reddit needs a Reddit API token, which production doesn't have.
       plugins:
         chat:
           enabled: true
@@ -213,11 +212,12 @@ spec:
         mcp:
           enabled: true
           signing-key-env: STUDIO_MCP_SIGNING_KEY
-        # Production's Redlib sites (apps/overlays/syd), ready for when Reddit is enabled.
+        # Browses Redlib's Studio embed (apps/overlays/syd) and imports post media through Redlib
+        # inside the cluster (apps/base/redlib/network-policy.yaml).
         reddit:
-          enabled: false
+          enabled: true
           redlib-embed-url: https://app.invalid
-          redlib-url: https://redlib.invalid
+          redlib-url: http://redlib.redlib.svc.cluster.local:8080
         taste:
           embedding-model: embeddinggemma-2
           enabled: true
