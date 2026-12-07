@@ -8,6 +8,9 @@ if (window.parent === window) {
 }
 
 let linksPrepared = false;
+// The front page, a subreddit, a user or a search, with any sort, as Studio lists them.
+const listing =
+  /^\/(?:(?:hot|new|top|rising|controversial|best)|r\/[\w+]+(?:\/(?:hot|new|top|rising|controversial))?|u(?:ser)?\/[\w-]+(?:\/(?:overview|submitted|comments))?|(?:r\/[\w+]+\/)?search)?\/?$/;
 
 window.addEventListener("message", (event) => {
   if (!studioOrigins.includes(event.origin) || event.source !== window.parent) return;
@@ -25,7 +28,7 @@ window.addEventListener("message", (event) => {
   if (typeof room === "string") document.body.style.paddingBottom = room;
   if (!linksPrepared) {
     linksPrepared = true;
-    prepareLinks(event.data);
+    prepareLinks(event.data, event.origin);
   }
   const postId = window.location.pathname.match(
     /^\/(?:r\/\w+\/|u(?:ser)?\/[\w-]+\/)?comments\/([a-z0-9]+)(?:\/|$)/i,
@@ -78,25 +81,24 @@ function readPost() {
   };
 }
 
-// The first identify for this document arrives after its links have loaded.
-function prepareLinks({ views, site: standalone }) {
+// The first identify for this document arrives after its links have loaded. Studio lists Redlib's
+// listings itself, so a link to one asks Studio to open it rather than following it here.
+function prepareLinks({ site: standalone }, studio) {
   const site =
     typeof standalone === "string" && URL.canParse(standalone) ? new URL(standalone) : null;
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.origin !== window.location.origin) return;
+    if (!listing.test(link.pathname)) return;
+    event.preventDefault();
+    window.parent.postMessage(
+      { type: "studio:redlib:open", path: link.pathname + link.search },
+      studio,
+    );
+  });
   for (const link of site?.protocol === "https:" ? document.querySelectorAll("a[href]") : []) {
     if (!URL.canParse(link.href)) continue;
     const href = new URL(link.href);
-    const listing =
-      views && href.origin === window.location.origin && !href.search
-        ? /^(?:\/(r)\/[\w+]+|\/(u|user)\/[\w-]+(?:\/submitted)?)?\/?$/.exec(href.pathname)
-        : null;
-    if (listing) {
-      const base = href.pathname.replace(/\/$/, "");
-      link.href = listing[1]
-        ? base + views.subreddit
-        : listing[2]
-          ? base + views.user
-          : views.front;
-    }
     if (
       site.origin !== window.location.origin &&
       href.origin === window.location.origin &&
