@@ -47,11 +47,9 @@
       matchUpdateTypes: ["major"],
     },
     {
-      automerge: true,
-      description: "Studio releases every verified main commit as YYYY.M.D.N; deploy each release without review",
-      groupName: "Studio",
+      description: "Studio's Release workflow deploys its images through the studio-release pull request",
+      enabled: false,
       matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-downloader"],
-      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
     },
     {
       description: "VectorChord images are built per PostgreSQL major, which follows the CloudNativePG cluster",
