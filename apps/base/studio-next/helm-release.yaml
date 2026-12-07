@@ -10,8 +10,6 @@ spec:
           studio.yaml: "{{ toYaml .Values.studio }}"
     controllers:
       main:
-        # Stopped while the cutover copy (media-copy.yaml) runs.
-        replicas: 0
         containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
           # through production Studio's Control D profile, which proxies them (external-secrets.yaml).
