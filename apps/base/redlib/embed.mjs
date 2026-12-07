@@ -98,6 +98,9 @@ const server = createServer(async (req, res) => {
           "content-type",
         ])
           if (incoming[name]) res.setHeader(name, incoming[name]);
+        // Pages stay uncached; Redlib's files and media keep a day where Redlib sets nothing.
+        if ([200, 206].includes(response.statusCode))
+          res.setHeader("Cache-Control", incoming["cache-control"] ?? "private, max-age=86400");
         res.writeHead(response.statusCode);
         response.on("error", failed);
         return response.pipe(res);
