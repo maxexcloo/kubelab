@@ -42,13 +42,6 @@
       matchUpdateTypes: ["major"],
     },
     {
-      allowedVersions: "!/^2\\.(3|4)\\.0$/",
-      automerge: false,
-      description: "Validate local video model startup before deploying Radiance updates",
-      groupName: "Radiance Server",
-      matchPackageNames: ["docker.io/stilldeadcode/radiance"],
-    },
-    {
       automerge: true,
       description: "Studio releases every verified commit as YYYY.M.D.N; deploy each release without review",
       groupName: "Studio",
