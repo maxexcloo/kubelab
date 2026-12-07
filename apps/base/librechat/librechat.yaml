@@ -363,8 +363,6 @@ mcpServers:
     requiresOAuth: false
     # Studio's own instructions carry its workflow rules, the same for every client.
     serverInstructions: true
-    # Studio waits up to 31 minutes for generation results.
-    timeout: 1860000
     title: Studio
     url: http://studio.studio.svc.cluster.local:8787/mcp
     customUserVars:
