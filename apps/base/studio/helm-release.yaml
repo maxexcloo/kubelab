@@ -202,9 +202,6 @@ spec:
         client-secret-env: STUDIO_OIDC_CLIENT_SECRET
         issuer: https://${identity_host}
         mode: oidc
-        # The iPhone app's exact sign-in redirect.
-        native-redirect-uris:
-          - studio://auth
       # Background work only uses models already resident on Radiance's fleet (/admin/fleet), and
       # never loads, parks or evicts one; captions also wait for the overnight window.
       background:
