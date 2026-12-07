@@ -82,11 +82,10 @@ endpoints:
         fetch: true
       # A live heading summarises long reasoning while it streams.
       reasoningLabel: true
-      # LibreChat builds no token config from Bifrost, so this copies Bifrost's metadata, which
-      # tests/test_app_settings.py checks. cloud/ prices are its datasheet overrides' marginal USD
-      # per million tokens; local ids take their context from the model's max-model-len in
-      # apps/base/radiance/radiance.yaml. The local/ key covers a model
-      # published without an entry here and takes LibreChat's 32k baseline.
+      # LibreChat builds no token config from Bifrost, so this copies Bifrost's metadata. cloud/
+      # prices are its datasheet overrides' marginal USD per million tokens, which
+      # tests/test_app_settings.py checks. local/ contexts copy each Radiance model's max_model_len;
+      # the local/ key covers a model without an entry here and takes LibreChat's 32k baseline.
       tokenConfig:
         /:
           prompt: 0

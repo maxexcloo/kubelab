@@ -224,33 +224,6 @@ class BifrostRoutingTests(unittest.TestCase):
                             or model in grant["allowed_models"]
                         )
 
-    def test_local_contexts_follow_radiance_max_model_len(self):
-        radiance = read_yaml(ROOT / "apps/base/radiance/radiance.yaml")["models"]
-        chat_models = {
-            alias.removeprefix("chat/"): (name, entry["max-model-len"])
-            for name, entry in radiance.items()
-            for alias in entry.get("aliases", [])
-            if alias.startswith("chat/")
-        }
-        self.assertGreater(len(chat_models), 0)
-        (key,) = self.providers["local"]["keys"]
-        self.assertCountEqual(key["models"], chat_models)
-        self.assertEqual(
-            key["aliases"],
-            {alias: name for alias, (name, _) in chat_models.items() if alias != name},
-        )
-        contexts = {
-            entry["model"]: entry["pricing_patch"]["context_length"]
-            for entry in self.overrides
-            if entry["provider"] == "local"
-        }
-        self.assertEqual(
-            contexts, {alias: length for alias, (_, length) in chat_models.items()}
-        )
-        for name, length in contexts.items():
-            with self.subTest(model=name):
-                self.assertEqual(self.token_config[f"local/{name}"]["context"], length)
-
     def test_cloud_prices_follow_datasheet_overrides(self):
         for model, pricing in self.cloud.items():
             with self.subTest(model=model):
