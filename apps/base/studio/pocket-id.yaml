@@ -1,14 +1,14 @@
 apiVersion: automation.excloo.dev/v1alpha1
 kind: PocketIDClient
 metadata:
-  name: studio-next
+  name: studio
 spec:
   client:
     callbackURLs:
       - https://app.invalid/api/auth/callback
     description: Image & Video Studio
-    id: studio-next
+    id: studio
     launchURL: https://app.invalid
-    name: Studio Next
+    name: Studio
     pkceEnabled: true
   item: Studio
