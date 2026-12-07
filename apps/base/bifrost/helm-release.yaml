@@ -636,6 +636,10 @@ spec:
               - *deepseek
               - *deploy
               - *local
+              # LibreChat's OpenAI image tools.
+              - provider: local-images
+                allowed_models: ["*"]
+                key_ids: ["*"]
               - provider: openai
                 allowed_models: ["*"]
                 key_ids: ["*"]
@@ -1067,11 +1071,24 @@ spec:
               aliases:
                 flux-pup: flux-3-image-klein-pup
               value: env.AI_API_KEY
-          network_config:
+          network_config: &radiance-network
             allow_private_network: true
             base_url: http://radiance.radiance.svc.cluster.local:8000
             # Leave time for Radiance's 600-second model load and the response to start.
             default_request_timeout_in_seconds: 660
+        # Radiance's image models, kept out of local so LibreChat's Local section lists only chat models.
+        local-images:
+          custom_provider_config:
+            base_provider_type: openai
+            allowed_requests:
+              image_edit: true
+              image_generation: true
+              list_models: true
+          keys:
+            - name: local-images
+              models: ["*"]
+              value: env.AI_API_KEY
+          network_config: *radiance-network
         openai:
           keys:
             - name: openai
