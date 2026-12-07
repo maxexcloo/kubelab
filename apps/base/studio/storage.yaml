@@ -1,4 +1,3 @@
-# Studio's data, on its own NVMe dataset.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -10,12 +9,12 @@ spec:
     requests:
       storage: 1Ti
   storageClassName: ""
-  volumeName: studio-media
+  volumeName: studio-data
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: studio-media
+  name: studio-data
 spec:
   accessModes:
     - ReadWriteOnce
@@ -24,7 +23,7 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
   hostPath:
-    path: ${dataset_root}/truenas-nvme/studio-next
+    path: ${dataset_root}/truenas-nvme/studio
     type: Directory
   nodeAffinity:
     required:
