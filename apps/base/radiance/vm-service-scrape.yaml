@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: radiance
+spec:
+  endpoints:
+    - path: /metrics
+      port: http
+      bearerTokenSecret:
+        key: API_KEY
+        name: radiance
+  selector:
+    matchLabels:
+      app.kubernetes.io/service: radiance
