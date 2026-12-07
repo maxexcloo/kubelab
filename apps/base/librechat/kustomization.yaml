@@ -11,6 +11,7 @@ resources:
   - route.yaml
   - source.yaml
   - storage.yaml
+  - studio-reader.yaml
 configurations:
   - name-reference.yaml
 configMapGenerator:
@@ -25,6 +26,9 @@ configMapGenerator:
       - studio-attachments.cjs
       - studio-frame.cjs
       - tool-history.cjs
+  - name: studio-reader
+    files:
+      - studio-reader.js
 replacements:
   # The chart source lives in the namespace the release references.
   - source:
