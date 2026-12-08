@@ -4,6 +4,11 @@
   lockFileMaintenance: { enabled: false },
   packageRules: [
     {
+      description: "Let images finish publishing every platform and Flux's daily chart index polls catch up",
+      matchDatasources: ["docker", "helm"],
+      minimumReleaseAge: "1 day",
+    },
+    {
       description: "Flux components are upgraded with `flux install --export`",
       enabled: false,
       matchFileNames: ["platform/bootstrap/flux-system/gotk-components.yaml"],
