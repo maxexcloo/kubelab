@@ -86,12 +86,20 @@ spec:
                 cpu: 10m
                 memory: 32Mi
             securityContext:
+              allowPrivilegeEscalation: false
               runAsGroup: 65534
               runAsUser: 65534
               capabilities:
                 add:
                   - NET_BIND_SERVICE
+                drop:
+                  - ALL
           main:
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
             env:
               REDLIB_DEFAULT_SHOW_NSFW: "on"
               REDLIB_DEFAULT_SUBSCRIPTIONS: ${reddit_subscriptions}
