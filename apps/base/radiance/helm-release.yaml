@@ -23,7 +23,7 @@ spec:
               R4D_ATTN_GQ_CHAIN: "1"
             image: &image
               repository: ghcr.io/maxexcloo/radiance
-              tag: v2.6.0-mx.17
+              tag: v2.6.0-mx.30
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
@@ -118,7 +118,7 @@ spec:
                     name: radiance
             image:
               repository: ghcr.io/maxexcloo/studio-agent
-              tag: 2026.12.8.1381
+              tag: 2026.12.8.1692
             probes:
               liveness: &agentHealth
                 enabled: true

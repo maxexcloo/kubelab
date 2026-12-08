@@ -46,7 +46,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio
-              tag: 2026.12.8.1478
+              tag: 2026.12.8.1701
             probes:
               liveness: &ping
                 path: /api/ping
@@ -86,17 +86,26 @@ spec:
                 cpu: 10m
                 memory: 32Mi
             securityContext:
+              allowPrivilegeEscalation: false
               runAsGroup: 65534
               runAsUser: 65534
               capabilities:
                 add:
                   - NET_BIND_SERVICE
+                drop:
+                  - ALL
           main:
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
             env:
               REDLIB_DEFAULT_SHOW_NSFW: "on"
               REDLIB_DEFAULT_SUBSCRIPTIONS: ${reddit_subscriptions}
               REDLIB_DEFAULT_USE_HLS: "on"
               REDLIB_ENABLE_RSS: "on"
+              REDLIB_FULL_URL: https://studio-redlib.${cluster_name}.excloo.dev
               REDLIB_REDDIT_COOKIE:
                 valueFrom:
                   secretKeyRef:
@@ -311,6 +320,7 @@ spec:
         # Lists Reddit, shows comments and imports through Studio's own Redlib (controllers.redlib).
         reddit:
           enabled: true
+          redlib-link-url: https://studio-redlib.${cluster_name}.excloo.dev
           redlib-url: http://studio-redlib:8080
       radiance:
         api-key-env: RADIANCE_API_KEY
