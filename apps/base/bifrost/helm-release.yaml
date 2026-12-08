@@ -740,7 +740,7 @@ spec:
             disable_content_logging: true
             provider_configs:
               - provider: local
-                allowed_models: [qwen3.8-27b-iq4r]
+                allowed_models: [qwen4-35b-a3b]
                 key_ids: ["*"]
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
       # only this pod through their network policies.
