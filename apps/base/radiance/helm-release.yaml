@@ -58,9 +58,10 @@ spec:
           resourceClaims:
             - name: gpu
               resourceClaimTemplateName: gpu-2
-      # Fetches model and LoRA files into the models dataset for Studio (maxexcloo/studio
-      # cmd/studio-downloader). It runs in its own pod, so Radiance's pod and DNS stay untouched.
-      downloader:
+      # studio-agent (maxexcloo/studio cmd/studio-agent) manages the model and LoRA files on the
+      # models dataset and Radiance's fleet file there for Studio. It runs in its own pod, so
+      # Radiance's pod and DNS stay untouched.
+      agent:
         containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
           # through production Studio's Control D profile, which proxies them (apps/components/civitai-dns).
@@ -98,8 +99,10 @@ spec:
               - /models/comfyui/loras
               - --model-dir
               - /models/radiance
+              - --radiance-config
+              - /models/radiance/radiance.yaml
               - --key-env
-              - STUDIO_DOWNLOADER_KEY
+              - STUDIO_AGENT_KEY
               - --civitai-token-env
               - CIVITAI_API_TOKEN
             env:
@@ -108,23 +111,23 @@ spec:
                   secretKeyRef:
                     key: CIVITAI_API_TOKEN
                     name: radiance
-              STUDIO_DOWNLOADER_KEY:
+              STUDIO_AGENT_KEY:
                 valueFrom:
                   secretKeyRef:
-                    key: STUDIO_DOWNLOADER_KEY
+                    key: STUDIO_AGENT_KEY
                     name: radiance
             image:
-              repository: ghcr.io/maxexcloo/studio-downloader
-              tag: 2026.12.8.1645
+              repository: ghcr.io/maxexcloo/studio-agent
+              tag: 2026.12.8.1692
             probes:
-              liveness: &downloaderHealth
+              liveness: &agentHealth
                 enabled: true
                 path: /health
                 port: 8790
                 type: HTTP
                 spec:
                   timeoutSeconds: 5
-              readiness: *downloaderHealth
+              readiness: *agentHealth
             resources:
               limits:
                 memory: 256Mi
@@ -141,7 +144,7 @@ spec:
               runAsGroup: 1000
               runAsUser: 1000
         pod:
-          # kubectl exec and logs reach the downloader, not the ctrld sidecar listed first.
+          # kubectl exec and logs reach the agent, not the ctrld sidecar listed first.
           annotations:
             kubectl.kubernetes.io/default-container: main
           # ctrld answers first and sends all but Civitai's names to kube-dns (Homelab's service
@@ -177,14 +180,14 @@ spec:
       controld:
         type: emptyDir
         advancedMounts:
-          downloader:
+          agent:
             ctrld:
               - path: /etc/controld
       ctrld:
         name: civitai-dns
         type: secret
         advancedMounts:
-          downloader:
+          agent:
             ctrld:
               - path: /etc/ctrld
                 readOnly: true
@@ -193,7 +196,7 @@ spec:
         hostPathType: Directory
         type: hostPath
         advancedMounts:
-          downloader:
+          agent:
             main:
               - path: /models
           main:
@@ -230,8 +233,8 @@ spec:
               - identifier: main
                 port: 4180
     service:
-      downloader:
-        controller: downloader
+      agent:
+        controller: agent
         ports:
           http:
             port: 8790
