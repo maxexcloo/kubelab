@@ -183,8 +183,8 @@ class BifrostRoutingTests(unittest.TestCase):
         studio = read_yaml(ROOT / "apps/base/studio/helm-release.yaml")
         models = [
             value
-            for key, value in studio["spec"]["values"]["studio"].items()
-            if key.startswith("assistant-") and value.startswith("cloud/")
+            for value in studio["spec"]["values"]["studio"]["assistant"].values()
+            if value.startswith("cloud/")
         ]
         self.assertTrue(models)
         for model in models:
