@@ -115,7 +115,7 @@ spec:
                     name: radiance
             image:
               repository: ghcr.io/maxexcloo/studio-downloader
-              tag: 2026.12.8.1634
+              tag: 2026.12.8.1645
             probes:
               liveness: &downloaderHealth
                 enabled: true
