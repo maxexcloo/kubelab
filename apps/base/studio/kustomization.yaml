@@ -8,6 +8,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - redlib-route.yaml
   - storage.yaml
 components:
   - ../../components/application
