@@ -135,10 +135,6 @@ endpoints:
           prompt: 0
           completion: 0
           context: 32768
-        local/flux-pup:
-          prompt: 0
-          completion: 0
-          context: 16384
         local/gemma-4-31b-heretic:
           prompt: 0
           completion: 0
