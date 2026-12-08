@@ -46,8 +46,8 @@ resources:
   - syncthing-saturn
   - syncthing-venus
 patches:
-  # Retry installs that outwait new credentials; failed upgrades are not rolled
-  # back over migrated data.
+  # Retry installs that outwait new credentials. Retry failed upgrades without
+  # rolling back over migrated data.
   - patch: |-
       apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
@@ -57,6 +57,9 @@ patches:
         install:
           remediation:
             retries: 3
+        upgrade:
+          strategy:
+            name: RetryOnFailure
     target:
       group: helm.toolkit.fluxcd.io
       kind: HelmRelease
