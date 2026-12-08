@@ -49,7 +49,7 @@
     {
       description: "Studio's Release workflow deploys its images through the studio-release pull request",
       enabled: false,
-      matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-downloader"],
+      matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-agent"],
     },
     {
       description: "The Radiance fork tags each build image v<upstream version>-mx.<run>",

@@ -42,11 +42,11 @@ spec:
   policyTypes:
     - Ingress
 ---
-# Only Studio reaches the model and LoRA downloader.
+# Only Studio reaches studio-agent.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: radiance-downloader
+  name: radiance-agent
 spec:
   ingress:
     - from:
@@ -60,7 +60,7 @@ spec:
         - port: 8790
   podSelector:
     matchLabels:
-      app.kubernetes.io/controller: downloader
+      app.kubernetes.io/controller: agent
       app.kubernetes.io/name: radiance
   policyTypes:
     - Ingress

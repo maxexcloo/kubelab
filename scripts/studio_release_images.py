@@ -7,7 +7,7 @@ import sys
 # The release's primary chart, then every chart it may also retag.
 IMAGES = {
     "apps/base/studio/helm-release.yaml": b"ghcr.io/maxexcloo/studio",
-    "apps/base/radiance/helm-release.yaml": b"ghcr.io/maxexcloo/studio-downloader",
+    "apps/base/radiance/helm-release.yaml": b"ghcr.io/maxexcloo/studio-agent",
 }
 
 
