@@ -1043,11 +1043,18 @@ spec:
               image_edit: true
               image_generation: true
               list_models: true
+              passthrough: true
           keys:
             - name: local-images
               models: ["*"]
               value: env.AI_API_KEY
           network_config: *radiance-network
+          # The typed edit drops Radiance's scale and outscale fields and the reply's scale, so
+          # upscalers call /openai_passthrough/v1/images/edits with x-model-provider: local-images.
+          passthrough:
+            allowed_routes:
+              - methods: [POST]
+                path: /v1/images/edits
         openai:
           keys:
             - name: openai
