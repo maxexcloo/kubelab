@@ -46,7 +46,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio
-              tag: 2026.12.8.1309
+              tag: 2026.12.8.1318
             probes:
               liveness: &ping
                 path: /api/ping
@@ -269,12 +269,13 @@ spec:
     # Studio's settings (config/studio.example.yaml in maxexcloo/studio). Secrets come from the
     # studio Secret by the environment variable named here (external-secrets.yaml).
     studio:
-      # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
-      assistant-model: cloud/deepseek-flash
-      # Writes them on Radiance's resident Qwen when the cloud model fails.
-      assistant-fallback-model: qwen3.8-27b-iq4r
-      # Reads images for Recreate with AI, through the same gateway.
-      assistant-vision-model: cloud/kimi
+      assistant:
+        # Writes next steps on Radiance's resident Qwen when the cloud model fails.
+        fallback-model: qwen3.8-27b-iq4r
+        # Prompt suggestions and next steps come from Bifrost's cloud model (plugins.cloud.chat).
+        model: cloud/deepseek-flash
+        # Reads images for Recreate with AI, through the same gateway.
+        vision-model: cloud/kimi
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
@@ -288,12 +289,9 @@ spec:
         timezone: ${time_zone}
         window: "01:00-07:00"
       data-dir: /data
-      gallery:
-        embedding-model: embeddinggemma-2
-        vision-model: gemma-4-31b-heretic
       # Radiance's model and LoRA downloader (apps/base/radiance), with the key they share.
       downloader:
-        key-env: STUDIO_DOWNLOADER_KEY
+        api-key-env: STUDIO_DOWNLOADER_KEY
         url: http://radiance-downloader.radiance.svc.cluster.local:8790
       plugins:
         chat:
@@ -304,7 +302,7 @@ spec:
             interval: 15m
             mongo-url-env: LIBRECHAT_MONGO_URL
         civitai:
-          api-token-env: CIVITAI_API_TOKEN
+          api-key-env: CIVITAI_API_TOKEN
           enabled: true
           url: https://civitai.com/api/v1
         cloud:
@@ -340,7 +338,6 @@ spec:
           video-models:
             - minimax-h3-i8
             - fasth3-8-step-v2-i8
-          vision-model: gemma-4-31b-heretic
         library:
           enabled: true
         mcp:
@@ -353,8 +350,12 @@ spec:
           redlib-embed-url: https://app.invalid
           redlib-url: http://studio-redlib:8080
         taste:
-          embedding-model: embeddinggemma-2
           enabled: true
+      # Captions, Library's describe and people, and Dream reviews share one vision model; Similar
+      # and Taste share one embedding model.
+      models:
+        embedding: embeddinggemma-2
+        vision: gemma-4-31b-heretic
       radiance:
         api-key-env: RADIANCE_API_KEY
         url: http://radiance.radiance.svc.cluster.local:8000
