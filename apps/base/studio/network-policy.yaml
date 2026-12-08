@@ -35,12 +35,19 @@ metadata:
   name: studio-redlib
 spec:
   ingress:
-    # Studio lists Reddit and downloads post media through it (plugins.reddit.redlib-url).
+    # Studio lists Reddit and downloads post media through it (plugins.reddit.redlib-url), and
+    # Open in Redlib reaches it through the private gateway (redlib-route.yaml).
     - from:
         - podSelector:
             matchLabels:
               app.kubernetes.io/controller: main
               app.kubernetes.io/name: studio
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
       ports:
         - port: 8080
   podSelector:

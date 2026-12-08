@@ -105,6 +105,7 @@ spec:
               REDLIB_DEFAULT_SUBSCRIPTIONS: ${reddit_subscriptions}
               REDLIB_DEFAULT_USE_HLS: "on"
               REDLIB_ENABLE_RSS: "on"
+              REDLIB_FULL_URL: https://studio-redlib.${cluster_name}.excloo.dev
               REDLIB_REDDIT_COOKIE:
                 valueFrom:
                   secretKeyRef:
@@ -318,6 +319,7 @@ spec:
         # Lists Reddit, shows comments and imports through Studio's own Redlib (controllers.redlib).
         reddit:
           enabled: true
+          redlib-link-url: https://studio-redlib.${cluster_name}.excloo.dev
           redlib-url: http://studio-redlib:8080
       radiance:
         api-key-env: RADIANCE_API_KEY
