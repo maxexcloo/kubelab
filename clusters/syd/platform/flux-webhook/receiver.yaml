@@ -19,6 +19,8 @@ spec:
       kind: HelmRepository
       name: "*"
       namespace: flux-system
+      matchLabels:
+        kustomize.toolkit.fluxcd.io/namespace: flux-system
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
       name: openspeedtest
@@ -27,3 +29,5 @@ spec:
       kind: OCIRepository
       name: "*"
       namespace: flux-system
+      matchLabels:
+        kustomize.toolkit.fluxcd.io/namespace: flux-system
