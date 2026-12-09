@@ -2,7 +2,7 @@
 flux2 = "latest"
 kubeconform = "latest"
 # Follows the cluster Kubernetes version in Homelab.
-kubectl = "1.37.3"
+kubectl = "1.37.4"
 
 # Bootstrap
 [tasks.bootstrap]
