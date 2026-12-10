@@ -321,7 +321,7 @@ spec:
         reddit:
           enabled: true
           redlib-link-url: https://studio-redlib.${cluster_name}.excloo.dev
-          redlib-url: http://studio-redlib:8080
+          redlib-url: http://studio-redlib.studio.svc.cluster.local:8080
       radiance:
         api-key-env: RADIANCE_API_KEY
         url: http://radiance.radiance.svc.cluster.local:8000
