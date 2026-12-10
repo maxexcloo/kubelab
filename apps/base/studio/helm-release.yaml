@@ -51,7 +51,6 @@ spec:
               liveness: &ping
                 path: /api/ping
               readiness: *ping
-              # Studio migrates its database before it answers, which can take minutes on a release.
               startup:
                 path: /api/ping
                 spec:
