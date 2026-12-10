@@ -40,7 +40,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/controller: main
+              app.kubernetes.io/controller: studio
               app.kubernetes.io/name: studio
         - namespaceSelector:
             matchLabels:
