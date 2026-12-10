@@ -4,6 +4,9 @@ import unittest
 
 from support import CLUSTERS, ROOT, read_yaml, repository_resources
 
+# Studio migrates its database before it answers, which can outlast the usual startup allowance.
+STARTUP_THRESHOLDS = {"studio": 1800}
+
 
 class AppSettingsTests(unittest.TestCase):
     def test_private_aliases_cover_routed_applications(self):
@@ -148,9 +151,11 @@ class AppSettingsTests(unittest.TestCase):
                             1 if name == "startup" else 10,
                         )
                         self.assertEqual(probe.get("timeoutSeconds", 1), 5)
-                        self.assertEqual(
+                        self.assertIn(
                             probe.get("failureThreshold", 3),
-                            300 if name == "startup" else 3,
+                            {300, STARTUP_THRESHOLDS.get(resource["metadata"]["name"])}
+                            if name == "startup"
+                            else {3},
                         )
                     checked += 1
             self.assertGreater(checked, 0)

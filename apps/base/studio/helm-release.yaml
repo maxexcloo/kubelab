@@ -51,7 +51,12 @@ spec:
               liveness: &ping
                 path: /api/ping
               readiness: *ping
-              startup: *ping
+              startup:
+                path: /api/ping
+                spec:
+                  failureThreshold: 1800
+                  periodSeconds: 1
+                  timeoutSeconds: 5
             resources:
               limits:
                 memory: 2Gi
