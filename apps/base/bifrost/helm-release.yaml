@@ -102,7 +102,7 @@ spec:
             value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
           - name: RADIANCE_URL
             value: &radiance-url http://radiance.radiance.svc.cluster.local:8000
-        image: docker.io/library/python:3.15.2-alpine3.24
+        image: docker.io/library/python:3.15.3-alpine3.24
         livenessProbe: &router-probe
           httpGet:
             path: /healthz
