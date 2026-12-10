@@ -280,6 +280,22 @@ mcpSettings:
 # extend it when adding a restricted server. All roles share the model catalogue above;
 # MCP servers here retain their per-user credentials.
 mcpServers:
+  beszel:
+    type: streamable-http
+    chatMenu: false
+    description: Inspect monitored systems, metrics, containers, services, disks and alerts in Beszel.
+    requiresOAuth: false
+    startup: false
+    title: Beszel
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/beszel
+    # Monitoring data needs an individually authorised key rather than the shared chat key.
+    customUserVars:
+      BESZEL_API_KEY:
+        description: Your personal Bifrost virtual key authorised for Beszel. Ordinary chat keys cannot access these tools.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{BESZEL_API_KEY}}"
   changes:
     type: streamable-http
     chatMenu: false
