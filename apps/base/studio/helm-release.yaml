@@ -51,7 +51,13 @@ spec:
               liveness: &ping
                 path: /api/ping
               readiness: *ping
-              startup: *ping
+              # Studio migrates its database before it answers, which can take minutes on a release.
+              startup:
+                path: /api/ping
+                spec:
+                  failureThreshold: 1800
+                  periodSeconds: 1
+                  timeoutSeconds: 5
             resources:
               limits:
                 memory: 2Gi
