@@ -3,12 +3,10 @@ kind: Kustomization
 namespace: redlib
 resources:
   - cloudflare-access.yaml
-  - cron-job.yaml
   - external-secrets.yaml
   - namespace.yaml
   - network-policy.yaml
   - private-redirect.yaml
-  - rbac.yaml
   - redirect.yaml
 components:
   - ../../components/application
