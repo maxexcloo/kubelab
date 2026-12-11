@@ -88,7 +88,7 @@ spec:
             rules:
               - alert: FileBackupOverdue
                 expr: |
-                  time() - (
+                  time() - max by (cluster, namespace, cronjob) (
                     kube_cronjob_status_last_successful_time{cronjob=~".+-backup"}
                     or on (cluster, namespace, cronjob)
                     kube_cronjob_created{cronjob=~".+-backup"}
@@ -98,7 +98,9 @@ spec:
                   summary: File backup for {{ $labels.namespace }} is more than 54 hours old
               - alert: BackupWorkloadStranded
                 expr: |
-                  kube_deployment_annotations{annotation_backup_excloo_dev_resume_state!=""}
+                  max by (cluster, namespace, deployment) (
+                    kube_deployment_annotations{annotation_backup_excloo_dev_resume_state!=""}
+                  )
                   unless on (cluster, namespace)
                   kube_cronjob_status_active{cronjob="state-backup"} > 0
                 for: 5m
