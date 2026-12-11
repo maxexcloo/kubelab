@@ -32,9 +32,17 @@ spec:
               app.kubernetes.io/name: vmagent
       ports:
         - port: 9464
+    # Replicas coordinate in high-availability mode.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: pocket-id
+              app.kubernetes.io/name: pocket-id
+      ports:
+        - port: 1414
+          protocol: UDP
   podSelector:
     matchLabels:
-      app.kubernetes.io/controller: pocket-id
       app.kubernetes.io/instance: pocket-id
       app.kubernetes.io/name: pocket-id
   policyTypes:
@@ -49,7 +57,6 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/controller: pocket-id
               app.kubernetes.io/instance: pocket-id
               app.kubernetes.io/name: pocket-id
       ports:
