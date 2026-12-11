@@ -3,7 +3,7 @@ kind: Cluster
 metadata:
   name: app-database
 spec:
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   instances: 1
   affinity:
     nodeSelector:
@@ -19,6 +19,8 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: backups
+        # Each PostgreSQL major archives apart, since pg_upgrade restarts the timeline.
+        serverName: app-database-pg19
   resources:
     limits:
       memory: 2Gi
