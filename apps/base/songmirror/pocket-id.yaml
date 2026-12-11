@@ -7,9 +7,9 @@ spec:
     callbackURLs:
       - https://app.invalid/oauth2/callback
       - https://app.invalid/oauth2/callback
-    description: Playlist Sync & Local Audio Mirror
     id: songmirror
     launchURL: https://app.invalid
     name: SongMirror
+    notes: Playlist Sync & Local Audio Mirror
     pkceEnabled: true
   item: SongMirror

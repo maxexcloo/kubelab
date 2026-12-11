@@ -109,7 +109,7 @@ class PocketIDClientTests(unittest.TestCase):
             for m in secret["base"]["spec"]["forProvider"]["mappings"]
             if m["action"] == "OBSERVE"
         )
-        payload = {"baseUrl": "https://id.example/api/oidc/clients/app/secrets"}
+        payload = {"baseUrl": "https://id.example/api/admin/clients/app/secrets"}
         for response, url in [
             ({}, None),
             ({"statusCode": 404}, None),

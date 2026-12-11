@@ -14,16 +14,18 @@ spec:
               APP_NAME: Excloo ID
               APP_URL: https://app.invalid
               # PocketIDClient compositions create each client's secret.
-              AUTO_CREATE_OIDC_CLIENT_SECRET: "false"
+              AUTO_CREATE_CLIENT_SECRET: "false"
+              # The read-only root leaves only /tmp writable; the v3 upgrade tool also runs from here.
+              CACHE_PATH: /tmp
               EMAILS_VERIFIED: "true"
               FILE_BACKEND: database
-              GEOLITE_DB_PATH: /tmp/GeoLite2-City.mmdb
               # The Prometheus exporter listens on localhost:9464 unless told otherwise.
               OTEL_EXPORTER_PROMETHEUS_HOST: 0.0.0.0
               OTEL_METRICS_EXPORTER: prometheus
               REQUIRE_USER_EMAIL: "true"
-              # Ten years in minutes; browsers still drop the cookie after 400 days.
-              SESSION_DURATION: "5256000"
+              # One year in minutes, the most Pocket ID allows.
+              SESSION_DURATION: "525600"
+              SMTP_ENABLED: "true"
               SMTP_FROM: pocket-id@${mail_domain}
               SMTP_HOST: smtp.resend.com
               SMTP_PORT: "465"
@@ -39,7 +41,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/pocket-id/pocket-id
-              tag: v2.19.3
+              tag: v3.0.0
             probes:
               liveness: &health
                 type: COMMAND

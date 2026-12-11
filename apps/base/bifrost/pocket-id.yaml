@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/oauth2-proxy/callback
-    description: AI Gateway
     id: bifrost
     launchURL: https://app.invalid
     name: Bifrost
+    notes: AI Gateway
     pkceEnabled: true
   item: Bifrost

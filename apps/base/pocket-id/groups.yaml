@@ -30,7 +30,7 @@ spec:
         method: POST
         url: .payload.baseUrl
     payload:
-      baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
+      baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/user-groups
       body: '{"friendlyName":"All Apps","name":"all_apps"}'
     secretInjectionConfigs:
       - keyMappings:
@@ -72,7 +72,7 @@ spec:
         method: PUT
         url: .payload.baseUrl + "/" + .payload.body.id
     payload:
-      baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
+      baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/user-groups
       body: '{"friendlyName":"All Apps","id":"{{ pocket-id-group-all-apps:pocket-id:id }}","name":"all_apps"}'
   providerConfigRef:
     kind: ClusterProviderConfig
@@ -110,7 +110,7 @@ spec:
         method: POST
         url: .payload.baseUrl
     payload:
-      baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
+      baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/user-groups
       body: '{"friendlyName":"Administrators","name":"administrators"}'
   providerConfigRef:
     kind: ClusterProviderConfig

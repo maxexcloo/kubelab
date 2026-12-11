@@ -6,8 +6,8 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/oauth/openid
-    description: Game & ROM Library
     id: romm
     launchURL: https://app.invalid
     name: RoMM
+    notes: Game & ROM Library
   item: RoMM

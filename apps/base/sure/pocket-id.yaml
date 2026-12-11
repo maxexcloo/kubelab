@@ -6,8 +6,8 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/auth/openid_connect/callback
-    description: Personal Finance
     id: sure
     launchURL: https://app.invalid
     name: Sure
+    notes: Personal Finance
   item: Sure

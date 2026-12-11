@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/v1/auth/oidc/callback
-    description: Stremio Aggregator
     id: aiostreams
     launchURL: https://app.invalid
     name: AIOStreams
+    notes: Stremio Aggregator
     pkceEnabled: true
   item: AIOStreams

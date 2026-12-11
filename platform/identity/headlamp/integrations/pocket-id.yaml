@@ -4,13 +4,13 @@ metadata:
   name: headlamp
 spec:
   client:
-    description: Kubernetes Dashboard
     # Matches the route's Homepage icon.
     icon: sh-headlamp
     id: headlamp
     isPublic: true
     launchURL: https://headlamp.${cluster_name}.excloo.dev
     name: Headlamp
+    notes: Kubernetes Dashboard
     pkceEnabled: true
     callbackURLs:
       - https://headlamp.${cluster_name}.excloo.dev/oidc-callback

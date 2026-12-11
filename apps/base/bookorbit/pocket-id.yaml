@@ -6,8 +6,8 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/oauth2-callback
-    description: Digital Library
     id: bookorbit
     launchURL: https://app.invalid
     name: BookOrbit
+    notes: Digital Library
   item: BookOrbit

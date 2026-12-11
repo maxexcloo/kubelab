@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/auth/oidc/callback
-    description: Stremio Metadata
     id: aiometadata
     launchURL: https://app.invalid
     name: AIOMetadata
+    notes: Stremio Metadata
     pkceEnabled: true
   item: AIOMetadata

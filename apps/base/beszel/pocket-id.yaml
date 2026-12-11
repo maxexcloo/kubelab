@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/oauth2-redirect
-    description: System Monitoring
     id: beszel
     launchURL: https://app.invalid
     name: Beszel
+    notes: System Monitoring
     pkceEnabled: true
   item: Beszel

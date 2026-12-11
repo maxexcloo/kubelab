@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/auth/callback
-    description: Image & Video Studio
     id: studio
     launchURL: https://app.invalid
     name: Studio
+    notes: Image & Video Studio
     pkceEnabled: true
   item: Studio
