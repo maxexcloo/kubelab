@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mongo
+  # Standalone MongoDB must release its local data files before replacement.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mongo
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: mongo
+          env:
+            - name: HOME
+              value: /tmp
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: MONGODB_ROOT_PASSWORD
+                  name: librechat
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: root
+          image: docker.io/library/mongo:9.0.9
+          livenessProbe:
+            tcpSocket:
+              port: mongodb
+            timeoutSeconds: 5
+          ports:
+            - name: mongodb
+              containerPort: 27017
+          readinessProbe:
+            tcpSocket:
+              port: mongodb
+            timeoutSeconds: 5
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            failureThreshold: 300
+            periodSeconds: 1
+            tcpSocket:
+              port: mongodb
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+            - name: temporary
+              mountPath: /tmp
+      nodeSelector:
+        node.excloo.dev/network: internal
+      securityContext:
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 999
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: mongo
+        - name: temporary
+          emptyDir: {}
+---
+# Keeps the address LibreChat, its jobs and Studio connect to.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+spec:
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: mongodb
+  selector:
+    app.kubernetes.io/name: mongo

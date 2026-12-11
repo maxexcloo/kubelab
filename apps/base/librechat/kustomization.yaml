@@ -5,6 +5,7 @@ resources:
   - cloudflare-access.yaml
   - external-secrets.yaml
   - helm-release.yaml
+  - mongo.yaml
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml

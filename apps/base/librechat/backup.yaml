@@ -9,15 +9,15 @@ spec:
         spec:
           containers:
             - name: backup
-              image: docker.io/bitnamilegacy/mongodb:8.0.13-debian-12-r0
+              image: docker.io/library/mongo:9.0.9
               env:
                 - name: PATH
-                  value: /tools:/opt/bitnami/mongodb/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+                  value: /tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
                 - name: MONGODB_ROOT_PASSWORD
                   valueFrom:
                     secretKeyRef:
-                      key: mongodb-root-password
-                      name: mongodb
+                      key: MONGODB_ROOT_PASSWORD
+                      name: librechat
               volumeMounts:
                 - name: snapshot-script
                   mountPath: /hooks
