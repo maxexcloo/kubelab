@@ -138,52 +138,9 @@ spec:
       startupProbe:
         failureThreshold: 300
         periodSeconds: 1
+    # MongoDB runs from mongo.yaml; Bitnami publishes no MongoDB 9 image.
     mongodb:
-      enabled: true
-      fullnameOverride: mongodb
-      # Bitnami's default probes spawn mongosh every 10 s; keep mongosh for startup only.
-      customLivenessProbe:
-        failureThreshold: 3
-        periodSeconds: 10
-        timeoutSeconds: 5
-        tcpSocket:
-          port: mongodb
-      customReadinessProbe:
-        failureThreshold: 3
-        periodSeconds: 10
-        timeoutSeconds: 5
-        tcpSocket:
-          port: mongodb
-      livenessProbe:
-        enabled: false
-      nodeSelector:
-        node.excloo.dev/network: internal
-      persistence:
-        enabled: true
-        size: 5Gi
-        storageClass: local-path
-      podSecurityContext:
-        fsGroup: 1001
-        fsGroupChangePolicy: OnRootMismatch
-      readinessProbe:
-        enabled: false
-      resources:
-        limits:
-          memory: 1Gi
-        requests:
-          cpu: 50m
-          memory: 256Mi
-      startupProbe:
-        enabled: true
-        failureThreshold: 300
-        periodSeconds: 1
-        timeoutSeconds: 5
-      # Standalone MongoDB must release its local data files before replacement.
-      updateStrategy:
-        type: RollingUpdate
-        rollingUpdate:
-          maxSurge: 0
-          maxUnavailable: 1
+      enabled: false
     nodeSelector:
       node.excloo.dev/network: internal
     podSecurityContext:
