@@ -118,7 +118,7 @@ spec:
                     name: radiance
             image:
               repository: ghcr.io/maxexcloo/studio-agent
-              tag: 2026.12.11.2148
+              tag: 2026.12.11.2292
             probes:
               liveness: &agentHealth
                 enabled: true
