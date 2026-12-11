@@ -8,11 +8,11 @@ spec:
     callbackURLs:
       - https://app.invalid/oauth/openid/callback
       - https://app.invalid/api/admin/oauth/openid/callback
-    description: AI Chat
     id: librechat
     isPublic: true
     launchURL: https://app.invalid
     name: LibreChat
+    notes: AI Chat
     pkceEnabled: true
   crossplane:
     compositionRef:

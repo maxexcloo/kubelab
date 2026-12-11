@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/auth/oauth2/callback/pocket-id
-    description: Document Management
     id: papra
     launchURL: https://app.invalid
     name: Papra
+    notes: Document Management
     pkceEnabled: true
   item: Papra

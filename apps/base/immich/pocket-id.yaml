@@ -8,8 +8,8 @@ spec:
       - app.immich:///oauth-callback
       - https://app.invalid/auth/login
       - https://app.invalid/user-settings
-    description: Photo Manager
     id: immich
     launchURL: https://app.invalid
     name: Immich
+    notes: Photo Manager
   item: Immich

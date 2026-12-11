@@ -30,7 +30,7 @@ spec:
                       .response.statusCode == 200
                       and .response.body.accessTokenDurationMinutes == .payload.body.accessTokenDurationMinutes
                       and (.response.body.callbackURLs | sort) == (.payload.body.callbackURLs | sort)
-                      and .response.body.description == .payload.body.description
+                      and .response.body.notes == .payload.body.notes
                       and .response.body.isGroupRestricted == .payload.body.isGroupRestricted
                       and .response.body.isPublic == .payload.body.isPublic
                       and .response.body.launchURL == .payload.body.launchURL
@@ -87,7 +87,7 @@ spec:
                       method: DELETE
                       url: .payload.baseUrl + "/" + .payload.body.id
                   payload:
-                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/oidc/clients
+                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/clients
                     body: "{}"
                 providerConfigRef:
                   kind: ClusterProviderConfig
@@ -142,7 +142,7 @@ spec:
                       method: DELETE
                       url: placeholder
                   payload:
-                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/user-groups
+                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/user-groups
                     body: "{}"
                   secretInjectionConfigs:
                     - keyMappings:
@@ -217,7 +217,7 @@ spec:
                       method: PUT
                       url: .payload.baseUrl + "/allowed-user-groups"
                   payload:
-                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/oidc/clients/placeholder
+                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/clients/placeholder
                     body: "{}"
                 providerConfigRef:
                   kind: ClusterProviderConfig
@@ -237,7 +237,7 @@ spec:
                 transforms:
                   - type: string
                     string:
-                      fmt: http://pocket-id.pocket-id.svc.cluster.local:1411/api/oidc/clients/%s
+                      fmt: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/clients/%s
                       type: Format
               - type: FromCompositeFieldPath
                 fromFieldPath: metadata.name
@@ -286,7 +286,7 @@ spec:
                     - action: OBSERVE
                       url: if (.response.statusCode // 0) >= 200 and .response.statusCode < 300 then .payload.baseUrl else null end
                   payload:
-                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/oidc/clients/placeholder/secrets
+                    baseUrl: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/clients/placeholder/secrets
                     body: "{}"
                   secretInjectionConfigs:
                     - keyMappings:
@@ -318,7 +318,7 @@ spec:
                 transforms:
                   - type: string
                     string:
-                      fmt: http://pocket-id.pocket-id.svc.cluster.local:1411/api/oidc/clients/%s/secrets
+                      fmt: http://pocket-id.pocket-id.svc.cluster.local:1411/api/admin/clients/%s/secrets
                       type: Format
               - &item
                 type: FromCompositeFieldPath

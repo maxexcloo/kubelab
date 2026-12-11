@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/oauth2/callback
-    description: iOS App Signing & Installation
     id: signtools
     launchURL: https://app.invalid
     name: SignTools
+    notes: iOS App Signing & Installation
     pkceEnabled: true
   item: SignTools

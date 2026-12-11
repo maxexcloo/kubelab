@@ -6,9 +6,9 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/api/auth/callback/custom
-    description: Bookmark Manager
     id: karakeep
     launchURL: https://app.invalid
     name: Karakeep
+    notes: Bookmark Manager
     pkceEnabled: true
   item: Karakeep
