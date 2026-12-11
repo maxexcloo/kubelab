@@ -9,8 +9,9 @@ resources:
   - network-policy.yaml
   - resend.yaml
   - route.yaml
+  - service.yaml
   - source.yaml
-  - vm-pod-scrape.yaml
+  - vm-service-scrape.yaml
 components:
   - ../../../platform/backups/credentials
   - ../../../platform/databases/postgres

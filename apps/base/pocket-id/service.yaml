@@ -1,0 +1,14 @@
+# The chart's Service exposes only HTTP.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pocket-id-metrics
+  labels:
+    app.kubernetes.io/name: pocket-id-metrics
+spec:
+  ports:
+    - name: metrics
+      port: 9464
+  selector:
+    app.kubernetes.io/instance: pocket-id
+    app.kubernetes.io/name: pocket-id
