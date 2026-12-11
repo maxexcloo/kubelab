@@ -85,11 +85,14 @@ class AppSettingsTests(unittest.TestCase):
                 )
                 values = release["spec"]["values"]
                 chart = release["spec"].get("chart", {}).get("spec", {}).get("chart")
-                workloads = (
-                    ("web", "worker") if chart == "sure" else ("defaultPodOptions",)
-                )
-                for workload in workloads:
-                    rules = values[workload]["affinity"]["podAffinity"][
+                if chart == "sure":
+                    workloads = {name: values[name] for name in ("web", "worker")}
+                elif release["spec"].get("chartRef", {}).get("name") == "pocket-id":
+                    workloads = {"pod": values}
+                else:
+                    workloads = {"defaultPodOptions": values["defaultPodOptions"]}
+                for workload, options in workloads.items():
+                    rules = options["affinity"]["podAffinity"][
                         "requiredDuringSchedulingIgnoredDuringExecution"
                     ]
                     with self.subTest(namespace=namespace, workload=workload):

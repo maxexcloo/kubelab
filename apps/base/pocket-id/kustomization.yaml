@@ -4,36 +4,58 @@ namespace: pocket-id
 resources:
   - external-secrets.yaml
   - groups.yaml
+  - helm-release.yaml
   - namespace.yaml
   - network-policy.yaml
   - resend.yaml
-  - vm-service-scrape.yaml
+  - route.yaml
+  - source.yaml
+  - vm-pod-scrape.yaml
 components:
-  - ../../../platform/databases/postgres
-  - ../../components/application
-  - ../../components/default-deny
-  - ../../components/database-colocation
-  - ../../components/database-readiness
   - ../../../platform/backups/credentials
+  - ../../../platform/databases/postgres
+  - ../../components/default-deny
   - ../../components/private-dns-control-d-only
 patches:
   - path: database.yaml
     target:
       kind: Cluster
-  - path: helm-release.yaml
-    target:
-      kind: HelmRelease
 replacements:
+  # The chart source lives in the namespace the release references.
   - source:
       kind: HelmRelease
-      fieldPath: spec.values.route.public.hostnames.0
+      fieldPath: spec.chartRef.namespace
     targets:
+      - select:
+          kind: OCIRepository
+        fieldPaths:
+          - metadata.namespace
+  - source:
+      kind: HTTPRoute
+      name: pocket-id
+      fieldPath: spec.hostnames.0
+    targets:
+      - select:
+          kind: HTTPRoute
+          name: pocket-id-private
+        fieldPaths:
+          - spec.hostnames.0
+      - select:
+          kind: PrivateDNSRecord
+        fieldPaths:
+          - spec.hostname
       - select:
           kind: HelmRelease
         fieldPaths:
-          - spec.values.controllers.main.containers.main.env.APP_URL
-        options:
+          - spec.values.appUrl
+        options: &host
           delimiter: /
           index: 2
+      - select:
+          kind: HTTPRoute
+          name: pocket-id
+        fieldPaths:
+          - metadata.annotations.[gethomepage.dev/href]
+        options: *host
 transformers:
-  - ../../transformers/route-public
+  - ../../transformers/cluster-scoped

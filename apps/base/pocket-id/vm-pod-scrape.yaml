@@ -1,0 +1,12 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: pocket-id
+spec:
+  # The chart declares no metrics port.
+  podMetricsEndpoints:
+    - portNumber: 9464
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: pocket-id
+      app.kubernetes.io/name: pocket-id
