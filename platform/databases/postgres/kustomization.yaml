@@ -32,3 +32,10 @@ replacements:
           kind: ScheduledBackup
         fieldPaths:
           - spec.cluster.name
+      - select:
+          kind: Cluster
+        fieldPaths:
+          - spec.plugins.[name=barman-cloud.cloudnative-pg.io].parameters.serverName
+        options:
+          delimiter: -pg
+          index: 0
