@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: victoria-metrics
         namespace: flux-system
-      version: 0.100.1
+      version: 0.100.2
   dependsOn:
     - name: external-secrets
       namespace: external-secrets
