@@ -22,8 +22,8 @@ spec:
               # Chained decode attention for Flash-Next at two ranks; output is byte-identical.
               R4D_ATTN_GQ_CHAIN: "1"
             image: &image
-              repository: docker.io/stilldeadcode/radiance
-              tag: 2.9.0
+              repository: ghcr.io/maxexcloo/radiance
+              tag: v2.9.0-mx.45
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
