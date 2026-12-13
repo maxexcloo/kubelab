@@ -69,7 +69,7 @@ endpoints:
       mode: bypass
   custom:
     # Each section lists the models Bifrost serves for its x-bf-model-provider. Cloud and Local
-    # list the alias groups, and Grok uses CLIProxyAPI through Bifrost.
+    # list the alias groups, and Claude, Gemini, GPT and Grok use CLIProxyAPI through Bifrost.
     - &defaults
       name: Cloud
       apiKey: ${BIFROST_API_KEY}
@@ -177,6 +177,18 @@ endpoints:
       name: AllModels
       headers:
         x-bf-model-provider: allmodels
+    - <<: *defaults
+      name: Claude
+      headers:
+        x-bf-model-provider: cliproxy-anthropic
+    - <<: *defaults
+      name: Gemini
+      headers:
+        x-bf-model-provider: cliproxy-google
+    - <<: *defaults
+      name: GPT
+      headers:
+        x-bf-model-provider: cliproxy-openai
     - <<: *defaults
       name: OpenAI API
       headers:
