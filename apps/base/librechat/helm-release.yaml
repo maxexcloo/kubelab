@@ -69,7 +69,7 @@ spec:
         ENDPOINTS: custom
         IMAGE_GEN_OAI_BASEURL: http://bifrost.bifrost.svc.cluster.local:8080/v1
         # One model serves both tools, so it must edit as well as generate.
-        IMAGE_GEN_OAI_MODEL: local-images/flux-3-image-klein-iq8r
+        IMAGE_GEN_OAI_MODEL: local-images/krea-2-turbo-iq8r
         OPENID_ADMIN_ROLE: administrators
         OPENID_ADMIN_ROLE_PARAMETER_PATH: groups
         OPENID_ADMIN_ROLE_TOKEN_KIND: id
