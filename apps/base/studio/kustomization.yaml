@@ -39,6 +39,19 @@ replacements:
         options:
           delimiter: /
           index: 2
+  - source:
+      kind: HTTPRoute
+      name: studio-redlib-private
+      fieldPath: spec.hostnames.0
+    targets:
+      - select:
+          kind: HelmRelease
+        fieldPaths:
+          - spec.values.controllers.redlib.containers.main.env.REDLIB_FULL_URL
+          - spec.values.studio.plugins.reddit.redlib-link-url
+        options:
+          delimiter: /
+          index: 2
 transformers:
   - ../../transformers/pocket-id-icon-public
   - ../../transformers/route-public
