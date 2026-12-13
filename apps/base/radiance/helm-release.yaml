@@ -34,11 +34,12 @@ spec:
                 type: HTTP
                 spec:
                   timeoutSeconds: 5
-            # H3 and FastH3 pin about 42.5 GiB of host memory to load, and Radiance keeps 8 GiB
-            # of the limit free beside it (its host-headroom-mib). Venus has 64 GiB.
+            # Radiance keeps 8 GiB of the smaller of the host's available memory and the limit's
+            # room free, so a limit at venus's 64 GiB leaves the host's own figure to bound its
+            # pins (H3 and FastH3 pin about 41 GiB to load) and the 8 GiB to the system.
             resources:
               limits:
-                memory: 58Gi
+                memory: 64Gi
               requests:
                 cpu: 100m
                 memory: 1Gi
