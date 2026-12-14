@@ -213,8 +213,6 @@ spec:
         disableDbPingsInHealth: true
         # Freed rows are reused, so logs.db stops growing but never shrinks on its own.
         logRetentionDays: 7
-        # Chat requests carry only the tools their client sends; MCP stays on /mcp.
-        mcpDisableAutoToolInject: true
       # Publishes the cloud/ aliases and their metadata. base_model becomes
       # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
       # price, or none for an OpenCode Go subscription. Its limits are the smallest its fallbacks
@@ -314,8 +312,9 @@ spec:
             cache_read_input_token_cost: 2.8e-9
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
-        # which unlocks /api while dashboard auth is off. The credentials keep the
-        # disabled setting in config.json; virtual keys still guard inference.
+        # which unlocks /api while dashboard auth is off, so /api refuses calls that
+        # bypass the proxy. The credentials keep the disabled setting in config.json;
+        # virtual keys still guard inference.
         authConfig:
           existingSecret: bifrost
           isEnabled: false
@@ -704,36 +703,16 @@ spec:
             value: env.VIRTUAL_KEY_STUDIO
             # The cloud rules' targets and fallbacks need their own provider too.
             provider_configs:
-              - provider: abliteration
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: allmodels
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: cloud
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: deepseek
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: deploy
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: local
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: opencode-go
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: opencode-zen
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: openrouter
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: refuseless
-                allowed_models: ["*"]
-                key_ids: ["*"]
+              - *abliteration
+              - *allmodels
+              - *cloud
+              - *deepseek
+              - *deploy
+              - *local
+              - *opencode-go
+              - *opencode-zen
+              - *openrouter
+              - *refuseless
           - id: sure
             name: Sure
             value: env.VIRTUAL_KEY_SURE
@@ -1035,7 +1014,7 @@ spec:
             base_url: *radiance-url
             # Leave time for Radiance's 600-second model load and the response to start.
             default_request_timeout_in_seconds: 660
-        # Radiance's image models, kept out of local so LibreChat's Local section lists only chat models.
+        # Radiance's full model list for image requests; local lists only its chat aliases.
         local-images:
           custom_provider_config:
             base_provider_type: openai

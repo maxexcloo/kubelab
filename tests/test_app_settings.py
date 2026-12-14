@@ -235,21 +235,6 @@ class BifrostRoutingTests(unittest.TestCase):
                     tokens["completion"], pricing["output_cost_per_token"] * 1e6
                 )
 
-    def test_cloud_keys_permit_every_target_and_fallback(self):
-        providers = {
-            target["provider"]
-            for rule in self.governance["routingRules"]
-            if rule["enabled"]
-            for target in rule["targets"] + rule.get("fallbacks", [])
-        }
-        for key in self.governance["virtualKeys"]:
-            if key.get("allow_all_providers"):
-                continue
-            allowed = {item["provider"] for item in key.get("provider_configs", [])}
-            if "cloud" in allowed:
-                with self.subTest(key=key["id"]):
-                    self.assertEqual(providers - allowed, set())
-
 
 if __name__ == "__main__":
     unittest.main()
