@@ -1014,7 +1014,7 @@ spec:
             base_url: *radiance-url
             # Leave time for Radiance's 600-second model load and the response to start.
             default_request_timeout_in_seconds: 660
-        # Radiance's image models, kept out of local so LibreChat's Local section lists only chat models.
+        # Radiance's full model list for image requests; local lists only its chat aliases.
         local-images:
           custom_provider_config:
             base_provider_type: openai
