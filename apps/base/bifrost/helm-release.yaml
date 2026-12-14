@@ -213,8 +213,6 @@ spec:
         disableDbPingsInHealth: true
         # Freed rows are reused, so logs.db stops growing but never shrinks on its own.
         logRetentionDays: 7
-        # Chat requests carry only the tools their client sends; MCP stays on /mcp.
-        mcpDisableAutoToolInject: true
       # Publishes the cloud/ aliases and their metadata. base_model becomes
       # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
       # price, or none for an OpenCode Go subscription. Its limits are the smallest its fallbacks
