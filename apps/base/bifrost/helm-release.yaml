@@ -280,7 +280,7 @@ spec:
           pricing_patch:
             base_model: cloud-kimi
             context_length: 1048576
-            max_output_tokens: 693000
+            max_output_tokens: 943718
             input_cost_per_token: 0.0
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
