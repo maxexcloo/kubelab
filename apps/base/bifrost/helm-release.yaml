@@ -704,36 +704,16 @@ spec:
             value: env.VIRTUAL_KEY_STUDIO
             # The cloud rules' targets and fallbacks need their own provider too.
             provider_configs:
-              - provider: abliteration
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: allmodels
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: cloud
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: deepseek
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: deploy
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: local
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: opencode-go
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: opencode-zen
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: openrouter
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - provider: refuseless
-                allowed_models: ["*"]
-                key_ids: ["*"]
+              - *abliteration
+              - *allmodels
+              - *cloud
+              - *deepseek
+              - *deploy
+              - *local
+              - *opencode-go
+              - *opencode-zen
+              - *openrouter
+              - *refuseless
           - id: sure
             name: Sure
             value: env.VIRTUAL_KEY_SURE
