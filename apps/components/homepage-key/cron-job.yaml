@@ -20,7 +20,7 @@ spec:
           serviceAccountName: application-homepage-key
           containers:
             - name: publisher
-              image: docker.io/alpine/k8s:1.37.3
+              image: docker.io/alpine/k8s:1.37.4
               command: [sh, /scripts/publish_homepage_key.sh]
               resources:
                 limits:
