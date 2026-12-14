@@ -312,8 +312,9 @@ spec:
             cache_read_input_token_cost: 2.8e-9
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
-        # which unlocks /api while dashboard auth is off. The credentials keep the
-        # disabled setting in config.json; virtual keys still guard inference.
+        # which unlocks /api while dashboard auth is off, so /api refuses calls that
+        # bypass the proxy. The credentials keep the disabled setting in config.json;
+        # virtual keys still guard inference.
         authConfig:
           existingSecret: bifrost
           isEnabled: false
