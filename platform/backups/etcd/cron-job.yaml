@@ -25,7 +25,7 @@ spec:
           serviceAccountName: default
           initContainers:
             - name: snapshot
-              image: ghcr.io/siderolabs/talosctl:v1.14.7
+              image: ghcr.io/siderolabs/talosctl:v1.14.8
               args: [etcd, snapshot, /snapshot/etcd.db, --nodes, $(HOST_IP)]
               env:
                 - name: HOST_IP
