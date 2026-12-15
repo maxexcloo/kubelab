@@ -24,6 +24,7 @@ resources:
   - ../../base/miniflux
   - ../../base/minilab
   - ../../base/openspeedtest
+  - ../../base/orca
   - ../../base/papra
   - ../../base/pocket-id
   - ../../base/radiance

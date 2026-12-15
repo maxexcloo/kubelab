@@ -1,0 +1,14 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: orca
+spec:
+  client:
+    callbackURLs:
+      - https://app.invalid/oauth2/callback
+    id: orca
+    launchURL: https://app.invalid
+    name: Orca
+    notes: Agent Workspace
+    pkceEnabled: true
+  item: Orca

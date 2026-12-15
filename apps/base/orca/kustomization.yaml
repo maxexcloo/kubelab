@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: orca
+resources:
+  - cloudflare-access.yaml
+  - namespace.yaml
+  - network-policy.yaml
+  - pocket-id.yaml
+  - storage.yaml
+components:
+  - ../../components/workload
+  - ../../components/default-deny
+  - ../../components/oauth2-proxy
+  - ../../components/private-dns-control-d-only
+patches:
+  - path: helm-release.yaml
+    target:
+      kind: HelmRelease
+replacements:
+  - source:
+      kind: HelmRelease
+      fieldPath: spec.values.route.public.hostnames.0
+    targets:
+      - select:
+          kind: HelmRelease
+        fieldPaths:
+          - spec.values.controllers.main.containers.oauth2-proxy.env.OAUTH2_PROXY_REDIRECT_URL
+        options:
+          delimiter: /
+          index: 2
+transformers:
+  - ../../transformers/pocket-id-icon-public
+  - ../../transformers/route-public
