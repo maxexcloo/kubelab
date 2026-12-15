@@ -31,7 +31,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/viren070/aiostreams
-              tag: v2.39.1
+              tag: v2.39.2
             probes:
               liveness: &health
                 path: /api/v1/health
