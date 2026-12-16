@@ -52,8 +52,7 @@ jobs:
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
           project-tools: true
-          # Renovate requires Node 24.
-          tools: actionlint gh hk jq node@24 npm:renovate oxfmt python ruff shellcheck yq
+          tools: actionlint gh hk jq node npm:renovate oxfmt python ruff shellcheck yq
       - name: Run Checks
         if: steps.studio.outputs.verified != 'true'
         run: mise run check
