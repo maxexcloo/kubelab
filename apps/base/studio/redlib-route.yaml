@@ -5,7 +5,6 @@ metadata:
   labels:
     app.kubernetes.io/name: studio
 spec:
-  # Studio's own Redlib, which Studio's Open in Redlib opens in a new tab (plugins.reddit.redlib-link-url).
   hostnames:
     - studio-redlib.${cluster_name}.excloo.dev
   parentRefs:

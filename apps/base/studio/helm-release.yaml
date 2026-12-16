@@ -322,10 +322,11 @@ spec:
         mcp:
           enabled: true
           signing-key-env: STUDIO_MCP_SIGNING_KEY
-        # Lists Reddit, shows comments and imports through Studio's own Redlib (controllers.redlib).
+        # Lists Reddit, shows comments and imports through Studio's own Redlib (controllers.redlib);
+        # Open on Reddit opens the owner's public Redlib (apps/base/redlib).
         reddit:
           enabled: true
-          redlib-link-url: https://redlib.invalid
+          redlib-link-url: https://reddit.${public_domain}
           redlib-url: http://studio-redlib.studio.svc.cluster.local:8080
       radiance:
         api-key-env: RADIANCE_API_KEY
