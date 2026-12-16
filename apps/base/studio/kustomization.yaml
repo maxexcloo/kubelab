@@ -48,7 +48,6 @@ replacements:
           kind: HelmRelease
         fieldPaths:
           - spec.values.controllers.redlib.containers.main.env.REDLIB_FULL_URL
-          - spec.values.studio.plugins.reddit.redlib-link-url
         options:
           delimiter: /
           index: 2

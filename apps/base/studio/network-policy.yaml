@@ -36,7 +36,7 @@ metadata:
 spec:
   ingress:
     # Studio lists Reddit and downloads post media through it (plugins.reddit.redlib-url), and
-    # Open in Redlib reaches it through the private gateway (redlib-route.yaml).
+    # the private gateway serves it (redlib-route.yaml).
     - from:
         - podSelector:
             matchLabels:
