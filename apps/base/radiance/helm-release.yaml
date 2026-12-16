@@ -204,6 +204,7 @@ spec:
             main:
               - path: /models
                 readOnly: true
+      # Holds only the capabilities cache Radiance rebuilds as models load, so it has no state backup.
       state:
         accessMode: ReadWriteOnce
         size: 64Mi
