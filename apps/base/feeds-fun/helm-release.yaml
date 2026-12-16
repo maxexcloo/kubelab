@@ -117,12 +117,13 @@ spec:
             resources: *backend-resources
           oauth2-proxy:
             env:
+              # Matches the external_id in FFUN_AUTH_IDPS.
+              IDENTITY_PROVIDER: pocket-id
               UPSTREAM_URI: http://127.0.0.1:8080
               # Feeds Fun trusts these headers; oauth2-proxy replaces any the browser sends.
-              # The provider value is base64 for "pocket-id", matching FFUN_AUTH_IDPS.
               UPSTREAM_REQUEST_HEADERS: >-
                 [{name: X-FFun-User-Id, values: [{claimSource: {claim: user}}]},
-                {name: X-FFun-Identity-Provider-Id, values: [{value: cG9ja2V0LWlk}]}]
+                {name: X-FFun-Identity-Provider-Id, values: [{secretSource: {fromEnv: IDENTITY_PROVIDER}}]}]
           workers:
             command:
               - ffun
