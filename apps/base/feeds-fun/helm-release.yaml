@@ -49,6 +49,8 @@ spec:
               FFUN_POSTGRESQL__HOST: "{{ .Release.Name }}-database-rw"
               HOME: /tmp
               TZ: ${time_zone}
+              # Migrations record the OS user, and the image has no passwd entry for the pod's uid.
+              USER: feeds-fun
             envFrom: &backend-env-from
               - secretRef:
                   name: "{{ .Release.Name }}"
