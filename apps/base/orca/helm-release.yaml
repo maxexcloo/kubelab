@@ -12,7 +12,7 @@ spec:
             env:
               PGID: "1000"
               PUID: "1000"
-              TZ: Australia/Sydney
+              TZ: ${time_zone}
             image:
               repository: ghcr.io/maxexcloo/orca
               tag: v1.4.310-396
