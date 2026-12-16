@@ -297,12 +297,6 @@ spec:
         url: http://radiance-agent.radiance.svc.cluster.local:8790
       data-dir: /data
       plugins:
-        chat:
-          # Imports LibreChat conversations through LibreChat's read-only MongoDB user
-          # (apps/base/librechat/studio-reader.yaml).
-          librechat:
-            interval: 15m
-            mongo-url-env: LIBRECHAT_MONGO_URL
         civitai:
           api-key-env: CIVITAI_API_TOKEN
           enabled: true

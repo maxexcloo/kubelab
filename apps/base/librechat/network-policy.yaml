@@ -51,12 +51,9 @@ metadata:
   name: mongo
 spec:
   ingress:
-    # LibreChat and its jobs, and Studio's conversation import.
+    # LibreChat and its jobs.
     - from:
         - podSelector: {}
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: studio
       ports:
         - port: 27017
   podSelector:
