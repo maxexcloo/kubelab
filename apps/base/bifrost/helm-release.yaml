@@ -579,6 +579,13 @@ spec:
                 provider: refuseless
                 allowed_models: ["*"]
                 key_ids: ["*"]
+          # Feeds Fun tags every news entry, so keep it on one cheap model.
+          - id: feeds-fun
+            name: Feeds Fun
+            value: env.VIRTUAL_KEY_FEEDS_FUN
+            provider_configs:
+              - <<: *openrouter
+                allowed_models: [deepseek/deepseek-v4.1-flash-1017]
           - id: karakeep
             name: Karakeep
             value: env.VIRTUAL_KEY_KARAKEEP
