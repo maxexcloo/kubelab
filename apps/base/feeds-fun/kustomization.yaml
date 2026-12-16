@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: feeds-fun
 resources:
+  - cloudflare-access.yaml
   - external-secrets.yaml
   - namespace.yaml
   - network-policy.yaml
@@ -14,7 +15,7 @@ components:
   - ../../components/database-colocation
   - ../../components/database-readiness
   - ../../../platform/backups/credentials
-  - ../../components/private-dns
+  - ../../components/private-dns-control-d-only
 patches:
   - path: helm-release.yaml
     target:
@@ -22,8 +23,15 @@ patches:
 replacements:
   - source:
       kind: HelmRelease
-      fieldPath: spec.values.route.private.hostnames.0
+      fieldPath: spec.values.route.public.hostnames.0
     targets:
+      - select:
+          kind: HelmRelease
+        fieldPaths:
+          - spec.values.controllers.main.containers.oauth2-proxy.env.OAUTH2_PROXY_REDIRECT_URL
+        options:
+          delimiter: /
+          index: 2
       - select:
           kind: HelmRelease
         fieldPaths:
@@ -40,9 +48,8 @@ replacements:
           delimiter: '"'
           index: 1
 transformers:
-  - ../../transformers/pocket-id-icon-private
-  - ../../transformers/route-private
-  - ../../transformers/pocket-id-callback-alias
+  - ../../transformers/pocket-id-icon-public
+  - ../../transformers/route-public
 configMapGenerator:
   - name: feeds-fun-caddy
     files:

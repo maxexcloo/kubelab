@@ -6,7 +6,6 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/oauth2/callback
-      - https://app.invalid/oauth2/callback
     id: feeds-fun
     launchURL: https://app.invalid
     name: Feeds Fun

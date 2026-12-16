@@ -119,6 +119,7 @@ spec:
             env:
               # Matches the external_id in FFUN_AUTH_IDPS.
               IDENTITY_PROVIDER: pocket-id
+              OAUTH2_PROXY_REDIRECT_URL: https://app.invalid/oauth2/callback
               UPSTREAM_URI: http://127.0.0.1:8080
               # Feeds Fun trusts these headers; oauth2-proxy replaces any the browser sends.
               UPSTREAM_REQUEST_HEADERS: >-
@@ -189,7 +190,16 @@ spec:
             workers: *tag-processors
     route:
       private:
+        hostnames:
+          - app.invalid
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+      public:
         annotations:
+          external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Tagged News Reader
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
@@ -203,6 +213,7 @@ spec:
           - feeds.excloo.com
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
         parentRefs:
-          - name: private
+          - name: public-tunnel
             namespace: networking
