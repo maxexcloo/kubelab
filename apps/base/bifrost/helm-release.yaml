@@ -612,7 +612,8 @@ spec:
               - *cliproxy-anthropic
               - *cliproxy-google
               - *cliproxy-grok
-              - provider: cliproxy-openai
+              - &cliproxy-openai
+                provider: cliproxy-openai
                 allowed_models: ["*"]
                 key_ids: ["*"]
               - *cloud
@@ -623,12 +624,14 @@ spec:
               - provider: local-images
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - provider: openai
+              - &openai
+                provider: openai
                 allowed_models: ["*"]
                 key_ids: ["*"]
               - *opencode-go
               - *opencode-zen
-              - <<: *openrouter
+              - &openrouter-chat
+                <<: *openrouter
                 allowed_models:
                   [
                     deepseek/deepseek-v4.1-flash-1017,
@@ -719,17 +722,23 @@ spec:
           - id: studio
             name: Studio
             value: env.VIRTUAL_KEY_STUDIO
-            # The cloud rules' targets and fallbacks need their own provider too.
+            # The cloud rules' targets and fallbacks need their own provider too. Chat
+            # lists every chat model these providers serve.
             provider_configs:
               - *abliteration
               - *allmodels
+              - *cliproxy-anthropic
+              - *cliproxy-google
+              - *cliproxy-grok
+              - *cliproxy-openai
               - *cloud
               - *deepseek
               - *deploy
               - *local
+              - *openai
               - *opencode-go
               - *opencode-zen
-              - *openrouter
+              - *openrouter-chat
               - *refuseless
           - id: sure
             name: Sure
