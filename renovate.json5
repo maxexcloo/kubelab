@@ -54,6 +54,11 @@
       matchUpdateTypes: ["major"],
     },
     {
+      description: "Radiance is deployed by hand in an idle fleet gap; a restart mid-generation fails it",
+      enabled: false,
+      matchPackageNames: ["ghcr.io/maxexcloo/radiance"],
+    },
+    {
       description: "Studio's Release workflow deploys its images through the studio-release pull request",
       enabled: false,
       matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-agent"],
