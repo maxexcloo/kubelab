@@ -216,7 +216,8 @@ spec:
       # Publishes the cloud/ aliases and their metadata. base_model becomes
       # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
       # price, or none for an OpenCode Go subscription. Its limits are the smallest its fallbacks
-      # report, so a fallback never truncates a chat the alias accepted.
+      # report, so a fallback never truncates a chat the alias accepted. Likewise an alias reads
+      # images only when its target and every fallback do.
       datasheetOverrides:
         - &cloud-alias
           provider: cloud
@@ -225,6 +226,8 @@ spec:
           is_custom: true
           pricing_patch:
             base_model: cloud-deepseek-flash
+            architecture: &reads-images
+              input_modalities: [text, image]
             context_length: 1000000
             max_output_tokens: 384000
             input_cost_per_token: 1.0e-7
@@ -234,6 +237,7 @@ spec:
           model: &cloud-deepseek-flash-uncensored deepseek-flash-uncensored
           pricing_patch:
             base_model: cloud-deepseek-flash-uncensored
+            architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
             input_cost_per_token: 1.2e-7
@@ -252,6 +256,7 @@ spec:
           model: &cloud-glm-flash glm-flash
           pricing_patch:
             base_model: cloud-glm-flash
+            architecture: *reads-images
             context_length: 1000000
             max_output_tokens: 131072
             input_cost_per_token: 5.0e-8
@@ -261,6 +266,7 @@ spec:
           model: &cloud-glm-flash-uncensored glm-flash-uncensored
           pricing_patch:
             base_model: cloud-glm-flash-uncensored
+            architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
             input_cost_per_token: 1.2e-7
@@ -279,6 +285,7 @@ spec:
           model: &cloud-kimi kimi
           pricing_patch:
             base_model: cloud-kimi
+            architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 943718
             input_cost_per_token: 0.0
@@ -288,6 +295,7 @@ spec:
           model: &cloud-kimi-uncensored kimi-uncensored
           pricing_patch:
             base_model: cloud-kimi-uncensored
+            architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
             input_cost_per_token: 1.5e-6
@@ -297,6 +305,7 @@ spec:
           model: &cloud-mimo mimo
           pricing_patch:
             base_model: cloud-mimo
+            architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
             input_cost_per_token: 4.35e-7
@@ -306,6 +315,7 @@ spec:
           model: &cloud-mimo-flash mimo-flash
           pricing_patch:
             base_model: cloud-mimo-flash
+            architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
             input_cost_per_token: 1.4e-7
