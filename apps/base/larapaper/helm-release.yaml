@@ -24,7 +24,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/larapaper
-              tag: 0.52.0-418
+              tag: 0.52.1-420
             probes:
               liveness: null
               readiness: &ready
