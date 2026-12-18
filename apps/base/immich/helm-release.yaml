@@ -9,6 +9,11 @@ spec:
     kind: OCIRepository
     name: immich
     namespace: flux-system
+  # The chart's schema references a remote file Helm refuses to load (immich-app/immich-charts#428).
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   values:
     controllers:
       main:
