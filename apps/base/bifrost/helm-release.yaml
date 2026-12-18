@@ -742,7 +742,9 @@ spec:
               - *local
               - *openai
               - *opencode-go
-              - *opencode-zen
+              # Only the cloud rules' fallbacks: its other models bill from a balance.
+              - <<: *opencode-zen
+                allowed_models: [deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, kimi-k3.1-pro]
               - *openrouter-chat
               - *refuseless
           - id: sure
