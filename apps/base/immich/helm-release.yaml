@@ -53,7 +53,6 @@ spec:
         seccompProfile:
           type: RuntimeDefault
     immich:
-      # The file makes these settings read-only in the UI; valuesFrom adds the credentials.
       configuration:
         job:
           thumbnailGeneration:
@@ -76,10 +75,9 @@ spec:
           issuerUrl: https://${identity_host}
         server:
           externalDomain: https://app.invalid
-      configurationKind: Secret
       persistence:
         library:
-          existingClaim: &library-claim library
+          existingClaim: library
     machine-learning:
       controllers:
         main:
@@ -128,11 +126,8 @@ spec:
           containers:
             main:
               env:
-                DB_DATABASE_NAME: immich
                 DB_HOSTNAME: immich-database-rw
-                DB_PORT: "5432"
                 DB_SSL_MODE: require
-                DB_VECTOR_EXTENSION: vectorchord
                 # The metrics exporter rejects every request when it binds to the default "::".
                 IMMICH_HOST: 0.0.0.0
                 IMMICH_TELEMETRY_INCLUDE: all
@@ -146,6 +141,21 @@ spec:
                     secretKeyRef:
                       key: username
                       name: immich-database
+                IMMICH_CONFIG_NOTIFICATIONS_SMTP_TRANSPORT_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      key: smtp-password
+                      name: immich-config
+                IMMICH_CONFIG_OAUTH_CLIENT_ID:
+                  valueFrom:
+                    secretKeyRef:
+                      key: oidc-client-id
+                      name: immich-config
+                IMMICH_CONFIG_OAUTH_CLIENT_SECRET:
+                  valueFrom:
+                    secretKeyRef:
+                      key: oidc-client-secret
+                      name: immich-config
               image:
                 repository: ghcr.io/immich-app/immich-server
                 tag: *version
@@ -170,19 +180,6 @@ spec:
             main:
               main:
                 - path: /.config
-        config:
-          name: "{{ .Release.Name }}-immich-config"
-          type: secret
-          advancedMounts:
-            main:
-              main:
-                - path: /config
-        data:
-          existingClaim: *library-claim
-          advancedMounts:
-            main:
-              main:
-                - path: /data
         database-check:
           name: database-check
           type: configMap
@@ -243,16 +240,3 @@ spec:
         data:
           existingClaim: valkey-data
           type: persistentVolumeClaim
-  valuesFrom:
-    - kind: Secret
-      name: immich-config
-      targetPath: immich.configuration.notifications.smtp.transport.password
-      valuesKey: smtp-password
-    - kind: Secret
-      name: immich-config
-      targetPath: immich.configuration.oauth.clientId
-      valuesKey: oidc-client-id
-    - kind: Secret
-      name: immich-config
-      targetPath: immich.configuration.oauth.clientSecret
-      valuesKey: oidc-client-secret

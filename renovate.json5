@@ -70,8 +70,8 @@
     },
     {
       description: "VectorChord images are built per PostgreSQL major, which follows the CloudNativePG cluster",
-      matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
-      versioning: "regex:^pg18-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      matchPackageNames: ["ghcr.io/pgsty/cnpg/vchord"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-18$",
     },
     {
       description: "The registry's tag list is incomplete; GitHub releases match published packages",
