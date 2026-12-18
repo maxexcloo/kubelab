@@ -10,8 +10,10 @@ spec:
   extensions:
     - name: vector
       ensure: present
+    # Immich cannot update an extension it does not own; keep this at the image's VectorChord version.
     - name: vchord
       ensure: present
+      version: "1.5.0"
     - name: earthdistance
       ensure: present
     - name: cube
