@@ -9,6 +9,11 @@ spec:
     kind: OCIRepository
     name: immich
     namespace: flux-system
+  # The chart's schema references a remote file Helm refuses to load (immich-app/immich-charts#428).
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   values:
     controllers:
       main:
@@ -82,7 +87,7 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-machine-learning
-                tag: &version v3.4.3
+                tag: &version v4.0.0
               resources:
                 limits:
                   memory: 4Gi
@@ -151,6 +156,13 @@ spec:
                   cpu: 500m
                   memory: 3Gi
       persistence:
+        cache:
+          enabled: true
+          type: emptyDir
+          advancedMounts:
+            main:
+              main:
+                - path: /cache
         cli:
           enabled: true
           type: emptyDir
