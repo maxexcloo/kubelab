@@ -742,7 +742,6 @@ spec:
               - *local
               - *openai
               - *opencode-go
-              - *opencode-zen
               - *openrouter-chat
               - *refuseless
           - id: sure
