@@ -100,7 +100,7 @@ spec:
                     name: "{{ .Release.Name }}"
             image:
               repository: docker.io/getmeili/meilisearch
-              tag: v1.60.1
+              tag: v1.60.2
             probes:
               readiness:
                 enabled: true
