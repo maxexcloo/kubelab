@@ -65,8 +65,32 @@ spec:
                   name: b2
             patches:
               - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-authorisation"
+                      type: Format
+              - type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-session"
+                      type: Format
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.forProvider.secretInjectionConfigs[1].secretRef.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-application-key"
+                      type: Format
               - type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
@@ -108,7 +132,7 @@ spec:
                         and ($bucket.lifecycleRules | map(with_entries(select(.value != null)))) == [{
                           "daysFromHidingToDeleting": 1,
                           "fileNamePrefix": ""
-                        }]
+                        } + (.payload.body.retentionDays | if . then {"daysFromUploadingToHiding": (. - 1)} else {} end)]
                       )
                     type: CUSTOM
                   headers:
@@ -118,7 +142,7 @@ spec:
                   mappings:
                     - action: CREATE
                       body: |-
-                        .payload.body + {
+                        (.payload.body | del(.retentionDays)) + {
                           bucketType: "allPrivate",
                           defaultServerSideEncryption: {
                             algorithm: "AES256",
@@ -126,20 +150,20 @@ spec:
                           },
                           lifecycleRules: [{
                             daysFromHidingToDeleting: 1,
-                            daysFromUploadingToHiding: null,
+                            daysFromUploadingToHiding: (.payload.body.retentionDays | if . then . - 1 else null end),
                             fileNamePrefix: ""
                           }]
                         }
                       method: POST
                       url: .payload.baseUrl + "/b2api/v4/b2_create_bucket"
                     - action: OBSERVE
-                      body: .payload.body
+                      body: .payload.body | del(.retentionDays)
                       method: POST
                       url: .payload.baseUrl + "/b2api/v4/b2_list_buckets"
                     - action: UPDATE
                       body: |-
                         (if (.response.body.buckets | length) == 0
-                        then .payload.body
+                        then (.payload.body | del(.retentionDays))
                         else {
                           accountId: .payload.body.accountId,
                           bucketId: .response.body.buckets[0].bucketId
@@ -152,7 +176,7 @@ spec:
                           },
                           lifecycleRules: [{
                             daysFromHidingToDeleting: 1,
-                            daysFromUploadingToHiding: null,
+                            daysFromUploadingToHiding: (.payload.body.retentionDays | if . then . - 1 else null end),
                             fileNamePrefix: ""
                           }]
                         }
@@ -179,19 +203,36 @@ spec:
                   name: b2
             patches:
               - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.headers.Authorization[0]
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
                 transforms:
                   - type: string
                     string:
-                      fmt: "{{ b2-session:%s:authorization-token }}"
+                      fmt: "%s-b2-bucket"
                       type: Format
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-bucket"
+                      type: Format
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
+              - type: CombineFromComposite
+                combine:
+                  strategy: string
+                  string:
+                    fmt: "{{ %s-b2-session:%s:authorization-token }}"
+                  variables:
+                    - fromFieldPath: metadata.name
+                    - fromFieldPath: metadata.namespace
+                toFieldPath: spec.forProvider.headers.Authorization[0]
               - type: FromCompositeFieldPath
                 fromFieldPath: status.apiUrl
                 toFieldPath: spec.forProvider.payload.baseUrl
@@ -207,12 +248,26 @@ spec:
                 combine:
                   strategy: string
                   string:
-                    fmt: '{"accountId":"{{ b2-session:%s:account-id }}","bucketName":"{{ %s:%s:%s }}"}'
+                    fmt: '{"accountId":"{{ %s-b2-session:%s:account-id }}","bucketName":"{{ %s:%s:%s }}"}'
                   variables:
+                    - fromFieldPath: metadata.name
                     - fromFieldPath: metadata.namespace
                     - fromFieldPath: spec.secretRef.name
                     - fromFieldPath: metadata.namespace
                     - fromFieldPath: spec.secretRef.bucketKey
+                toFieldPath: spec.forProvider.payload.body
+              - type: CombineFromComposite
+                combine:
+                  strategy: string
+                  string:
+                    fmt: '{"accountId":"{{ %s-b2-session:%s:account-id }}","bucketName":"{{ %s:%s:%s }}","retentionDays":%v}'
+                  variables:
+                    - fromFieldPath: metadata.name
+                    - fromFieldPath: metadata.namespace
+                    - fromFieldPath: spec.secretRef.name
+                    - fromFieldPath: metadata.namespace
+                    - fromFieldPath: spec.secretRef.bucketKey
+                    - fromFieldPath: spec.retentionDays
                 toFieldPath: spec.forProvider.payload.body
           - name: application-key
             base:
@@ -277,49 +332,67 @@ spec:
                 policy:
                   fromFieldPath: Required
               - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.headers.Authorization[0]
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
                 transforms:
                   - type: string
                     string:
-                      fmt: "{{ b2-session:%s:authorization-token }}"
+                      fmt: "%s-b2-application-key"
                       type: Format
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-application-key"
+                      type: Format
+              - type: CombineFromComposite
+                combine:
+                  strategy: string
+                  string:
+                    fmt: "{{ %s-b2-session:%s:authorization-token }}"
+                  variables:
+                    - fromFieldPath: metadata.name
+                    - fromFieldPath: metadata.namespace
+                toFieldPath: spec.forProvider.headers.Authorization[0]
               - type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
               - type: FromCompositeFieldPath
                 fromFieldPath: status.apiUrl
                 toFieldPath: spec.forProvider.payload.baseUrl
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.expectedResponseCheck.logic
-                transforms:
-                  - type: string
-                    string:
-                      fmt: |-
-                        .response.statusCode == 200
-                        and (.payload.body as $desired |
-                          ["{{ b2-bucket:%s:bucket-id }}"] as $bucketIds |
-                          (if .response.body.applicationKeyId
-                           then [.response.body]
-                           else [.response.body.keys[]? | select(.keyName == $desired.keyName)]
-                           end) as $keys |
-                          ($keys | length) == 1
-                          and $keys[0].keyName == $desired.keyName
-                          and ($keys[0].bucketIds | sort) == ($bucketIds | sort)
-                          and ($keys[0].capabilities | sort) == ($desired.capabilities | sort)
-                        )
-                      type: Format
               - type: CombineFromComposite
                 combine:
                   strategy: string
                   string:
-                    fmt: '{"accountId":"{{ b2-session:%s:account-id }}","bucketIds":["{{ b2-bucket:%s:bucket-id }}"],"capabilities":["deleteFiles","listBuckets","listFiles","readBuckets","readFiles","shareFiles","writeFiles"],"keyName":"%s"}'
+                    fmt: |-
+                      .response.statusCode == 200
+                      and (.payload.body as $desired |
+                        ["{{ %s-b2-bucket:%s:bucket-id }}"] as $bucketIds |
+                        (if .response.body.applicationKeyId
+                         then [.response.body]
+                         else [.response.body.keys[]? | select(.keyName == $desired.keyName)]
+                         end) as $keys |
+                        ($keys | length) == 1
+                        and $keys[0].keyName == $desired.keyName
+                        and ($keys[0].bucketIds | sort) == ($bucketIds | sort)
+                        and ($keys[0].capabilities | sort) == ($desired.capabilities | sort)
+                      )
                   variables:
+                    - fromFieldPath: metadata.name
                     - fromFieldPath: metadata.namespace
+                toFieldPath: spec.forProvider.expectedResponseCheck.logic
+              - type: CombineFromComposite
+                combine:
+                  strategy: string
+                  string:
+                    fmt: '{"accountId":"{{ %[1]s-b2-session:%[2]s:account-id }}","bucketIds":["{{ %[1]s-b2-bucket:%[2]s:bucket-id }}"],"capabilities":["deleteFiles","listBuckets","listFiles","readBuckets","readFiles","shareFiles","writeFiles"],"keyName":"%[3]s"}'
+                  variables:
+                    - fromFieldPath: metadata.name
                     - fromFieldPath: metadata.namespace
                     - fromFieldPath: spec.keyName
                 toFieldPath: spec.forProvider.payload.body
@@ -350,11 +423,30 @@ spec:
                 selector:
                   secret:
                     name: b2-application-key
-            patches: &push-patches
+            patches:
               - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-access-key-id"
+                      type: Format
+              - &push-namespace
+                type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
+              - &push-selector
+                type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.selector.secret.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-application-key"
+                      type: Format
+              - &push-item
+                type: FromCompositeFieldPath
                 fromFieldPath: spec.item
                 toFieldPath: spec.data[0].match.remoteRef.remoteKey
                 policy:
@@ -379,7 +471,18 @@ spec:
                 selector:
                   secret:
                     name: b2-application-key
-            patches: *push-patches
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-endpoint"
+                      type: Format
+              - *push-namespace
+              - *push-selector
+              - *push-item
           - name: onepassword-secret-access-key
             base:
               apiVersion: external-secrets.io/v1alpha1
@@ -400,4 +503,15 @@ spec:
                 selector:
                   secret:
                     name: b2-application-key
-            patches: *push-patches
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-b2-secret-access-key"
+                      type: Format
+              - *push-namespace
+              - *push-selector
+              - *push-item
