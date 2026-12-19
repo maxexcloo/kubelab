@@ -533,6 +533,15 @@ spec:
             name: Claude
             value: env.VIRTUAL_KEY_CLAUDE
             mcp_configs: *agent-mcp
+          - id: crush
+            name: Crush
+            value: env.VIRTUAL_KEY_CRUSH
+            mcp_configs: *agent-mcp
+            provider_configs:
+              - &local
+                provider: local
+                allowed_models: ["*"]
+                key_ids: ["*"]
           - id: karakeep
             name: Karakeep
             value: env.VIRTUAL_KEY_KARAKEEP
@@ -582,10 +591,7 @@ spec:
                 provider: deploy
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - &local
-                provider: local
-                allowed_models: ["*"]
-                key_ids: ["*"]
+              - *local
               # LibreChat's OpenAI image tools.
               - provider: local-images
                 allowed_models: ["*"]
