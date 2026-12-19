@@ -533,14 +533,18 @@ spec:
             name: Claude
             value: env.VIRTUAL_KEY_CLAUDE
             mcp_configs: *agent-mcp
-          - id: codex
-            name: Codex
-            value: env.VIRTUAL_KEY_CODEX
-            mcp_configs: *agent-mcp
-          - id: dsh
-            name: DeepSeek Harness
-            value: env.VIRTUAL_KEY_DSH
-            mcp_configs: *agent-mcp
+          - id: karakeep
+            name: Karakeep
+            value: env.VIRTUAL_KEY_KARAKEEP
+            provider_configs: &openrouter-auto
+              - &openrouter
+                provider: openrouter
+                key_ids: ["*"]
+                allowed_models: [openrouter/auto]
+          # LibreChat offers a section per provider.
+          - id: librechat
+            name: LibreChat
+            value: env.VIRTUAL_KEY_LIBRECHAT
             provider_configs:
               - &abliteration
                 provider: abliteration
@@ -562,6 +566,10 @@ spec:
                 provider: cliproxy-grok
                 allowed_models: ["*"]
                 key_ids: ["*"]
+              - &cliproxy-openai
+                provider: cliproxy-openai
+                allowed_models: ["*"]
+                key_ids: ["*"]
               - &cloud
                 provider: cloud
                 allowed_models: ["*"]
@@ -578,46 +586,6 @@ spec:
                 provider: local
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - &opencode-go
-                provider: opencode-go
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - &opencode-zen
-                provider: opencode-zen
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - &openrouter
-                provider: openrouter
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - &refuseless
-                provider: refuseless
-                allowed_models: ["*"]
-                key_ids: ["*"]
-          - id: karakeep
-            name: Karakeep
-            value: env.VIRTUAL_KEY_KARAKEEP
-            provider_configs: &openrouter-auto
-              - <<: *openrouter
-                allowed_models: [openrouter/auto]
-          # LibreChat offers a section per provider.
-          - id: librechat
-            name: LibreChat
-            value: env.VIRTUAL_KEY_LIBRECHAT
-            provider_configs:
-              - *abliteration
-              - *allmodels
-              - *cliproxy-anthropic
-              - *cliproxy-google
-              - *cliproxy-grok
-              - &cliproxy-openai
-                provider: cliproxy-openai
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - *cloud
-              - *deepseek
-              - *deploy
-              - *local
               # LibreChat's OpenAI image tools.
               - provider: local-images
                 allowed_models: ["*"]
@@ -626,8 +594,14 @@ spec:
                 provider: openai
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - *opencode-go
-              - *opencode-zen
+              - &opencode-go
+                provider: opencode-go
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &opencode-zen
+                provider: opencode-zen
+                allowed_models: ["*"]
+                key_ids: ["*"]
               - &openrouter-chat
                 <<: *openrouter
                 allowed_models:
@@ -640,13 +614,16 @@ spec:
                     z-ai/glm-5.3,
                     z-ai/glm-5.3-flash,
                   ]
-              - *refuseless
+              - &refuseless
+                provider: refuseless
+                allowed_models: ["*"]
+                key_ids: ["*"]
           - id: opencode
             name: OpenCode
             value: env.VIRTUAL_KEY_OPENCODE
             mcp_configs: *agent-mcp
-            # The desktop pickers omit these upstreams. Keep the models cloud routes require.
-            provider_configs: &desktop-models
+            # OpenCode omits these upstreams. Keep the models cloud routes require.
+            provider_configs:
               - *abliteration
               - *allmodels
               - *cliproxy-anthropic
@@ -708,11 +685,6 @@ spec:
             name: Papra
             value: env.VIRTUAL_KEY_PAPRA
             provider_configs: *openrouter-auto
-          - id: pi
-            name: Pi
-            value: env.VIRTUAL_KEY_PI
-            mcp_configs: *agent-mcp
-            provider_configs: *desktop-models
           - id: reactive-resume
             name: Reactive Resume
             value: env.VIRTUAL_KEY_REACTIVE_RESUME
