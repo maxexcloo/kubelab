@@ -204,33 +204,6 @@ spec:
           - name: private
             namespace: networking
         rules:
-          # Legacy Studio's short result links, now Studio shares (maxexcloo/studio#2043).
-          - &legacyResult
-            matches:
-              - path:
-                  type: RegularExpression
-                  value: ^/mcp/results/[A-Za-z0-9]{10}$
-            filters:
-              - type: ExtensionRef
-                extensionRef:
-                  group: traefik.io
-                  kind: Middleware
-                  name: studio-legacy-result
-            backendRefs:
-              - identifier: main
-          - &legacyPreview
-            matches:
-              - path:
-                  type: RegularExpression
-                  value: ^/mcp/results/[A-Za-z0-9]{10}\.jpg$
-            filters:
-              - type: ExtensionRef
-                extensionRef:
-                  group: traefik.io
-                  kind: Middleware
-                  name: studio-legacy-preview
-            backendRefs:
-              - identifier: main
           - backendRefs:
               - identifier: main
             filters:
@@ -260,8 +233,6 @@ spec:
           - name: public-tunnel
             namespace: networking
         rules:
-          - *legacyResult
-          - *legacyPreview
           - backendRefs:
               - identifier: main
             filters:
