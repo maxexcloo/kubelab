@@ -125,8 +125,6 @@ spec:
               env:
                 DB_HOSTNAME: immich-database-rw
                 DB_SSL_MODE: require
-                # The metrics exporter rejects every request when it binds to the default "::".
-                IMMICH_HOST: 0.0.0.0
                 IMMICH_TELEMETRY_INCLUDE: all
                 DB_PASSWORD:
                   valueFrom:

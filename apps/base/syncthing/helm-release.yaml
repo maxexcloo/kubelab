@@ -80,8 +80,12 @@ spec:
       data:
         existingClaim: data
         type: persistentVolumeClaim
-        globalMounts:
-          - path: /var/syncthing
+        advancedMounts:
+          main:
+            authentication:
+              - path: /var/syncthing
+            main:
+              - path: /var/syncthing
     route:
       private:
         annotations:

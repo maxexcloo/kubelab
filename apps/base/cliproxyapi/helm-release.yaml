@@ -47,12 +47,16 @@ spec:
       data:
         existingClaim: data
         type: persistentVolumeClaim
-        globalMounts:
-          - path: /data
+        advancedMounts:
+          main:
+            main:
+              - path: /data
       static:
         type: emptyDir
-        globalMounts:
-          - path: /CLIProxyAPI/static
+        advancedMounts:
+          main:
+            main:
+              - path: /CLIProxyAPI/static
     route:
       private:
         annotations:
