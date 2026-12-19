@@ -36,15 +36,6 @@ spec:
         enabled: true
         nodeSelector:
           node.excloo.dev/network: internal
-      metrics:
-        enabled:
-          - dns
-          - drop
-          - flow
-          - httpV2
-          - icmp
-          - port-distribution
-          - tcp
     ipam:
       mode: kubernetes
     # Cilium load-balances ClusterIPs itself; honour trafficDistribution such as

@@ -16,13 +16,11 @@ spec:
         namespace: flux-system
       version: 0.46.0
   values:
-    automountServiceAccountToken: true
     nodeSelector:
       node.excloo.dev/network: internal
     clusterRoleBinding:
       create: false
     config:
-      inCluster: true
       # OIDC signs in automatically; ?logout=true still offers Kubernetes token authentication.
       oidc:
         autoLogin: true
@@ -42,9 +40,6 @@ spec:
     securityContext:
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true
-      runAsGroup: 101
-      runAsNonRoot: true
-      runAsUser: 100
       capabilities:
         drop:
           - ALL

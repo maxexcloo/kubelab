@@ -15,13 +15,6 @@ spec:
         name: victoria-metrics
         namespace: flux-system
       version: 0.100.2
-  dependsOn:
-    - name: external-secrets
-      namespace: external-secrets
-    - name: local-path-provisioner
-      namespace: storage
-    - name: onepassword-connect
-      namespace: external-secrets
   install:
     crds: CreateReplace
   upgrade:
@@ -168,13 +161,9 @@ spec:
           check_for_updates: false
           reporting_enabled: false
         auth:
-          disable_login_form: false
           # Link password accounts to identities from the trusted Pocket ID provider.
           oauth_allow_insecure_email_lookup: true
-        auth.basic:
-          enabled: true
         auth.generic_oauth:
-          allow_sign_up: true
           api_url: https://${identity_host}/api/oidc/userinfo
           auth_url: https://${identity_host}/authorize
           auto_login: true
@@ -203,7 +192,6 @@ spec:
         node.excloo.dev/network: internal
       rbac:
         create: false
-        namespaced: true
       resources:
         limits:
           memory: 1Gi
@@ -221,7 +209,6 @@ spec:
           cronjobs,
           daemonsets,
           deployments,
-          endpoints,
           endpointslices,
           horizontalpodautoscalers,
           ingresses,
@@ -311,7 +298,6 @@ spec:
       enabled: true
       namespaceOverride: observability-node
       spec:
-        useStrictSecurity: true
         k8sCollector:
           enabled: true
         # Collect logs from dedicated nodes too.
@@ -328,7 +314,6 @@ spec:
       enabled: true
       spec:
         retentionPeriod: 7d
-        useStrictSecurity: true
         extraArgs:
           memory.allowedPercent: "40"
         nodeSelector:
@@ -349,7 +334,6 @@ spec:
       enabled: true
       spec:
         scrapeInterval: 60s
-        useStrictSecurity: true
         externalLabels:
           cluster: ${cluster_name}
         nodeSelector:
@@ -369,7 +353,6 @@ spec:
       enabled: true
       spec:
         retentionPeriod: 7d
-        useStrictSecurity: true
         nodeSelector:
           node.excloo.dev/network: internal
         resources:
