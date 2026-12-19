@@ -31,7 +31,7 @@ kube() {
   kubectl --kubeconfig /dev/null --cache-dir /tmp/kubectl "$@"
 }
 
-staged_secret=$(kube get secret immich-homepage-key -o json)
+staged_secret=$(kube get secret homepage-key -o json)
 staged_token=$(printf '%s' "$staged_secret" | jq -r '.data.token // "" | @base64d')
 if scoped_key "$staged_token"; then
   exit 0
@@ -68,4 +68,4 @@ printf 'header = "x-api-key: %s"\n' "$token" |
   immich --config - --fail --output /dev/null "$base/server/statistics"
 patch=$(printf '%s' "$token" | jq -Rs '{stringData: {token: .}}')
 printf '%s' "$patch" |
-  kube patch secret immich-homepage-key --type merge --patch-file /dev/stdin
+  kube patch secret homepage-key --type merge --patch-file /dev/stdin

@@ -16,7 +16,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: miniflux-homepage-key
+              app.kubernetes.io/name: homepage-key
       ports:
         - port: 8080
     - from:

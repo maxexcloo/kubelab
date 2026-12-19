@@ -7,7 +7,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: immich-homepage-key
+              app.kubernetes.io/name: homepage-key
         # The Immich MCP server calls the API.
         - namespaceSelector:
             matchLabels:

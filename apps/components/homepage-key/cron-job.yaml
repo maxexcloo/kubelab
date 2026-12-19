@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: application-homepage-key
+  name: homepage-key
 spec:
   concurrencyPolicy: Forbid
   failedJobsHistoryLimit: 1
@@ -14,10 +14,10 @@ spec:
       template:
         metadata:
           labels:
-            app.kubernetes.io/name: application-homepage-key
+            app.kubernetes.io/name: homepage-key
         spec:
           restartPolicy: Never
-          serviceAccountName: application-homepage-key
+          serviceAccountName: homepage-key
           containers:
             - name: publisher
               image: docker.io/alpine/k8s:1.37.4
@@ -48,6 +48,6 @@ spec:
           volumes:
             - name: script
               configMap:
-                name: application-homepage-key-script
+                name: homepage-key-script
             - name: temporary
               emptyDir: {}
