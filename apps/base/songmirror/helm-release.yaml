@@ -39,7 +39,7 @@ spec:
               PATH: /opt/spotdl/bin:/usr/local/bin:/usr/bin:/bin
               PYTHONPATH: /app
               SONGMIRROR_DOWNLOAD_DIR: /music
-              SONGMIRROR_PUBLIC_URL: https://app.invalid
+              SONGMIRROR_PUBLIC_URL: https://songmirror.excloo.com
               SPOTDL_CMD: /opt/spotdl/bin/python -m spotdl
               SPOTIFY_OAUTH_OPEN_BROWSER: "0"
               TZ: ${time_zone}

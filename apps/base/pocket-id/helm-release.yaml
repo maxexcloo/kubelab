@@ -17,7 +17,7 @@ spec:
               matchLabels:
                 cnpg.io/instanceRole: primary
             topologyKey: kubernetes.io/hostname
-    appUrl: https://app.invalid
+    appUrl: https://${identity_host}
     env:
       ALLOW_OWN_ACCOUNT_EDIT: "true"
       ANALYTICS_DISABLED: "true"

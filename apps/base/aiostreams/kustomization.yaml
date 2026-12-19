@@ -21,18 +21,6 @@ patches:
     target:
       kind: CronJob
       name: state-backup
-replacements:
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.values.route.private.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.BASE_URL
-        options:
-          delimiter: /
-          index: 2
 transformers:
   - ../../transformers/pocket-id-icon-private
   - ../../transformers/route-private

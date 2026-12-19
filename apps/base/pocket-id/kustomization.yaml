@@ -37,26 +37,8 @@ replacements:
       fieldPath: spec.hostnames.0
     targets:
       - select:
-          kind: HTTPRoute
-          name: pocket-id-private
-        fieldPaths:
-          - spec.hostnames.0
-      - select:
           kind: PrivateDNSRecord
         fieldPaths:
           - spec.hostname
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.appUrl
-        options: &host
-          delimiter: /
-          index: 2
-      - select:
-          kind: HTTPRoute
-          name: pocket-id
-        fieldPaths:
-          - metadata.annotations.[gethomepage.dev/href]
-        options: *host
 transformers:
   - ../../transformers/cluster-scoped

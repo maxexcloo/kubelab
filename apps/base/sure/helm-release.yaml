@@ -29,13 +29,13 @@ spec:
     rails:
       existingSecret: sure
       extraEnv:
-        APP_DOMAIN: app.invalid
+        APP_DOMAIN: budget.excloo.com
         AUTH_LOCAL_LOGIN_ENABLED: "false"
         DB_HOST: sure-database-rw
         MCP_USER_EMAIL: ${owner_email}
         OIDC_BUTTON_LABEL: Sign In With Pocket ID
         OIDC_ISSUER: https://${identity_host}
-        OIDC_REDIRECT_URI: https://app.invalid/auth/openid_connect/callback
+        OIDC_REDIRECT_URI: https://budget.excloo.com/auth/openid_connect/callback
         OPENAI_MODEL: local/qwen4-35b-a3b
         OPENAI_URI_BASE: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
         PGSSLMODE: require

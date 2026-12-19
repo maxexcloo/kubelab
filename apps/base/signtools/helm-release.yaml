@@ -79,7 +79,7 @@ spec:
                 memory: 128Mi
           oauth2-proxy:
             env:
-              OAUTH2_PROXY_REDIRECT_URL: https://app.invalid/oauth2/callback
+              OAUTH2_PROXY_REDIRECT_URL: https://apps.excloo.com/oauth2/callback
               # Over-the-air installs and the builder work without a browser session
               # (SignTools INSTALL.md, Reverse proxy); other app paths change state.
               OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/apps/[^/]+/(install|manifest|signed)$,^/files/,^/jobs(/|$)

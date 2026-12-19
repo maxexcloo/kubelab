@@ -21,20 +21,6 @@ patches:
     target:
       kind: HelmRelease
   - path: homepage-key.yaml
-replacements:
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.values.route.private.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.BASE_URL
-          - spec.values.controllers.main.containers.main.env.OAUTH2_REDIRECT_URL
-          - spec.values.route.private.annotations.[gethomepage.dev/widget.url]
-        options:
-          delimiter: /
-          index: 2
 transformers:
   - ../../transformers/pocket-id-icon-private
   - ../../transformers/route-private

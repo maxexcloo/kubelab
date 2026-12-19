@@ -47,7 +47,7 @@ spec:
                 - name: gpu
           oauth2-proxy:
             env:
-              OAUTH2_PROXY_REDIRECT_URL: https://app.invalid/oauth2/callback
+              OAUTH2_PROXY_REDIRECT_URL: https://radiance.${cluster_name}.excloo.dev/oauth2/callback
               UPSTREAM_AUTHORIZATION:
                 valueFrom:
                   secretKeyRef:

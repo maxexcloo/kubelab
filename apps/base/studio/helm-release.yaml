@@ -110,7 +110,7 @@ spec:
               REDLIB_DEFAULT_SUBSCRIPTIONS: ${reddit_subscriptions}
               REDLIB_DEFAULT_USE_HLS: "on"
               REDLIB_ENABLE_RSS: "on"
-              REDLIB_FULL_URL: https://redlib.invalid
+              REDLIB_FULL_URL: https://studio-redlib.${cluster_name}.excloo.dev
               REDLIB_REDDIT_COOKIE:
                 valueFrom:
                   secretKeyRef:
@@ -257,7 +257,7 @@ spec:
       auth:
         # The owner's Pocket ID user, who becomes administrator on sign-in while there is none.
         admin-subject: 2f781a4c-d2fd-4c1c-98bd-ff9269400341
-        client-id: client.invalid
+        client-id: studio
         client-secret-env: STUDIO_OIDC_CLIENT_SECRET
         issuer: https://${identity_host}
         mode: oidc
@@ -302,4 +302,4 @@ spec:
       server:
         host: 0.0.0.0
         port: 8787
-        public-url: https://app.invalid
+        public-url: https://studio.excloo.com

@@ -17,7 +17,7 @@ spec:
               AIOSTREAMS_OIDC_GROUP_PERMISSIONS: administrators=admin
               AIOSTREAMS_OIDC_ISSUER: https://${identity_host}
               AIOSTREAMS_OIDC_SCOPES: openid profile email groups
-              BASE_URL: https://app.invalid
+              BASE_URL: https://aiostreams.excloo.com
               DATABASE_URI: sqlite://./data/db.sqlite
               FEATURED_TEMPLATE_IDS: tamtaro.complete,Vidhin05.english-template
               FETCH_TRAKT_ALIASES: "true"

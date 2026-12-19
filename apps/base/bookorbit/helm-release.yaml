@@ -10,9 +10,9 @@ spec:
           main:
             env:
               APP_DATA_PATH: /data
-              APP_URL: https://app.invalid
+              APP_URL: https://books.excloo.com
               BOOK_DOCK_PATH: /books-drop
-              CLIENT_URL: https://app.invalid
+              CLIENT_URL: https://books.excloo.com
               LIBRARY_BROWSE_ROOT: /books
               PORT: "3000"
               TZ: ${time_zone}

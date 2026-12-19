@@ -12,7 +12,7 @@ spec:
               AUTH_REQUIRE_SIGNIN: "true"
               DATABASE_URI: sqlite://addon/data/db.sqlite
               ENABLE_CACHE_WARMING: "false"
-              HOST_NAME: https://app.invalid
+              HOST_NAME: https://aiometadata.excloo.com
               MAL_WARMUP_ENABLED: "false"
               OIDC_DEFAULT_PERMISSIONS: none
               OIDC_ENABLED: "true"
