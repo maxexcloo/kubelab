@@ -7,7 +7,7 @@ metadata:
     gateway.excloo.dev/private-dns: "true"
 spec:
   endpoints:
-    - dnsName: app.invalid
+    - dnsName: openspeedtest-neptune.${cluster_name}.excloo.dev
       recordTTL: 300
       recordType: CNAME
       targets:
