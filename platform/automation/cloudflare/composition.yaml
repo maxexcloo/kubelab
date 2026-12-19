@@ -71,6 +71,61 @@ spec:
                     string:
                       fmt: '{"zoneName":"%s"}'
                       type: Format
+          # Not found until a rule creates the zone's entrypoint ruleset.
+          - name: ruleset
+            base:
+              apiVersion: http.m.crossplane.io/v1alpha2
+              kind: Request
+              metadata:
+                name: cloudflare-ruleset
+              spec:
+                managementPolicies: [Observe]
+                forProvider:
+                  expectedResponseCheck:
+                    logic: .response.statusCode == 200 and .response.body.success == true
+                    type: CUSTOM
+                  headers:
+                    Content-Type: [application/json]
+                    User-Agent: [kubelab-crossplane/1.0]
+                  mappings:
+                    - action: OBSERVE
+                      url: .payload.baseUrl
+                  payload:
+                    baseUrl: https://pending.invalid
+                    body: "{}"
+                providerConfigRef:
+                  kind: ClusterProviderConfig
+                  name: cloudflare-waf
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-ruleset"
+                      type: Format
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: status.zone.result[0].id
+                toFieldPath: spec.forProvider.payload.baseUrl
+                policy:
+                  fromFieldPath: Required
+                transforms:
+                  - type: string
+                    string:
+                      fmt: https://api.cloudflare.com/client/v4/zones/%s/rulesets/phases/http_request_firewall_custom/entrypoint
+                      type: Format
+              - type: ToCompositeFieldPath
+                fromFieldPath: status.response.body
+                toFieldPath: status.ruleset
+                transforms:
+                  - type: convert
+                    convert:
+                      format: json
+                      toType: object
           - name: waf
             base:
               apiVersion: http.m.crossplane.io/v1alpha2
@@ -93,14 +148,21 @@ spec:
                       and (any(.response.body.result.rules[]?; .ref == $ref) | not)
                     type: CUSTOM
                   mappings:
+                    # The provider hides the observed rules from a create, so a create
+                    # never replaces them: it adds a ruleset, which Cloudflare rejects
+                    # when the phase has one, until the patches below know the ruleset
+                    # and append the rule to it.
                     - action: CREATE
                       body: |-
                         {
                           description: "Kubelab app WAF rules",
+                          kind: "zone",
+                          name: "default",
+                          phase: "http_request_firewall_custom",
                           rules: [.payload.body]
                         }
-                      method: PUT
-                      url: .payload.baseUrl
+                      method: POST
+                      url: .payload.baseUrl | sub("/phases/http_request_firewall_custom/entrypoint$"; "")
                     - action: OBSERVE
                       url: .payload.baseUrl
                     # Other rules share the zone's entrypoint, so only this rule is deleted.
@@ -181,6 +243,22 @@ spec:
                   - type: string
                     string:
                       fmt: https://api.cloudflare.com/client/v4/zones/%s/rulesets/phases/http_request_firewall_custom/entrypoint
+                      type: Format
+              - type: FromCompositeFieldPath
+                fromFieldPath: status.ruleset.result.id
+                toFieldPath: spec.forProvider.mappings[0].body
+                transforms:
+                  - type: string
+                    string:
+                      fmt: '"%s" as $ruleset | .payload.body'
+                      type: Format
+              - type: FromCompositeFieldPath
+                fromFieldPath: status.ruleset.result.id
+                toFieldPath: spec.forProvider.mappings[0].url
+                transforms:
+                  - type: string
+                    string:
+                      fmt: .payload.baseUrl | sub("phases/http_request_firewall_custom/entrypoint$"; "%s/rules")
                       type: Format
               - type: CombineFromComposite
                 combine:

@@ -455,6 +455,39 @@ class CloudflareZoneTests(unittest.TestCase):
                 )
                 self.assertEqual(result["rules"], [current, wanted])
 
+    def test_creation_appends_to_a_known_ruleset_and_never_replaces_one(self):
+        resource = composition_resource(
+            "platform/automation/cloudflare/composition.yaml", "waf", base=False
+        )
+        create = next(
+            mapping
+            for mapping in resource["base"]["spec"]["forProvider"]["mappings"]
+            if mapping["action"] == "CREATE"
+        )
+        # The provider leaves the response empty on a first create.
+        rulesets = "https://api.cloudflare.com/client/v4/zones/zone/rulesets"
+        rule = {"action": "block", "ref": "app"}
+        data = {
+            "payload": {
+                "baseUrl": f"{rulesets}/phases/http_request_firewall_custom/entrypoint",
+                "body": rule,
+            },
+            "response": {},
+        }
+        self.assertEqual(create["method"], "POST")
+        self.assertEqual(evaluate(create["url"], data), rulesets)
+        self.assertEqual(evaluate(create["body"], data)["rules"], [rule])
+        known = {
+            patch["toFieldPath"].rsplit(".", 1)[1]: patch["transforms"][0]["string"][
+                "fmt"
+            ]
+            % "ruleset"
+            for patch in resource["patches"]
+            if ".mappings[0]." in patch["toFieldPath"]
+        }
+        self.assertEqual(evaluate(known["url"], data), f"{rulesets}/ruleset/rules")
+        self.assertEqual(evaluate(known["body"], data), rule)
+
     def test_zone_lookup_requires_one_successful_matching_result(self):
         resource = composition_resource(
             "platform/automation/cloudflare/composition.yaml", "zone"
@@ -521,6 +554,33 @@ class B2ComparisonTests(unittest.TestCase):
                     self.assertFalse(evaluate(expression, data))
                     del rule[key]
 
+    def test_retention_hides_uploads_the_day_before_deletion(self):
+        parameters = composition_resource(
+            "platform/automation/b2/composition.yaml", "bucket"
+        )["spec"]["forProvider"]
+        mappings = {m["action"]: m["body"] for m in parameters["mappings"]}
+        logic = parameters["expectedResponseCheck"]["logic"]
+        for retention, hide in [(None, None), (14, 13)]:
+            body = {"accountId": "account", "bucketName": "bucket"}
+            data = {"payload": {"body": dict(body)}, "response": {"statusCode": 200}}
+            if retention:
+                data["payload"]["body"]["retentionDays"] = retention
+            with self.subTest(retention=retention):
+                self.assertEqual(evaluate(mappings["OBSERVE"], data), body)
+                created = evaluate(mappings["CREATE"], data)
+                self.assertNotIn("retentionDays", created)
+                self.assertEqual(
+                    created["lifecycleRules"][0]["daysFromUploadingToHiding"], hide
+                )
+                created["defaultServerSideEncryption"] = {
+                    "isClientAuthorizedToRead": True,
+                    "value": created["defaultServerSideEncryption"],
+                }
+                data["response"]["body"] = created
+                self.assertTrue(evaluate(logic, data))
+                data["payload"]["body"]["retentionDays"] = 30
+                self.assertFalse(evaluate(logic, data))
+
     @classmethod
     def setUpClass(cls):
         cls.resource = composition_resource(
@@ -531,9 +591,9 @@ class B2ComparisonTests(unittest.TestCase):
             for patch in cls.resource["patches"]
             if patch["toFieldPath"] == "spec.forProvider.expectedResponseCheck.logic"
         )
-        cls.expression = comparison["transforms"][0]["string"]["fmt"] % "beszel"
+        cls.expression = comparison["combine"]["string"]["fmt"] % ("app", "beszel")
         cls.expression = cls.expression.replace(
-            "{{ b2-bucket:beszel:bucket-id }}", "bucket-id"
+            "{{ app-b2-bucket:beszel:bucket-id }}", "bucket-id"
         )
 
     def setUp(self):
@@ -545,7 +605,9 @@ class B2ComparisonTests(unittest.TestCase):
         }
         self.data = {
             "payload": {
-                "body": dict(self.key, bucketIds=["{{ b2-bucket:beszel:bucket-id }}"])
+                "body": dict(
+                    self.key, bucketIds=["{{ app-b2-bucket:beszel:bucket-id }}"]
+                )
             },
             "response": {"statusCode": 200, "body": {"keys": [self.key]}},
         }
