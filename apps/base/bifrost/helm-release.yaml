@@ -537,24 +537,8 @@ spec:
             name: Crush
             value: env.VIRTUAL_KEY_CRUSH
             mcp_configs: *agent-mcp
-            provider_configs:
-              - &local
-                provider: local
-                allowed_models: ["*"]
-                key_ids: ["*"]
-          - id: karakeep
-            name: Karakeep
-            value: env.VIRTUAL_KEY_KARAKEEP
-            provider_configs: &openrouter-auto
-              - &openrouter
-                provider: openrouter
-                key_ids: ["*"]
-                allowed_models: [openrouter/auto]
-          # LibreChat offers a section per provider.
-          - id: librechat
-            name: LibreChat
-            value: env.VIRTUAL_KEY_LIBRECHAT
-            provider_configs:
+            # Crush and OpenCode omit these upstreams. Keep the models cloud routes require.
+            provider_configs: &agent-providers
               - &abliteration
                 provider: abliteration
                 allowed_models: ["*"]
@@ -575,22 +559,78 @@ spec:
                 provider: cliproxy-grok
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - &cliproxy-openai
-                provider: cliproxy-openai
-                allowed_models: ["*"]
-                key_ids: ["*"]
               - &cloud
                 provider: cloud
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - &deepseek
-                provider: deepseek
-                allowed_models: ["*"]
+              - provider: deepseek
+                allowed_models: [deepseek-flash]
                 key_ids: ["*"]
               - &deploy
                 provider: deploy
                 allowed_models: ["*"]
                 key_ids: ["*"]
+              - &local
+                provider: local
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - provider: opencode-go
+                allowed_models:
+                  [
+                    deepseek-v4.1-flash,
+                    glm-5.3,
+                    glm-5.3-flash,
+                    kimi-k3.1-pro,
+                    mimo-v2.6-flash,
+                    mimo-v2.6-pro,
+                  ]
+                key_ids: ["*"]
+              - provider: opencode-zen
+                allowed_models: [deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, kimi-k3.1-pro]
+                key_ids: ["*"]
+              - provider: openrouter
+                allowed_models:
+                  [
+                    deepseek/deepseek-v4.1-flash-1017,
+                    moonshotai/kimi-k3.1-pro,
+                    xiaomi/mimo-v2.6-flash,
+                    xiaomi/mimo-v2.6-pro,
+                    z-ai/glm-5.3,
+                    z-ai/glm-5.3-flash,
+                  ]
+                key_ids: ["*"]
+              - &refuseless
+                provider: refuseless
+                allowed_models: ["*"]
+                key_ids: ["*"]
+          - id: karakeep
+            name: Karakeep
+            value: env.VIRTUAL_KEY_KARAKEEP
+            provider_configs: &openrouter-auto
+              - &openrouter
+                provider: openrouter
+                key_ids: ["*"]
+                allowed_models: [openrouter/auto]
+          # LibreChat offers a section per provider.
+          - id: librechat
+            name: LibreChat
+            value: env.VIRTUAL_KEY_LIBRECHAT
+            provider_configs:
+              - *abliteration
+              - *allmodels
+              - *cliproxy-anthropic
+              - *cliproxy-google
+              - *cliproxy-grok
+              - &cliproxy-openai
+                provider: cliproxy-openai
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - *cloud
+              - &deepseek
+                provider: deepseek
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - *deploy
               - *local
               # LibreChat's OpenAI image tools.
               - provider: local-images
@@ -620,50 +660,12 @@ spec:
                     z-ai/glm-5.3,
                     z-ai/glm-5.3-flash,
                   ]
-              - &refuseless
-                provider: refuseless
-                allowed_models: ["*"]
-                key_ids: ["*"]
+              - *refuseless
           - id: opencode
             name: OpenCode
             value: env.VIRTUAL_KEY_OPENCODE
             mcp_configs: *agent-mcp
-            # OpenCode omits these upstreams. Keep the models cloud routes require.
-            provider_configs:
-              - *abliteration
-              - *allmodels
-              - *cliproxy-anthropic
-              - *cliproxy-google
-              - *cliproxy-grok
-              - *cloud
-              - <<: *deepseek
-                allowed_models: [deepseek-flash]
-              - *deploy
-              - *local
-              - <<: *opencode-go
-                allowed_models:
-                  [
-                    deepseek-v4.1-flash,
-                    glm-5.3,
-                    glm-5.3-flash,
-                    kimi-k3.1-pro,
-                    mimo-v2.6-flash,
-                    mimo-v2.6-pro,
-                  ]
-              - <<: *opencode-zen
-                allowed_models: [deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, kimi-k3.1-pro]
-              - &cloud-openrouter
-                <<: *openrouter
-                allowed_models:
-                  [
-                    deepseek/deepseek-v4.1-flash-1017,
-                    moonshotai/kimi-k3.1-pro,
-                    xiaomi/mimo-v2.6-flash,
-                    xiaomi/mimo-v2.6-pro,
-                    z-ai/glm-5.3,
-                    z-ai/glm-5.3-flash,
-                  ]
-              - *refuseless
+            provider_configs: *agent-providers
           # The owner's personal key for LibreChat's restricted MCP servers.
           - id: owner
             name: Owner
