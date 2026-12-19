@@ -379,6 +379,11 @@ spec:
                       remoteRef:
                         property: oidc-client-id
                         remoteKey: placeholder
+                    metadata:
+                      apiVersion: kubernetes.external-secrets.io/v1alpha1
+                      kind: PushSecretMetadata
+                      spec:
+                        tags: [Kubelab]
                 secretStoreRefs:
                   - kind: ClusterSecretStore
                     name: onepassword
@@ -403,3 +408,6 @@ spec:
               - type: FromCompositeFieldPath
                 fromFieldPath: spec.client.id
                 toFieldPath: spec.template.data[oidc-client-id]
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.itemTag
+                toFieldPath: spec.data[0].metadata.spec.tags[0]
