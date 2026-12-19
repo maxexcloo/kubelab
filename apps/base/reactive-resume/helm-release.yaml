@@ -96,7 +96,7 @@ spec:
                 port: 3000
       public:
         annotations:
-          external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Resume Builder
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
