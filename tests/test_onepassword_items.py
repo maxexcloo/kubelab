@@ -8,12 +8,12 @@ import io
 import re
 import unittest
 import urllib.error
-from pathlib import Path
 from unittest.mock import patch
 
+from support import CLUSTERS, ROOT, repository_resources
+
 ITEM_ID = r"^[a-z0-9]{26}$"
-REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
-RECONCILER_PATH = REPOSITORY_ROOT / "platform/secrets/onepassword-items/reconcile.py"
+RECONCILER_PATH = ROOT / "platform/secrets/onepassword-items/reconcile.py"
 SPEC = importlib.util.spec_from_file_location("onepassword_items", RECONCILER_PATH)
 RECONCILER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RECONCILER)
@@ -67,8 +67,6 @@ class ReconcilerTests(unittest.TestCase):
                     self.assertFalse(RECONCILER.kustomization_ready(resource))
 
     def test_all_managed_routes_reference_items_by_display_name(self):
-        from support import CLUSTERS, repository_resources
-
         resources = [
             resource
             for cluster in CLUSTERS

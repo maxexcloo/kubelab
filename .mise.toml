@@ -58,13 +58,9 @@ arg "[application]" help="HelmRelease name, or namespace/name"
 # Development
 [tasks.check]
 depends = [
-  "check:actions",
-  "check:mise",
-  "check:oxfmt",
+  "check:base",
   "check:python",
   "check:shell",
-  "check:updates",
-  "check:whitespace",
   "hooks:check",
   "test:python",
 ]

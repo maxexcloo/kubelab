@@ -6,9 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from support import read_resources
-
-ROOT = Path(__file__).resolve().parent.parent
+from support import ROOT, read_resources
 
 
 class ServiceInventoryTests(unittest.TestCase):

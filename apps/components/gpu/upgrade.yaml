@@ -1,7 +1,0 @@
-# GPU images take many GiB to pull before each upgrade (../prepull).
-apiVersion: helm.toolkit.fluxcd.io/v2
-kind: HelmRelease
-metadata:
-  name: _
-spec:
-  timeout: 30m
