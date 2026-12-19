@@ -20,167 +20,11 @@ ENDPOINT_RE = re.compile(
 REMOTE_ROUTES_URL_TEMPLATE = (
     "https://homepage.{cluster}.excloo.dev/dashboard/routes.json"
 )
-YAML_PLAIN_RE = re.compile(r"^[A-Za-z0-9_./:-][A-Za-z0-9_./:@ +-]*$")
-YAML_RESERVED = {"true", "false", "null", "yes", "no", "on", "off", "~"}
 
 
-def _parse_scalar(text):
-    value = text.strip()
-    if not value or value in {"null", "~"}:
-        return None
-    if value == "true":
-        return True
-    if value == "false":
-        return False
-    if (value.startswith('"') and value.endswith('"')) or (
-        value.startswith("'") and value.endswith("'")
-    ):
-        if value[0] == '"':
-            return json.loads(value)
-        return value[1:-1].replace("''", "'")
-    try:
-        return int(value)
-    except ValueError:
-        pass
-    try:
-        return float(value)
-    except ValueError:
-        return value
-
-
-def load_simple_yaml(text):
-    """Parse the small subset of YAML used by Homepage source configs."""
-    tokens = []
-    for raw in text.splitlines():
-        stripped = raw.lstrip(" ")
-        if not stripped or stripped.startswith("#"):
-            continue
-        indent = len(raw) - len(stripped)
-        tokens.append((indent, stripped))
-
-    def parse_block(index, min_indent):
-        if index >= len(tokens):
-            return None, index
-        indent, line = tokens[index]
-        if line.startswith("- ") or line == "-":
-            items = []
-            while index < len(tokens) and tokens[index][0] == indent:
-                _, cur = tokens[index]
-                if not (cur.startswith("- ") or cur == "-"):
-                    break
-                rest = cur[2:].strip() if cur.startswith("- ") else ""
-                index += 1
-                if not rest:
-                    item, index = parse_block(index, indent + 1)
-                    items.append(item)
-                elif ":" in rest and not rest.startswith(('"', "'")):
-                    key, _, val = rest.partition(":")
-                    entry = {}
-                    val = val.strip()
-                    if val:
-                        entry[key.strip()] = _parse_scalar(val)
-                    elif index < len(tokens) and tokens[index][0] > indent:
-                        entry[key.strip()], index = parse_block(index, indent + 1)
-                    else:
-                        entry[key.strip()] = None
-                    if index < len(tokens) and tokens[index][0] > indent:
-                        extra, index = parse_block(index, indent + 1)
-                        if isinstance(extra, dict):
-                            entry.update(extra)
-                    items.append(entry)
-                else:
-                    items.append(_parse_scalar(rest))
-            return items, index
-
-        mapping = {}
-        while index < len(tokens) and tokens[index][0] == indent:
-            _, cur = tokens[index]
-            if cur.startswith("- "):
-                break
-            key, _, val = cur.partition(":")
-            key = key.strip()
-            val = val.strip()
-            index += 1
-            if val:
-                mapping[key] = _parse_scalar(val)
-            elif index < len(tokens) and tokens[index][0] > indent:
-                mapping[key], index = parse_block(index, indent + 1)
-            else:
-                mapping[key] = None
-        return mapping, index
-
-    data, _ = parse_block(0, 0)
-    return data
-
-
-def _format_scalar(value):
-    if value is None:
-        return "null"
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, (int, float)):
-        return repr(value)
-    text = str(value)
-    if (
-        text
-        and text.lower() not in YAML_RESERVED
-        and YAML_PLAIN_RE.match(text)
-        and ": " not in text
-        and not text.endswith(":")
-        and not text.startswith(("-", " ", "#"))
-    ):
-        try:
-            float(text)
-        except ValueError:
-            return text
-    return json.dumps(text, ensure_ascii=False)
-
-
-def dump_yaml(value, indent=0):
-    """Serialize Python structures to clean YAML."""
-    prefix = " " * indent
-    if isinstance(value, dict):
-        if not value:
-            return "{}"
-        lines = []
-        for key, item in value.items():
-            key_text = _format_scalar(str(key))
-            if isinstance(item, (dict, list)) and item:
-                lines.append(f"{prefix}{key_text}:")
-                lines.append(dump_yaml(item, indent + 2))
-            else:
-                scalar = (
-                    "{}"
-                    if isinstance(item, dict)
-                    else "[]"
-                    if isinstance(item, list)
-                    else _format_scalar(item)
-                )
-                lines.append(f"{prefix}{key_text}: {scalar}")
-        return "\n".join(lines)
-    if isinstance(value, list):
-        if not value:
-            return "[]"
-        lines = []
-        for item in value:
-            if isinstance(item, dict) and item:
-                rendered = dump_yaml(item, indent + 2).splitlines()
-                lines.append(f"{prefix}- {rendered[0].lstrip()}")
-                lines.extend(rendered[1:])
-            elif isinstance(item, list) and item:
-                lines.append(f"{prefix}-")
-                lines.append(dump_yaml(item, indent + 2))
-            else:
-                scalar = (
-                    "{}"
-                    if isinstance(item, dict)
-                    else "[]"
-                    if isinstance(item, list)
-                    else _format_scalar(item)
-                )
-                lines.append(f"{prefix}- {scalar}")
-        return "\n".join(lines)
-    return f"{prefix}{_format_scalar(value)}"
+def to_json(value):
+    # Homepage reads its .yaml files as YAML, which includes JSON.
+    return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 
 def set_nested(target, path, value):
@@ -864,13 +708,13 @@ def render_dashboard(source_dir, output_dir, publish_dir):
     ) + build_provider_widgets(inventory)
 
     source = Path(source_dir)
-    widgets = load_simple_yaml((source / "widgets.yaml").read_text("utf-8"))
+    widgets = json.loads((source / "widgets.json").read_text("utf-8"))
     for widget in widgets:
         if isinstance(widget, dict) and "kubernetes" in widget:
             widget["kubernetes"]["cluster"]["label"] = cluster
     widgets = resolve_endpoints(widgets, inventory, infra)
 
-    base_settings = load_simple_yaml((source / "settings.yaml").read_text("utf-8"))
+    base_settings = json.loads((source / "settings.json").read_text("utf-8"))
     settings = build_settings(base_settings, services)
 
     custom_css = (
@@ -883,10 +727,10 @@ def render_dashboard(source_dir, output_dir, publish_dir):
         "custom.js": (source / "custom.js").read_bytes(),
         "docker.yaml": (source / "docker.yaml").read_bytes(),
         "kubernetes.yaml": (source / "kubernetes.yaml").read_bytes(),
-        "widgets.yaml": (dump_yaml(widgets) + "\n").encode("utf-8"),
+        "widgets.yaml": to_json(widgets).encode("utf-8"),
         "bookmarks.yaml": b"[]\n",
-        "services.yaml": (dump_yaml(services) + "\n").encode("utf-8"),
-        "settings.yaml": (dump_yaml(settings) + "\n").encode("utf-8"),
+        "services.yaml": to_json(services).encode("utf-8"),
+        "settings.yaml": to_json(settings).encode("utf-8"),
     }
     routes_json = (json.dumps(local_routes, ensure_ascii=False) + "\n").encode("utf-8")
 
@@ -949,7 +793,7 @@ def render_services_only(output_path, inventory_path):
     infra = json.loads(Path(infra_file).read_text("utf-8"))
     beszel_routes = json.loads(Path(beszel_file).read_text("utf-8"))
     services = build_machine_services(inventory, infra, beszel_routes)
-    Path(output_path).write_text(dump_yaml(services) + "\n", encoding="utf-8")
+    Path(output_path).write_text(to_json(services), encoding="utf-8")
 
 
 def main(argv):
