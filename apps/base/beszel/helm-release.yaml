@@ -10,6 +10,7 @@ spec:
           main:
             env:
               APP_URL: https://app.invalid
+              BESZEL_HUB_MCP: "true"
               TZ: ${time_zone}
               USER_CREATION: "true"
             envFrom:
