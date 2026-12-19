@@ -54,9 +54,6 @@ spec:
           type: RuntimeDefault
     immich:
       configuration:
-        job:
-          thumbnailGeneration:
-            concurrency: 1
         newVersionCheck:
           enabled: false
         notifications:
