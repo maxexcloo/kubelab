@@ -67,6 +67,13 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: vmagent
+        # Studio reads the cloud metrics for its Performance settings.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: studio
       ports:
         - port: 4180
   podSelector:
