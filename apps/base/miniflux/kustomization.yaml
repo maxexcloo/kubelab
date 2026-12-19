@@ -11,7 +11,6 @@ components:
   - ../../../platform/databases/postgres-minimal
   - ../../components/application
   - ../../components/default-deny
-  - ../../components/homepage-key
   - ../../components/database-colocation
   - ../../components/database-readiness
   - ../../../platform/backups/credentials
@@ -20,11 +19,6 @@ patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-  - path: homepage-key.yaml
 transformers:
   - ../../transformers/pocket-id-icon-private
   - ../../transformers/route-private
-configMapGenerator:
-  - name: homepage-key-script
-    files:
-      - publish_homepage_key.sh

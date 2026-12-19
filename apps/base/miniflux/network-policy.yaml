@@ -14,12 +14,6 @@ spec:
       ports:
         - port: 8080
     - from:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: homepage-key
-      ports:
-        - port: 8080
-    - from:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: observability
