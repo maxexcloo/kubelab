@@ -60,6 +60,7 @@ spec:
                         - missingFieldStrategy: preserve
                           responseJQ: .body.token
                           secretKey: api-key
+                      # Keys are named by namespace, so its ResendKeys share one key and Secret.
                       secretRef:
                         name: resend-api-key
                         namespace: default
@@ -68,6 +69,14 @@ spec:
                   kind: ClusterProviderConfig
                   name: resend
             patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-api-key"
+                      type: Format
               - type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: metadata.namespace
@@ -107,6 +116,14 @@ spec:
                   secret:
                     name: resend-api-key
             patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-api-key"
+                      type: Format
               - type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: metadata.namespace
