@@ -19,7 +19,6 @@ spec:
             topologyKey: kubernetes.io/hostname
     appUrl: https://${identity_host}
     env:
-      ALLOW_OWN_ACCOUNT_EDIT: "true"
       ANALYTICS_DISABLED: "true"
       APP_NAME: Excloo ID
       # PocketIDClient compositions create each client's secret.
@@ -28,7 +27,6 @@ spec:
       # The Prometheus exporter listens on localhost:9464 unless told otherwise.
       OTEL_EXPORTER_PROMETHEUS_HOST: 0.0.0.0
       OTEL_METRICS_EXPORTER: prometheus
-      REQUIRE_USER_EMAIL: "true"
       # One year in minutes, the most Pocket ID allows.
       SESSION_DURATION: "525600"
       SMTP_ENABLED: "true"
@@ -39,11 +37,11 @@ spec:
       SMTP_USER: resend
       UI_CONFIG_DISABLED: "true"
       VERSION_CHECK_DISABLED: "true"
-      WEBAUTHN_ALLOW_SYNCED_PASSKEYS: "true"
-      WEBAUTHN_USER_VERIFICATION: required
     existingSecret: pocket-id
     nodeSelector:
       node.excloo.dev/network: internal
+    # A second replica would share the database primary's node; rollouts still surge.
+    replicaCount: 1
     resources:
       limits:
         memory: 512Mi
