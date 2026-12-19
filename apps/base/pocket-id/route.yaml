@@ -7,7 +7,7 @@ metadata:
     gethomepage.dev/description: OIDC Provider
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Infrastructure
-    gethomepage.dev/href: https://app.invalid
+    gethomepage.dev/href: https://${identity_host}
     gethomepage.dev/icon: sh-pocket-id
     gethomepage.dev/name: &title Pocket ID
     monitoring.excloo.dev/enabled: "true"
@@ -34,7 +34,7 @@ metadata:
     app.kubernetes.io/name: pocket-id
 spec:
   hostnames:
-    - app.invalid
+    - ${identity_host}
     - pocket-id.${cluster_name}.excloo.dev
   parentRefs:
     - name: private

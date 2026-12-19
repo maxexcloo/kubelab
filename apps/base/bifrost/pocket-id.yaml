@@ -5,9 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://app.invalid/oauth2-proxy/callback
+      - https://bifrost.excloo.com/oauth2-proxy/callback
+    icon: https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp
     id: bifrost
-    launchURL: https://app.invalid
+    launchURL: https://bifrost.excloo.com
     name: Bifrost
     notes: AI Gateway
     pkceEnabled: true
