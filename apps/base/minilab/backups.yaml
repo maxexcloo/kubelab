@@ -1,6 +1,5 @@
 # Minilab apps back up to their own bucket. The B2 key's PushSecrets create the
-# "Minilab: Backups" item, which Minilab ExternalSecrets may read; Minilab
-# declares the item's restic password.
+# "Minilab: Backups" item, which Minilab ExternalSecrets may read.
 apiVersion: v1
 kind: Secret
 metadata:
