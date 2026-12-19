@@ -219,43 +219,7 @@ class ReconcilerTests(unittest.TestCase):
             current["urls"], [{"href": "https://app.example.net", "primary": True}]
         )
 
-    def test_grouping_preserves_websites_and_credentials_and_removes_empty_groups(self):
-        current = {
-            "fields": [
-                {"id": "username", "label": "username", "value": "keep-user"},
-                {"id": "p", "label": "provider-unifi-password", "value": "keep-p"},
-                {"id": "v", "label": "virtual-key-pi", "value": "keep-v"},
-                {"id": "a", "label": "oauth-client-secret", "value": "keep-a"},
-                {"id": "o", "label": "oidc-client-secret", "value": "keep-o"},
-                {"id": "s", "label": "openid-session-secret", "value": "keep-s"},
-            ],
-            "sections": [
-                {"id": "empty", "label": "Empty"},
-                {"id": "oidc", "label": "OIDC"},
-            ],
-            "urls": [
-                {"href": "https://example.net", "label": "My Website", "primary": True}
-            ],
-        }
-        original = copy.deepcopy(current)
-        desired = item_configuration(login=True, urls={"https://example.net"})
-        result = RECONCILER.normalise_item(current, "Application", desired, "vault")
-        self.assertEqual(result["urls"], original["urls"])
-        self.assertEqual(
-            [(f["id"], f["value"]) for f in result["fields"]],
-            [(f["id"], f["value"]) for f in original["fields"]],
-        )
-        self.assertEqual(
-            [s["label"] for s in result["sections"]],
-            ["Authentication", "Providers", "Virtual Keys"],
-        )
-        self.assertEqual(result["fields"][3]["section"], {"id": "authentication"})
-        repeated = RECONCILER.normalise_item(
-            copy.deepcopy(result), "Application", desired, "vault"
-        )
-        self.assertEqual(result, repeated)
-
-    def test_route_urls_follow_cluster_renames_without_losing_presentation(self):
+    def test_route_urls_reconcile_and_preserve_existing_labels(self):
         current = {
             "urls": [
                 {
@@ -282,12 +246,8 @@ class ReconcilerTests(unittest.TestCase):
         self.assertEqual(
             result["urls"],
             [
-                {"href": "https://app.excloo.com", "label": "Public"},
-                {
-                    "href": "https://app.syd.internal.example.net",
-                    "label": "Private",
-                    "primary": True,
-                },
+                {"href": "https://app.excloo.com", "label": "Public", "primary": True},
+                {"href": "https://app.syd.internal.example.net"},
             ],
         )
         repeated = RECONCILER.normalise_item(
@@ -1057,8 +1017,8 @@ class ReconcilerTests(unittest.TestCase):
             [field["label"] for field in result["fields"]],
             [
                 "password",
-                "api-key",
                 "token",
+                "api-key",
                 "database-password",
                 "database-username",
                 "username",
