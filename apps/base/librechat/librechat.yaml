@@ -131,6 +131,14 @@ endpoints:
           prompt: 0.14
           completion: 0.28
           context: *context
+        cloud/muse-glimmer:
+          prompt: 0.3
+          completion: 1.2
+          context: *context
+        cloud/muse-spark:
+          prompt: 1.25
+          completion: 4.25
+          context: *context
         local/:
           prompt: 0
           completion: 0
