@@ -1,7 +1,0 @@
-[[models]]
-name = "openrouter/deepseek/deepseek-v4.1-flash-1017"
-provider = "openai"
-max_context_size = 1048576
-max_return_tokens = 8192
-input_1m_tokens_cost = 0.045
-output_1m_tokens_cost = 0.25

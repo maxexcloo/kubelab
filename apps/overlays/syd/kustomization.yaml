@@ -10,7 +10,6 @@ resources:
   - ../../base/bifrost
   - ../../base/bookorbit
   - ../../base/cliproxyapi
-  - ../../base/feeds-fun
   - ../../base/home-assistant
   - ../../base/home-assistant-mcp
   - ../../base/homepage
