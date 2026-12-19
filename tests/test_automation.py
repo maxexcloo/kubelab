@@ -5,11 +5,8 @@ import json
 import re
 import subprocess
 import unittest
-from pathlib import Path
 
-from support import CLUSTERS, read_resources, repository_resources
-
-ROOT = Path(__file__).resolve().parent.parent
+from support import CLUSTERS, ROOT, read_resources, repository_resources
 
 
 def composition_resource(path, name, *, base=True):
