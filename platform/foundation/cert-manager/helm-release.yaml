@@ -15,10 +15,6 @@ spec:
         name: jetstack
         namespace: flux-system
       version: v1.22.0
-  install:
-    crds: CreateReplace
-  upgrade:
-    crds: CreateReplace
   values:
     dns01RecursiveNameservers: 1.1.1.1:53,1.0.0.1:53
     dns01RecursiveNameserversOnly: true
@@ -33,11 +29,6 @@ spec:
         requests:
           cpu: 10m
           memory: 128Mi
-    config:
-      apiVersion: controller.config.cert-manager.io/v1alpha1
-      kind: ControllerConfiguration
-      gatewayAPI:
-        enabled: true
     crds:
       enabled: true
       keep: true
