@@ -18,52 +18,25 @@ spec:
             app.kubernetes.io/name: etcd-backup
         spec:
           automountServiceAccountToken: false
-          # The Talos API snapshots etcd on the node it is addressed to.
           nodeSelector:
-            node-role.kubernetes.io/control-plane: ""
+            node.excloo.dev/network: internal
           restartPolicy: Never
           serviceAccountName: default
-          initContainers:
-            - name: snapshot
-              image: ghcr.io/siderolabs/talosctl:v1.14.8
-              args: [etcd, snapshot, /snapshot/etcd.db, --nodes, $(HOST_IP)]
-              env:
-                - name: HOST_IP
-                  valueFrom:
-                    fieldRef:
-                      fieldPath: status.hostIP
-              volumeMounts:
-                - name: snapshot
-                  mountPath: /snapshot
-                - name: talos
-                  mountPath: /var/run/secrets/talos.dev
-                  readOnly: true
-              securityContext: &container-security
-                allowPrivilegeEscalation: false
-                capabilities:
-                  drop:
-                    - ALL
-                readOnlyRootFilesystem: true
           containers:
             - name: backup
-              image: docker.io/restic/restic:0.20.0
-              command: [/bin/sh, /scripts/backup.sh]
+              image: ghcr.io/siderolabs/talos-backup:v0.1.0
+              # Snapshots are written to the working directory before upload.
+              workingDir: /snapshot
               env:
-                - name: AWS_DEFAULT_REGION
-                  value: us-east-1
-                - name: HOME
-                  value: /tmp
-                - name: POD_NAMESPACE
-                  valueFrom:
-                    fieldRef:
-                      fieldPath: metadata.namespace
-                - name: BACKUP_HOST
-                  value: ${cluster_name}/$(POD_NAMESPACE)
-                - name: RESTIC_REPOSITORY
-                  value: s3:${backup_endpoint}/${backup_bucket}/files/$(POD_NAMESPACE)
+                - name: BUCKET
+                  value: excloo-${cluster_name}-etcd-backup
+                - name: CLUSTER_NAME
+                  value: ${cluster_name}
+                - name: ENABLE_COMPRESSION
+                  value: "true"
               envFrom:
                 - secretRef:
-                    name: backup-credentials
+                    name: etcd-backup-storage
               resources:
                 requests:
                   cpu: 50m
@@ -72,27 +45,24 @@ spec:
                   cpu: "1"
                   memory: 1Gi
               volumeMounts:
-                - name: script
-                  mountPath: /scripts
-                  readOnly: true
                 - name: snapshot
                   mountPath: /snapshot
+                - name: talos
+                  mountPath: /var/run/secrets/talos.dev
                   readOnly: true
-                - name: tmp
-                  mountPath: /tmp
-              securityContext: *container-security
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
           volumes:
-            - name: script
-              configMap:
-                name: etcd-backup
             - name: snapshot
               emptyDir:
                 sizeLimit: 4Gi
             - name: talos
               secret:
                 secretName: etcd-backup
-            - name: tmp
-              emptyDir: {}
           securityContext:
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch

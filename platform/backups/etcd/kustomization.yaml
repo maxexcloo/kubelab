@@ -3,11 +3,6 @@ kind: Kustomization
 namespace: etcd-backup
 resources:
   - cron-job.yaml
+  - external-secrets.yaml
   - namespace.yaml
   - service-account.yaml
-components:
-  - ../credentials
-configMapGenerator:
-  - name: etcd-backup
-    files:
-      - backup.sh
