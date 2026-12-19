@@ -1,9 +1,8 @@
 """Exercise Homepage's published endpoint contract without live inventory."""
 
+import importlib.util
 import json
-import os
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,20 +10,17 @@ from pathlib import Path
 from homepage_support import APP, HOMELAB, INFRASTRUCTURE
 from support import read_yaml
 
+SPEC = importlib.util.spec_from_file_location(
+    "render_dashboard", APP / "render_dashboard.py"
+)
+RENDER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(RENDER)
+
 
 def resolve(document, homelab=HOMELAB, infrastructure=INFRASTRUCTURE):
-    return subprocess.run(
-        ["yq", "-o=json", "--from-file", str(APP / "resolve_endpoints.yq"), "-"],
-        input=json.dumps(document),
-        capture_output=True,
-        text=True,
-        env=os.environ
-        | {
-            "INVENTORY": str(homelab / "inventory.json"),
-            "INFRASTRUCTURE": str(infrastructure),
-        },
-        check=False,
-    )
+    inventory = json.loads((homelab / "inventory.json").read_text("utf-8"))
+    infra = json.loads(Path(infrastructure).read_text("utf-8"))
+    return RENDER.resolve_endpoints(document, inventory, infra)
 
 
 class HomepageEndpointsTests(unittest.TestCase):
@@ -35,13 +31,8 @@ class HomepageEndpointsTests(unittest.TestCase):
         self.homelab = self.directory / "homelab"
         shutil.copytree(HOMELAB, self.homelab)
 
-    def resolved(self, document, **arguments):
-        result = resolve(document, **arguments)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return json.loads(result.stdout)
-
     def test_references_use_published_urls_and_preserve_paths_and_secrets(self):
-        result = self.resolved(
+        result = resolve(
             {
                 "href": "homelab://mbk/saturn/management",
                 "widget": {
@@ -63,7 +54,7 @@ class HomepageEndpointsTests(unittest.TestCase):
     def test_published_hosts_apply_only_to_http_without_service_hostnames(self):
         published = self.directory / "infrastructure.json"
         published.write_text(json.dumps({"hosts": {"saturn": "100.64.0.9"}}))
-        result = self.resolved(
+        result = resolve(
             {
                 "http": "homelab://mbk/saturn/netboot",
                 "https": "homelab://mbk/saturn/management/path",
@@ -78,7 +69,7 @@ class HomepageEndpointsTests(unittest.TestCase):
             hostname="studio.example.com", url="http://studio.example.com/files/"
         )
         path.write_text(json.dumps(inventory))
-        result = self.resolved(
+        result = resolve(
             {"href": "homelab://mbk/saturn/netboot/api"},
             homelab=self.homelab,
             infrastructure=published,
@@ -95,7 +86,7 @@ class HomepageEndpointsTests(unittest.TestCase):
         )
         path.write_text(json.dumps(inventory))
         self.assertEqual(
-            self.resolved(
+            resolve(
                 {"href": "homelab://mbk/saturn/management/api"}, homelab=self.homelab
             )["href"],
             "https://storage.mbk.example.net:8444/files/api",
@@ -107,10 +98,13 @@ class HomepageEndpointsTests(unittest.TestCase):
             "homelab://mbk/saturn/missing",
             "homelab://wrong/saturn/management",
         ]:
-            with self.subTest(reference=reference):
-                result = resolve({"href": reference})
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("Missing or invalid endpoint reference", result.stderr)
+            with (
+                self.subTest(reference=reference),
+                self.assertRaisesRegex(
+                    ValueError, "Missing or invalid endpoint reference"
+                ),
+            ):
+                resolve({"href": reference})
 
 
 if __name__ == "__main__":

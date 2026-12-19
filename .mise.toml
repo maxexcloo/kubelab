@@ -79,7 +79,7 @@ if [ -z "$inventory" ]; then
 fi
 HOMELAB_INFRASTRUCTURE_FILE=tests/fixtures/homepage/infrastructure.json \
   HOMEPAGE_BESZEL_ROUTES=tests/fixtures/homepage/beszel-routes.json \
-  sh apps/base/homepage/render_services.sh "$temporary_directory/services.yaml" "$inventory"
+  python3 apps/base/homepage/render_dashboard.py --services "$temporary_directory/services.yaml" "$inventory"
 '''
 
 # Setup

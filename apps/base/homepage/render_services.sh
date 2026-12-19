@@ -1,19 +1,4 @@
 #!/bin/sh
 set -eu
-
-# Render only non-secret Homelab endpoint references; Homepage owns widget secrets.
-output=${1:?Usage: render_services.sh output inventory-file}
-inventory=${2:?Usage: render_services.sh output inventory-file}
-: "${HOMELAB_INFRASTRUCTURE_FILE:?HOMELAB_INFRASTRUCTURE_FILE is required}"
-: "${HOMEPAGE_BESZEL_ROUTES:?HOMEPAGE_BESZEL_ROUTES is required}"
-temporary_directory=$(mktemp -d)
-trap 'rm -fr "$temporary_directory"' EXIT
-
-script_directory=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-BESZEL_ROUTES="$HOMEPAGE_BESZEL_ROUTES" INFRASTRUCTURE="$HOMELAB_INFRASTRUCTURE_FILE" \
-  yq --from-file "$script_directory/machine_widgets.yq" \
-  "$inventory" > "$temporary_directory/machines.yaml"
-# Resolve inventory references in one pass, including nested widget URLs.
-INVENTORY="$inventory" INFRASTRUCTURE="$HOMELAB_INFRASTRUCTURE_FILE" \
-  yq --from-file "$script_directory/resolve_endpoints.yq" \
-  "$temporary_directory/machines.yaml" > "$output"
+# Kept as a thin entrypoint for homelab's check:kubelab until it switches to render_dashboard.py.
+exec python3 "$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)/render_dashboard.py" --services "$@"
