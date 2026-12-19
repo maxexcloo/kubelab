@@ -4,7 +4,6 @@ namespace: studio
 resources:
   - cloudflare-access.yaml
   - external-secrets.yaml
-  - middleware.yaml
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
