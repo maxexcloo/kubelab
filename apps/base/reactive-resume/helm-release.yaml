@@ -12,7 +12,7 @@ spec:
               AI_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
               AI_MODEL: openrouter/openrouter/auto
               AI_PROVIDER: openai-compatible
-              APP_URL: https://app.invalid
+              APP_URL: https://resume.excloo.com
               # Accounts come from Pocket ID; this also closes password sign-ups.
               FLAG_DISABLE_EMAIL_AUTH: "true"
               OAUTH_DISCOVERY_URL: https://${identity_host}/.well-known/openid-configuration

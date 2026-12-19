@@ -19,38 +19,6 @@ patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-replacements:
-  - source:
-      kind: PocketIDClient
-      fieldPath: spec.client.id
-    targets:
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.studio.auth.client-id
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.values.route.public.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.studio.server.public-url
-        options:
-          delimiter: /
-          index: 2
-  - source:
-      kind: HTTPRoute
-      name: studio-redlib-private
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.controllers.redlib.containers.main.env.REDLIB_FULL_URL
-        options:
-          delimiter: /
-          index: 2
 transformers:
   - ../../transformers/pocket-id-icon-public
   - ../../transformers/route-public

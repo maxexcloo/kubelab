@@ -21,18 +21,6 @@ patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-replacements:
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.values.route.private.hostnames.0
-    targets:
-      - select:
-          kind: HelmRelease
-        fieldPaths:
-          - spec.values.controllers.main.containers.main.env.HOST_NAME
-        options:
-          delimiter: /
-          index: 2
 transformers:
   - ../../transformers/pocket-id-icon-private
   - ../../transformers/route-private

@@ -11,7 +11,7 @@ spec:
             env:
               AI_DEFAULT_MODEL: openai://openrouter/openrouter/auto
               AI_IS_ENABLED: "true"
-              APP_BASE_URL: https://app.invalid
+              APP_BASE_URL: https://docs.excloo.com
               AUTH_PROVIDERS_EMAIL_IS_ENABLED: "false"
               AUTO_TAGGING_ENABLED: "true"
               DATABASE_URL: file:/app/app-data/db/db.sqlite
