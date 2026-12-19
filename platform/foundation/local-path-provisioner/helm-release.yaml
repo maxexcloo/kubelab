@@ -32,7 +32,6 @@ spec:
             paths:
               - /var/mnt/local-path-provisioner
         storageClass:
-          allowVolumeExpansion: true
           create: true
           defaultClass: true
           defaultVolumeType: hostPath

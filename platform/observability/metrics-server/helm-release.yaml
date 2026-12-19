@@ -15,9 +15,6 @@ spec:
         name: metrics-server
         namespace: flux-system
       version: 3.14.0
-  dependsOn:
-    - name: cert-manager
-      namespace: cert-manager
   values:
     apiService:
       insecureSkipTLSVerify: false

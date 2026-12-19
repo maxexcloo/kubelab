@@ -15,9 +15,6 @@ spec:
         name: onepassword
         namespace: flux-system
       version: 2.4.4
-  dependsOn:
-    - name: external-secrets
-      namespace: external-secrets
   install:
     skipCRDs: true
   values:
@@ -39,5 +36,3 @@ spec:
           requests:
             cpu: 5m
             memory: 64Mi
-    operator:
-      create: false
