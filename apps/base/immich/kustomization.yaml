@@ -18,9 +18,6 @@ configMapGenerator:
   - name: database-check
     files:
       - ../../components/database-readiness/wait-for-database.sh
-  - name: homepage-key-script
-    files:
-      - publish_homepage_key.sh
 configurations:
   - name-reference.yaml
 replacements:
@@ -70,11 +67,9 @@ components:
   - ../../components/database-colocation
   - ../../components/private-dns-control-d-only
   - ../../components/default-deny
-  - ../../components/homepage-key
 patches:
   - path: database.yaml
     target:
       kind: Cluster
-  - path: homepage-key.yaml
 transformers:
   - ../../transformers/cluster-scoped
