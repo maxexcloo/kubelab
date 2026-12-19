@@ -20,5 +20,6 @@ resources:
   - secrets/onepassword-items
   - sources/bjw-s.yaml
   - sources/external-dns.yaml
+  - sources/openspeedtest.yaml
 components:
   - components/helm-remediation
