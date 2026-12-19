@@ -30,7 +30,6 @@ spec:
               OIDC_PROVIDER: Excloo ID
               OIDC_REDIRECT_URI: https://games.excloo.com/api/oauth/openid
               OIDC_SERVER_APPLICATION_URL: https://${identity_host}
-              OIDC_SERVER_METADATA_URL: https://${identity_host}/.well-known/openid-configuration
               PLAYMATCH_API_ENABLED: "true"
               POUET_API_ENABLED: "true"
               REDIS_HOST: localhost
@@ -134,12 +133,6 @@ spec:
                 subPath: roms
               - path: /romm/library/bios
                 subPath: bios
-      nginx-configuration:
-        type: emptyDir
-        advancedMounts:
-          main:
-            main:
-              - path: /etc/nginx/conf.d
       valkey:
         type: emptyDir
         advancedMounts:

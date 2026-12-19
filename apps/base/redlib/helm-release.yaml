@@ -6,7 +6,6 @@ spec:
   values:
     controllers:
       main:
-        forceRename: "{{ .Release.Name }}"
         strategy: RollingUpdate
         containers:
           ctrld:
