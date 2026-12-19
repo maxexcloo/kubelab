@@ -1,11 +1,12 @@
-# Before each upgrade, a hook Job pulls the app's new image onto its node, so the
-# running pod keeps serving through the pull. The app sets the Job's image to its
-# own, through a YAML anchor, and its node where the pod's placement is not shared.
+# GPU images take many GiB to pull; a pre-upgrade hook Job pulls the new image
+# onto the node before switching over, so the running pod keeps serving through
+# the pull. The app sets the Job's image to its own via a YAML anchor.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: _
 spec:
+  timeout: 30m
   values:
     controllers:
       prepull:
