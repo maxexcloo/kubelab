@@ -7,7 +7,6 @@ import ssl
 import urllib.error
 import urllib.request
 from collections import Counter
-from urllib.parse import urlsplit
 
 ANNOTATION_PREFIX = "onepassword.excloo.dev/"
 KUBERNETES_HOST = "https://kubernetes.default.svc"
@@ -292,63 +291,6 @@ def field_label(field):
     return field.get("label") or field.get("id")
 
 
-# Sign-in details and notes keep 1Password's own placement.
-def native_field(field):
-    return (
-        field.get("purpose")
-        or field.get("id") == "notesPlain"
-        or field_label(field).casefold() in {"password", "url", "username"}
-    )
-
-
-# Field names: provider-<provider>[-<number>]-api-key or -<token-type>-token for
-# upstream credentials in the consuming app's item; virtual-key-<consumer> and
-# master-key in the issuing gateway's item.
-def group_fields(item):
-    sections = {section.get("label"): section for section in item.get("sections", [])}
-    for field in item.get("fields", []):
-        if native_field(field):
-            continue
-        label = field_label(field)
-        if label.startswith("provider-"):
-            group = "Providers"
-        elif label.startswith("virtual-key-"):
-            group = "Virtual Keys"
-        elif label.startswith("database-"):
-            group = "Database"
-        elif label.startswith(("oauth-", "oidc-", "openid-")):
-            group = "Authentication"
-        elif label in {"master-key", "salt-key"}:
-            group = "Administration"
-        else:
-            group = "Application"
-        section = sections.setdefault(
-            group, {"id": group.lower().replace(" ", "-"), "label": group}
-        )
-        if field.get("section", {}).get("id") != section["id"]:
-            field["section"] = {"id": section["id"]}
-    used = {field.get("section", {}).get("id") for field in item.get("fields", [])}
-    item["sections"] = sorted(
-        (section for section in sections.values() if section["id"] in used),
-        key=lambda section: section.get("label", "").casefold(),
-    )
-
-
-def sort_fields(fields):
-    sections = {}
-    for index, field in enumerate(fields):
-        if native_field(field):
-            continue
-        sections.setdefault((field.get("section") or {}).get("id"), []).append(index)
-    for indices in sections.values():
-        ordered = sorted(
-            (fields[index] for index in indices),
-            key=lambda field: field_label(field).casefold(),
-        )
-        for index, field in zip(indices, ordered):
-            fields[index] = field
-
-
 # Any key, password, secret or token word conceals a field unless it names an
 # identifier; concealed-fields covers secrets with neutral names, such as URLs.
 def field_type(label, concealed=frozenset()):
@@ -391,29 +333,7 @@ def reconcile_urls(item, desired, *, allow_removal):
             item["urls"] = []
         return
     urls = {url["href"]: copy.deepcopy(url) for url in existing if url.get("href")}
-    reconciled = []
-    for href in sorted(desired):
-        website = urls.get(href)
-        if website is None:
-            target = urlsplit(href)
-            # Carry presentation across a cluster alias rename, never credentials.
-            previous = [
-                url
-                for old, url in urls.items()
-                if old not in desired
-                and urlsplit(old).scheme == target.scheme
-                and urlsplit(old).path == target.path
-                and urlsplit(old).hostname
-                and target.hostname
-                and urlsplit(old).hostname.split(".")[0]
-                == target.hostname.split(".")[0]
-                and len(target.hostname.split(".")) >= 4
-                and urlsplit(old).hostname.split(".", 2)[2:]
-                == target.hostname.split(".", 2)[2:]
-            ]
-            website = copy.deepcopy(previous[0]) if len(previous) == 1 else {}
-            website["href"] = href
-        reconciled.append(website)
+    reconciled = [urls.get(href, {"href": href}) for href in sorted(desired)]
     if not allow_removal:
         reconciled.extend(url for href, url in urls.items() if href not in desired)
     primary = next((url for url in reconciled if url.get("primary")), reconciled[0])
@@ -507,8 +427,6 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
                 field["purpose"] = label.upper()
             else:
                 field.pop("purpose", None)
-    group_fields(current)
-    sort_fields(fields)
     return current
 
 
