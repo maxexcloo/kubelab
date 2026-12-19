@@ -21,8 +21,10 @@ spec:
         hostPath: ${dataset_root}/ai/models
         hostPathType: Directory
         type: hostPath
-        globalMounts:
-          - path: /models
+        advancedMounts:
+          main:
+            main:
+              - path: /models
     route:
       private:
         annotations:
