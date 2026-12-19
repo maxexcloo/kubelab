@@ -3,7 +3,7 @@ kind: HTTPRoute
 metadata:
   name: librechat
   annotations:
-    external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+    external-dns.kubernetes.io/cloudflare-proxied: "true"
     gethomepage.dev/description: AI Chat
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Artificial Intelligence

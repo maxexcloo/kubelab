@@ -122,7 +122,7 @@ spec:
       # keeps the SignTools interface on the same hostname.
       public:
         annotations:
-          external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: iOS App Signing & Installation
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications

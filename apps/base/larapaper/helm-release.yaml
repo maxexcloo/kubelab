@@ -72,7 +72,7 @@ spec:
       public:
         forceRename: "{{ .Release.Name }}"
         annotations:
-          external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: TRMNL Server
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
