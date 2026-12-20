@@ -13,11 +13,15 @@ resources:
   - storage.yaml
   - vm-service-scrape.yaml
 configMapGenerator:
+  - name: oauth2-proxy
+    files:
+      - ../../components/oauth2-proxy/oauth2-proxy.yaml
   - name: router
     files:
       - router.py
+configurations:
+  - name-reference.yaml
 components:
-  - ../../components/oauth2-proxy-config
   - ../../components/default-deny
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
