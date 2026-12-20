@@ -82,11 +82,11 @@ endpoints:
         fetch: true
       # A live heading summarises long reasoning while it streams.
       reasoningLabel: true
-      # LibreChat builds no token config from Bifrost, so this sets its own. cloud/ prices copy
-      # Bifrost's datasheet overrides in marginal USD per million tokens, which
+      # LibreChat builds no token config for cloud endpoints, so this sets their cap and prices.
+      # cloud/ prices copy Bifrost's datasheet overrides in marginal USD per million tokens, which
       # tests/test_app_settings.py checks; cloud/ contexts cap chats at 128k, well below the 1M
-      # Bifrost reports. local/ contexts copy each Radiance model's max_model_len;
-      # the local/ key covers a model without an entry here and takes LibreChat's 32k baseline.
+      # Bifrost reports. Local omits tokenConfig and reads Radiance's live max_model_len from
+      # Bifrost's /openai/v1/models response via local-context.cjs.
       tokenConfig:
         /:
           prompt: 0
@@ -140,34 +140,6 @@ endpoints:
           prompt: 1.25
           completion: 4.25
           context: 131072
-        local/:
-          prompt: 0
-          completion: 0
-          context: 32768
-        local/gemma-4-31b-heretic:
-          prompt: 0
-          completion: 0
-          context: 262144
-        local/muse-glimmer-1.5-30b:
-          prompt: 0
-          completion: 0
-          context: 262144
-        local/nemochonk-nano:
-          prompt: 0
-          completion: 0
-          context: 1048576
-        local/qwen3.8-flash-next:
-          prompt: 0
-          completion: 0
-          context: 262144
-        local/qwen4-35b-a3b:
-          prompt: 0
-          completion: 0
-          context: 1048576
-        local/qwen4-35b-a3b-uncensored:
-          prompt: 0
-          completion: 0
-          context: 1048576
       titleConvo: true
       # Titles use the conversation's own model, so a cloud chat titles through cloud/ and a local one through local/.
       titleModel: current_model
@@ -222,10 +194,20 @@ endpoints:
       name: Deploy
       headers:
         x-bf-model-provider: deploy
-    - <<: *defaults
-      name: Local
+    # Local omits static tokenConfig so local-context.cjs fills context windows from Bifrost.
+    - name: Local
+      apiKey: ${BIFROST_API_KEY}
+      baseURL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
       headers:
         x-bf-model-provider: local
+      models:
+        default:
+          - "*"
+        fetch: true
+      reasoningLabel: true
+      titleConvo: true
+      titleModel: current_model
+      titleTiming: final
     - <<: *defaults
       name: OpenCode Go
       headers:

@@ -1,6 +1,7 @@
 """Shared app policy and derived settings must survive native composition."""
 
 import json
+import subprocess
 import unittest
 
 from support import CLUSTERS, ROOT, read_resources, read_yaml, repository_resources
@@ -300,6 +301,49 @@ class BifrostRoutingTests(unittest.TestCase):
             with self.subTest(env=env_name, prop=prop):
                 self.assertIn(prop, generated)
                 self.assertEqual(formats.get(prop), "bifrost")
+
+    def test_librechat_local_context_adapts_bifrost_models(self):
+        local = next(
+            endpoint
+            for endpoint in self.librechat["endpoints"]["custom"]
+            if endpoint["name"] == "Local"
+        )
+        self.assertNotIn("tokenConfig", local)
+        script = """
+const assert = require("node:assert/strict");
+const { installLocalContext } = require("./apps/base/librechat/local-context.cjs");
+const FetchTokenConfig = { openrouter: "openrouter" };
+const axios = {
+  async get(url, config) {
+    return {
+      data: {
+        data: [
+          { id: "local/qwen4-35b-a3b", object: "model", context_window: 1048576 },
+        ],
+      },
+    };
+  },
+};
+installLocalContext({ axios, FetchTokenConfig });
+(async () => {
+  assert.equal(FetchTokenConfig.local, "local");
+  const local = await axios.get("http://bifrost:8080/openai/v1/models", {
+    headers: { "x-bf-model-provider": "local" },
+  });
+  assert.deepEqual(local.data.data[0], {
+    id: "local/qwen4-35b-a3b",
+    object: "model",
+    context_window: 1048576,
+    context_length: 1048576,
+    pricing: { prompt: "0", completion: "0" },
+  });
+  const cloud = await axios.get("http://bifrost:8080/openai/v1/models", {
+    headers: { "x-bf-model-provider": "cloud" },
+  });
+  assert.equal(cloud.data.data[0].context_length, undefined);
+})();
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":
