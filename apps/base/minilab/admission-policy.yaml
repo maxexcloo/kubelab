@@ -16,7 +16,8 @@ spec:
     - name: minilab
       expression: >-
         request.userInfo.username == "system:serviceaccount:flux-system:minilab" ||
-        request.userInfo.username == "system:serviceaccount:" + request.namespace + ":minilab"
+        (has(request.namespace) && request.namespace != "" &&
+        request.userInfo.username == "system:serviceaccount:" + request.namespace + ":minilab")
   variables:
     # A Namespace is its own namespace; Flux labels everything it applies.
     - name: targetNamespace
