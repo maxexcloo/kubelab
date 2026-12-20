@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: etcd-backup-bucket
+  namespace: etcd-backup
+stringData:
+  bucket: excloo-${cluster_name}-etcd-backup
+---
+apiVersion: automation.excloo.dev/v1alpha1
+kind: B2ObjectStorage
+metadata:
+  name: etcd-backup
+  namespace: etcd-backup
+spec:
+  item: etcd Backup
+  keyName: kubelab-${cluster_name}-etcd-backup
+  retentionDays: 14
+  secretRef:
+    name: etcd-backup-bucket

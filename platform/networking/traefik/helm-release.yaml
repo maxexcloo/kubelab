@@ -29,13 +29,11 @@ spec:
     gateway:
       enabled: false
     gatewayClass:
-      enabled: true
       name: traefik
     ingressClass:
       enabled: false
     log:
       format: json
-      level: INFO
     ports:
       web:
         http:
@@ -60,8 +58,6 @@ spec:
           default: false
           tunnel: true
     providers:
-      kubernetesCRD:
-        enabled: true
       kubernetesGateway:
         enabled: true
       kubernetesIngress:

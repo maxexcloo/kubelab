@@ -34,6 +34,14 @@ spec:
                         value: "false"
             patches:
               - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-private-dns"
+                      type: Format
+              - type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: metadata.namespace
               - type: FromCompositeFieldPath
@@ -100,6 +108,14 @@ spec:
                   kind: ClusterProviderConfig
                   name: control-d
             patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+                transforms:
+                  - type: string
+                    string:
+                      fmt: "%s-private-dns"
+                      type: Format
               - type: FromCompositeFieldPath
                 fromFieldPath: metadata.namespace
                 toFieldPath: metadata.namespace

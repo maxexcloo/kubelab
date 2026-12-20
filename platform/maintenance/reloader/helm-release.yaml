@@ -23,7 +23,6 @@ spec:
       ignoreConfigMaps: true
       ignoreCronJobs: true
       ignoreJobs: true
-      readOnlyRootFileSystem: true
       reloadStrategy: annotations
       deployment:
         nodeSelector:

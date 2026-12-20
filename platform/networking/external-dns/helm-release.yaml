@@ -8,8 +8,6 @@ spec:
   values:
     labelFilter: gateway.excloo.dev/public-access=true
     txtOwnerId: kubelab-${cluster_name}-public
-    extraArgs:
-      enable-legacy-annotation-prefix: null
     managedRecordTypes:
       - A
       - AAAA

@@ -30,6 +30,10 @@ spec:
                   minLength: 1
                   pattern: ^[A-Za-z0-9-]+$
                   type: string
+                retentionDays:
+                  description: Days B2 keeps each uploaded file; omitted keeps files until they are deleted.
+                  minimum: 2
+                  type: integer
                 secretRef:
                   type: object
                   properties:

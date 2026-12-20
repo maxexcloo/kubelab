@@ -6,7 +6,6 @@ resources:
   - certificates/cert-manager
   - databases/cloudnative-pg
   - identity/headlamp
-  - maintenance/failed-pods
   - maintenance/reloader
   - networking/cilium
   - networking/cloudflared
@@ -21,5 +20,6 @@ resources:
   - secrets/onepassword-items
   - sources/bjw-s.yaml
   - sources/external-dns.yaml
+  - sources/openspeedtest.yaml
 components:
   - components/helm-remediation
