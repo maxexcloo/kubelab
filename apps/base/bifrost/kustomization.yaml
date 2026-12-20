@@ -7,6 +7,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - route.yaml
   - service.yaml
   - source.yaml
@@ -26,18 +27,8 @@ replacements:
           kind: HelmRepository
         fieldPaths:
           - metadata.namespace
-  - source:
-      kind: HTTPRoute
-      name: bifrost
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: PrivateDNSRecord
-        fieldPaths:
-          - spec.hostname
 components:
   - ../../components/oauth2-proxy-config
-  - ../../components/private-dns
   - ../../components/default-deny
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files

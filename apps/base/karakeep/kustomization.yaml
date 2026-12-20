@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - storage.yaml
   - vm-service-scrape.yaml
 components:
@@ -13,7 +14,6 @@ components:
   - ../../components/default-deny
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
-  - ../../components/private-dns
 patches:
   - path: helm-release.yaml
     target:
@@ -22,6 +22,3 @@ patches:
     target:
       kind: CronJob
       name: state-backup
-transformers:
-  - ../../transformers/pocket-id-icon-private
-  - ../../transformers/route-private

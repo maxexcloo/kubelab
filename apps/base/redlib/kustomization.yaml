@@ -6,19 +6,13 @@ resources:
   - external-secrets.yaml
   - namespace.yaml
   - network-policy.yaml
+  - private-dns.yaml
   - private-redirect.yaml
   - redirect.yaml
 components:
   - ../../components/application
   - ../../components/default-deny
-  - ../../components/private-dns
 patches:
-  - path: ../../components/private-dns-control-d-only/record.yaml
-    target:
-      kind: PrivateDNSRecord
-      name: redlib
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-transformers:
-  - ../../transformers/route-public

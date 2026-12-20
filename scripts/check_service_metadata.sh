@@ -113,8 +113,8 @@ jq -e \
             end
           ) |
           .source + " (" + .hostname + "): use " +
-          (if $public then "private-dns-control-d-only for a public hostname"
-           else "private-dns to publish a private hostname in Cloudflare" end)))
+          (if $public then "private-dns-record-control-d-only for a public hostname"
+           else "private-dns-record to publish a private hostname in Cloudflare" end)))
     ] |
     if length > 0 then error(join("\n")) else true end
   ' "${route_file}" >/dev/null

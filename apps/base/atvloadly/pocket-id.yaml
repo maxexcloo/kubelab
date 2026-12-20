@@ -6,6 +6,7 @@ spec:
   client:
     callbackURLs:
       - https://atvloadly.${cluster_name}.excloo.dev/oauth2/callback
+    icon: si-appletv-#ffffff
     id: atvloadly
     launchURL: https://atvloadly.${cluster_name}.excloo.dev
     name: ATVLoadly

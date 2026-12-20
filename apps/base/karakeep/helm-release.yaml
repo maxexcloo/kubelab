@@ -155,7 +155,7 @@ spec:
           gethomepage.dev/description: Bookmark Manager
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://links.excloo.com
           gethomepage.dev/icon: sh-karakeep-light
           gethomepage.dev/name: &title Karakeep
           gethomepage.dev/pod-selector: app.kubernetes.io/name=karakeep,app.kubernetes.io/controller=karakeep
@@ -167,6 +167,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - links.excloo.com
+          - karakeep.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:

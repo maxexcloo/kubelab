@@ -18,5 +18,3 @@ patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-transformers:
-  - ../../transformers/pocket-id-icon-private

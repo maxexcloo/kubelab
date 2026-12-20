@@ -6,6 +6,7 @@ spec:
   client:
     callbackURLs:
       - https://app.invalid/oauth2/callback
+    icon: sh-syncthing
     id: syncthing
     launchURL: https://app.invalid
     name: Syncthing

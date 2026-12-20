@@ -9,6 +9,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - resend.yaml
   - route.yaml
   - source.yaml
@@ -52,20 +53,10 @@ replacements:
           kind: OCIRepository
         fieldPaths:
           - metadata.namespace
-  - source:
-      kind: HTTPRoute
-      name: immich
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: PrivateDNSRecord
-        fieldPaths:
-          - spec.hostname
 components:
   - ../../../platform/databases/postgres
   - ../../../platform/backups/credentials
   - ../../components/database-colocation
-  - ../../components/private-dns-control-d-only
   - ../../components/default-deny
 patches:
   - path: database.yaml

@@ -7,12 +7,12 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - storage.yaml
 components:
   - ../../components/application
   - ../../components/civitai-dns
   - ../../components/default-deny
-  - ../../components/private-dns-control-d-only
 configMapGenerator:
   - name: studio-bench
     files:
@@ -23,6 +23,3 @@ patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-transformers:
-  - ../../transformers/pocket-id-icon-public
-  - ../../transformers/route-public

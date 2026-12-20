@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - storage.yaml
 components:
   - ../../components/application
@@ -13,7 +14,6 @@ components:
   - ../../components/oauth2-proxy
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
-  - ../../components/private-dns-control-d-only
 configMapGenerator:
   - name: signtools-listing
     files:
@@ -28,6 +28,3 @@ patches:
     target:
       kind: CronJob
       name: state-backup
-transformers:
-  - ../../transformers/pocket-id-icon-public
-  - ../../transformers/route-public

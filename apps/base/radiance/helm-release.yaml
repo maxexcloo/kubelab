@@ -238,7 +238,7 @@ spec:
           gethomepage.dev/description: AI Inference
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Artificial Intelligence
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://radiance.${cluster_name}.excloo.dev
           gethomepage.dev/icon: https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg
           gethomepage.dev/name: &title Radiance
           monitoring.excloo.dev/path: /ping

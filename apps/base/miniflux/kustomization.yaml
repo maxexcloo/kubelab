@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - vm-service-scrape.yaml
 components:
   - ../../../platform/databases/postgres-minimal
@@ -14,11 +15,7 @@ components:
   - ../../components/database-colocation
   - ../../components/database-readiness
   - ../../../platform/backups/credentials
-  - ../../components/private-dns
 patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-transformers:
-  - ../../transformers/pocket-id-icon-private
-  - ../../transformers/route-private

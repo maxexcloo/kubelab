@@ -9,6 +9,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - route.yaml
   - source.yaml
   - storage.yaml
@@ -36,19 +37,9 @@ replacements:
           kind: HelmRepository
         fieldPaths:
           - metadata.namespace
-  - source:
-      kind: HTTPRoute
-      name: librechat
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: PrivateDNSRecord
-        fieldPaths:
-          - spec.hostname
 components:
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
-  - ../../components/private-dns-control-d-only
   - ../../components/default-deny
 patches:
   - path: backup.yaml

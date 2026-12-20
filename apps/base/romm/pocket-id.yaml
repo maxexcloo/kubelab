@@ -5,9 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://app.invalid/api/oauth/openid
+      - https://games.excloo.com/api/oauth/openid
+    icon: sh-romm
     id: romm
-    launchURL: https://app.invalid
+    launchURL: https://games.excloo.com
     name: RoMM
     notes: Game & ROM Library
   item: RoMM

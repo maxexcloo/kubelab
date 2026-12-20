@@ -5,12 +5,12 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - storage.yaml
 components:
   - ../../components/application
   - ../../components/default-deny
   - ../../components/oauth2-proxy
-  - ../../components/private-dns
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
 patches:
@@ -21,7 +21,3 @@ patches:
     target:
       kind: CronJob
       name: state-backup
-transformers:
-  - ../../transformers/pocket-id-icon-private
-  - ../../transformers/route-private
-  - ../../transformers/pocket-id-callback-alias

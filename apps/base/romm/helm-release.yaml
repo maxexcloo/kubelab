@@ -142,7 +142,8 @@ spec:
     route:
       private:
         hostnames:
-          - app.invalid
+          - games.excloo.com
+          - romm.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
@@ -166,7 +167,7 @@ spec:
           gethomepage.dev/description: Game & ROM Library
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://games.excloo.com
           gethomepage.dev/icon: sh-romm
           gethomepage.dev/name: &title RoMM
           gethomepage.dev/widget.type: romm

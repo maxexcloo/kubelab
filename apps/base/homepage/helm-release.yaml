@@ -219,7 +219,7 @@ spec:
           gethomepage.dev/description: Application Dashboard
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Infrastructure
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://home.excloo.com
           gethomepage.dev/icon: sh-homepage
           gethomepage.dev/name: &title Homepage
           monitoring.excloo.dev/enabled: "true"
@@ -227,6 +227,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - home.excloo.com
+          - homepage.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: homepage
         parentRefs:

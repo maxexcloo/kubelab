@@ -63,7 +63,7 @@ spec:
           gethomepage.dev/description: Subscription Proxy
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Artificial Intelligence
-          gethomepage.dev/href: https://app.invalid/management.html
+          gethomepage.dev/href: https://cliproxy.excloo.com/management.html
           gethomepage.dev/icon: mdi-api-#ffffff
           gethomepage.dev/name: &title CLI Proxy API
           monitoring.excloo.dev/enabled: "true"
@@ -71,6 +71,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - cliproxy.excloo.com
+          - cliproxyapi.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:

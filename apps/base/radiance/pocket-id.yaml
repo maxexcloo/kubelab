@@ -5,9 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://app.invalid/oauth2/callback
+      - https://radiance.${cluster_name}.excloo.dev/oauth2/callback
+    icon: https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg
     id: radiance
-    launchURL: https://app.invalid
+    launchURL: https://radiance.${cluster_name}.excloo.dev
     name: Radiance
     notes: AI Inference
     pkceEnabled: true

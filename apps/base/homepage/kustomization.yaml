@@ -6,11 +6,11 @@ resources:
   - helm-release.yaml
   - namespace.yaml
   - network-policy.yaml
+  - private-dns.yaml
   - rbac.yaml
   - reconciliation.yaml
 components:
   - ../../../platform/components/app-template
-  - ../../components/private-dns
   - ../../components/default-deny
 configMapGenerator:
   - name: homepage
@@ -32,5 +32,3 @@ configMapGenerator:
       - render_dashboard.py
 configurations:
   - name-reference.yaml
-transformers:
-  - ../../transformers/route-private

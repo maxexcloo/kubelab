@@ -5,9 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://app.invalid/api/oauth2-redirect
+      - https://systems.excloo.com/api/oauth2-redirect
+    icon: sh-beszel
     id: beszel
-    launchURL: https://app.invalid
+    launchURL: https://systems.excloo.com
     name: Beszel
     notes: System Monitoring
     pkceEnabled: true

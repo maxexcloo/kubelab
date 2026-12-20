@@ -47,7 +47,7 @@ spec:
           gethomepage.dev/description: RSS Reader
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://reader.excloo.com
           gethomepage.dev/icon: miniflux-light
           gethomepage.dev/name: &title Miniflux
           gethomepage.dev/widget.fields: '["unread"]'
@@ -58,6 +58,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - reader.excloo.com
+          - miniflux.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
