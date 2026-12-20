@@ -21,7 +21,7 @@ spec:
               TZ: ${time_zone}
             image:
               repository: ghcr.io/maxexcloo/atvloadly
-              tag: v0.9.1-418
+              tag: v0.9.2-438
             probes:
               liveness: &health
                 enabled: true
