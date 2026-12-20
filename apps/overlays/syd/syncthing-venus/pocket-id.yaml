@@ -1,0 +1,15 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: syncthing-venus
+spec:
+  client:
+    callbackURLs:
+      - https://syncthing-venus.${cluster_name}.excloo.dev/oauth2/callback
+    icon: sh-syncthing
+    id: syncthing-venus
+    launchURL: https://syncthing-venus.${cluster_name}.excloo.dev
+    name: Syncthing (${cluster_name}-venus)
+    notes: File Synchronisation
+    pkceEnabled: true
+  item: Syncthing (${cluster_name}-venus)
