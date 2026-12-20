@@ -44,6 +44,8 @@ spec:
                       and (((.payload.body.icon // "") | test("^$|^(mdi|si)-")) or .response.body.hasLogo)
                     type: CUSTOM
                   headers:
+                    # provider-http never reuses connections and Pocket ID never closes idle ones.
+                    Connection: [close]
                     Content-Type: [application/json]
                     User-Agent: [kubelab-crossplane/1.0]
                     X-API-Key: ["{{ pocket-id:pocket-id:STATIC_API_KEY }}"]
@@ -128,6 +130,7 @@ spec:
                     logic: .payload.body.name as $name | .response.statusCode == 200 and (any(.response.body.data[]?; .name == $name) | not)
                     type: CUSTOM
                   headers:
+                    Connection: [close]
                     Content-Type: [application/json]
                     User-Agent: [kubelab-crossplane/1.0]
                     X-API-Key: ["{{ pocket-id:pocket-id:STATIC_API_KEY }}"]
@@ -206,6 +209,7 @@ spec:
                     logic: "false"
                     type: CUSTOM
                   headers:
+                    Connection: [close]
                     Content-Type: [application/json]
                     User-Agent: [kubelab-crossplane/1.0]
                     X-API-Key: ["{{ pocket-id:pocket-id:STATIC_API_KEY }}"]
@@ -273,6 +277,7 @@ spec:
                     logic: "true"
                     type: CUSTOM
                   headers:
+                    Connection: [close]
                     Content-Type: [application/json]
                     User-Agent: [kubelab-crossplane/1.0]
                     X-API-Key: ["{{ pocket-id:pocket-id:STATIC_API_KEY }}"]
