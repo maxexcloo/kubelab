@@ -35,5 +35,3 @@ replacements:
           kind: HelmRepository
         fieldPaths:
           - metadata.namespace
-transformers:
-  - ../../transformers/cluster-scoped

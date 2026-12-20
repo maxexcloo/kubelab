@@ -18,6 +18,5 @@ patches:
     target:
       kind: HelmRelease
 transformers:
-  - ../../transformers/cluster-scoped
   - ../../transformers/pocket-id-icon-private
   - ../../transformers/route-private/hostname.yaml

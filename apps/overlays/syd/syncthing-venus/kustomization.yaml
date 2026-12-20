@@ -16,4 +16,3 @@ patches:
   - path: storage.yaml
 transformers:
   - ../../../base/syncthing/instance
-  - ../../../transformers/cluster-scoped

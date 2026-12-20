@@ -15,4 +15,3 @@ patches:
       kind: HelmRelease
 transformers:
   - ../../../base/syncthing/instance
-  - ../../../transformers/cluster-scoped

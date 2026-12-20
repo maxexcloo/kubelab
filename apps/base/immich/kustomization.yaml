@@ -71,5 +71,3 @@ patches:
   - path: database.yaml
     target:
       kind: Cluster
-transformers:
-  - ../../transformers/cluster-scoped

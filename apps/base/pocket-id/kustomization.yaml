@@ -40,5 +40,3 @@ replacements:
           kind: PrivateDNSRecord
         fieldPaths:
           - spec.hostname
-transformers:
-  - ../../transformers/cluster-scoped

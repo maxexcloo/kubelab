@@ -46,5 +46,3 @@ patches:
     target:
       kind: CronJob
       name: state-backup
-transformers:
-  - ../../transformers/cluster-scoped
