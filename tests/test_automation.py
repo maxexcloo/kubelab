@@ -581,6 +581,46 @@ class B2ComparisonTests(unittest.TestCase):
                 data["payload"]["body"]["retentionDays"] = 30
                 self.assertFalse(evaluate(logic, data))
 
+    def test_bucket_updates_never_recreate_an_existing_bucket(self):
+        parameters = composition_resource(
+            "platform/automation/b2/composition.yaml", "bucket"
+        )["spec"]["forProvider"]
+        update = next(m for m in parameters["mappings"] if m["action"] == "UPDATE")
+        bucket = {"bucketId": "id"}
+        for response, call, identity in [
+            (None, "b2_create_bucket", {"bucketName": "bucket"}),
+            ({"buckets": []}, "b2_create_bucket", {"bucketName": "bucket"}),
+            ({"buckets": [bucket]}, "b2_update_bucket", bucket),
+            (bucket, "b2_update_bucket", bucket),
+            (
+                {"code": "duplicate_bucket_name", "status": 400},
+                "b2_list_buckets",
+                {"bucketName": "bucket"},
+            ),
+        ]:
+            data = {
+                "payload": {
+                    "baseUrl": "https://api.example.com",
+                    "body": {
+                        "accountId": "account",
+                        "bucketName": "bucket",
+                        "retentionDays": 14,
+                    },
+                },
+                "response": {"body": response},
+            }
+            with self.subTest(response=response):
+                self.assertEqual(
+                    evaluate(update["url"], data),
+                    "https://api.example.com/b2api/v4/" + call,
+                )
+                body = evaluate(update["body"], data)
+                rules = body.pop("lifecycleRules", None)
+                self.assertEqual(rules is None, call == "b2_list_buckets")
+                for key in ["bucketType", "defaultServerSideEncryption"]:
+                    body.pop(key, None)
+                self.assertEqual(body, {"accountId": "account", **identity})
+
     @classmethod
     def setUpClass(cls):
         cls.resource = composition_resource(
