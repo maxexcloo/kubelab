@@ -22,7 +22,7 @@ providers:
       audienceClaims:
         - aud
 server:
-  bindAddress: 0.0.0.0:4180
+  bindAddress: ${SERVER_BIND_ADDRESS:-0.0.0.0:4180}
 upstreamConfig:
   upstreams:
     - id: main

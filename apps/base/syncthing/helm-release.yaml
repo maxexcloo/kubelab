@@ -15,12 +15,18 @@ spec:
               - --no-upgrade
             env:
               HOME: /var/syncthing
+              # Host networking exposes every node interface; listen only on the
+              # Tailscale address the gateway reaches, keeping the LAN out.
+              HOST_IP: &host-ip
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.hostIP
               STGUIAPIKEY:
                 valueFrom:
                   secretKeyRef:
                     key: api-key
                     name: "{{ .Release.Name }}"
-              STGUIADDRESS: http://0.0.0.0:8384
+              STGUIADDRESS: http://$(HOST_IP):8384
               STHOMEDIR: /var/syncthing/config
               TZ: ${time_zone}
             image: &syncthing-image
@@ -40,14 +46,16 @@ spec:
                 memory: 256Mi
           oauth2-proxy:
             env:
+              HOST_IP: *host-ip
               OAUTH2_PROXY_REDIRECT_URL: https://app.invalid/oauth2/callback
+              SERVER_BIND_ADDRESS: $(HOST_IP):4180
               UPSTREAM_AUTHORIZATION:
                 valueFrom:
                   secretKeyRef:
                     key: authorization
                     name: "{{ .Release.Name }}"
               UPSTREAM_REQUEST_HEADERS: "[{name: Authorization, values: [{secretSource: {fromEnv: UPSTREAM_AUTHORIZATION}}]}]"
-              UPSTREAM_URI: http://127.0.0.1:8384
+              UPSTREAM_URI: http://$(HOST_IP):8384
         initContainers:
           authentication:
             command:
