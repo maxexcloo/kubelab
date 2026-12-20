@@ -22,6 +22,8 @@ configMapGenerator:
   - name: romm-config
     files:
       - config.yml=config.yaml
+    options:
+      disableNameSuffixHash: true
 patches:
   - path: database.yaml
     target:

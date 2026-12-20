@@ -16,6 +16,8 @@ configMapGenerator:
   - name: router
     files:
       - router.py
+    options:
+      disableNameSuffixHash: true
 replacements:
   # The chart source lives in the namespace the release references.
   - source:

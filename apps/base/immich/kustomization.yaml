@@ -18,8 +18,8 @@ configMapGenerator:
   - name: database-check
     files:
       - ../../components/database-readiness/wait-for-database.sh
-configurations:
-  - name-reference.yaml
+    options:
+      disableNameSuffixHash: true
 replacements:
   - source:
       kind: Cluster

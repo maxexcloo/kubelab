@@ -9,8 +9,8 @@ configMapGenerator:
   - name: oauth2-proxy
     files:
       - oauth2-proxy.yaml
-configurations:
-  - name-reference.yaml
+    options:
+      disableNameSuffixHash: true
 replacements:
   # Fill the item before renaming, while the selector still matches.
   - source:

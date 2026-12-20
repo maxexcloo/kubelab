@@ -4,8 +4,8 @@ configMapGenerator:
   - name: database-check
     files:
       - wait-for-database.sh
-configurations:
-  - name-reference.yaml
+    options:
+      disableNameSuffixHash: true
 patches:
   - path: helm-release.yaml
     target:

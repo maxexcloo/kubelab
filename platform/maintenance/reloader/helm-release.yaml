@@ -16,11 +16,10 @@ spec:
         namespace: flux-system
       version: 2.2.21
   values:
-    # Workloads read Secrets as environment variables, so restart them when ESO
-    # refreshes a value. Jobs read Secrets when they start.
+    # Workloads read Secrets as environment variables and mount unhashed ConfigMaps,
+    # so restart them when ESO or Flux updates a value. Jobs read them when they start.
     reloader:
       autoReloadAll: true
-      ignoreConfigMaps: true
       ignoreCronJobs: true
       ignoreJobs: true
       reloadStrategy: annotations

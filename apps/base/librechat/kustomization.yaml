@@ -12,8 +12,6 @@ resources:
   - route.yaml
   - source.yaml
   - storage.yaml
-configurations:
-  - name-reference.yaml
 configMapGenerator:
   - name: librechat-backup
     files:
@@ -21,11 +19,15 @@ configMapGenerator:
   - name: librechat-config
     files:
       - librechat.yaml
+    options:
+      disableNameSuffixHash: true
   - name: librechat-patches
     files:
       - studio-attachments.cjs
       - studio-frame.cjs
       - tool-history.cjs
+    options:
+      disableNameSuffixHash: true
 replacements:
   # The chart source lives in the namespace the release references.
   - source:

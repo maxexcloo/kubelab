@@ -17,8 +17,8 @@ configMapGenerator:
   - name: studio-bench
     files:
       - bench.py
-configurations:
-  - name-reference.yaml
+    options:
+      disableNameSuffixHash: true
 patches:
   - path: helm-release.yaml
     target:

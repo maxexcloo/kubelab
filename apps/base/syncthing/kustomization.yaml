@@ -12,8 +12,8 @@ configMapGenerator:
   - name: syncthing-auth
     files:
       - configure_auth.sh
-configurations:
-  - name-reference.yaml
+    options:
+      disableNameSuffixHash: true
 patches:
   - path: helm-release.yaml
     target:

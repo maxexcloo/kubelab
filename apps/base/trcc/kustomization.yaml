@@ -10,6 +10,8 @@ configMapGenerator:
   - name: trcc
     files:
       - trcc.json
+    options:
+      disableNameSuffixHash: true
 patches:
   - path: helm-release.yaml
     target:

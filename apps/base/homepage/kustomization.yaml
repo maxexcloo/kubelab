@@ -21,16 +21,19 @@ configMapGenerator:
       - kubernetes.yaml
       - settings.json
       - widgets.json
+    options:
+      disableNameSuffixHash: true
   - name: homepage-background
     files:
       - background.jpg
     options:
+      disableNameSuffixHash: true
       labels:
         app.kubernetes.io/name: homepage
   - name: homepage-endpoints
     files:
       - render_dashboard.py
-configurations:
-  - name-reference.yaml
+    options:
+      disableNameSuffixHash: true
 transformers:
   - ../../transformers/route-private

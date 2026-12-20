@@ -18,8 +18,8 @@ configMapGenerator:
   - name: signtools-listing
     files:
       - index.cgi
-configurations:
-  - name-reference.yaml
+    options:
+      disableNameSuffixHash: true
 patches:
   - path: helm-release.yaml
     target:
