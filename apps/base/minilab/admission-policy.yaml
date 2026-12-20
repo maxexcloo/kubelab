@@ -11,8 +11,12 @@ spec:
         operations: [CREATE, UPDATE, DELETE]
         resources: ["*"]
   matchConditions:
+    # Flux applies as flux-system:minilab; Helm releases impersonate their
+    # namespace's minilab ServiceAccount.
     - name: minilab
-      expression: request.userInfo.username == "system:serviceaccount:flux-system:minilab"
+      expression: >-
+        request.userInfo.username == "system:serviceaccount:flux-system:minilab" ||
+        request.userInfo.username == "system:serviceaccount:" + request.namespace + ":minilab"
   variables:
     # A Namespace is its own namespace; Flux labels everything it applies.
     - name: targetNamespace
@@ -39,8 +43,21 @@ spec:
       message: Minilab Helm releases impersonate their namespace's minilab ServiceAccount.
     - expression: >-
         request.kind.kind != 'RoleBinding' || request.operation == 'DELETE' ||
-        (object.roleRef.kind == 'ClusterRole' && object.roleRef.name == 'minilab-release')
-      message: Minilab binds only the minilab-release role.
+        (object.roleRef.kind == 'ClusterRole' && object.roleRef.name == 'minilab-release' &&
+        object.?subjects.orValue([]).all(s, s.kind == 'ServiceAccount' && s.name == 'minilab' &&
+        s.?namespace.orValue('') == request.namespace))
+      message: Minilab binds only the minilab-release role to its namespace's minilab ServiceAccount.
+    - expression: >-
+        request.kind.kind != 'Service' || request.operation == 'DELETE' ||
+        (object.spec.?type.orValue('ClusterIP') == 'ClusterIP' && object.spec.?externalIPs.orValue([]).size() == 0)
+      message: Minilab Services are ClusterIP only.
+    - expression: >-
+        request.kind.kind != 'HTTPRoute' || request.operation == 'DELETE' ||
+        (object.spec.?parentRefs.orValue([]).all(p, p.?group.orValue('gateway.networking.k8s.io') == 'gateway.networking.k8s.io' &&
+        p.?kind.orValue('Gateway') == 'Gateway' && p.name == 'private' && p.?namespace.orValue('') == 'networking') &&
+        object.spec.?hostnames.orValue([]).size() > 0 &&
+        object.spec.hostnames.all(h, h.endsWith('.mini.${public_domain}') && !h.contains('*')))
+      message: Minilab HTTPRoutes attach to the private gateway with mini.${public_domain} hostnames.
     # Mini app credentials live in their own "Minilab: <App>" items.
     - expression: >-
         request.kind.kind != 'ExternalSecret' || request.operation == 'DELETE' ||

@@ -3,9 +3,11 @@ kind: Kustomization
 namespace: atvloadly
 resources:
   - namespace.yaml
+  - pocket-id.yaml
   - storage.yaml
 components:
   - ../../components/workload
+  - ../../components/oauth2-proxy-config
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
 patches:
@@ -16,3 +18,5 @@ patches:
     target:
       kind: CronJob
       name: state-backup
+transformers:
+  - ../../transformers/pocket-id-icon-private

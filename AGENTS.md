@@ -17,7 +17,8 @@
 - Renaming a 1Password item requires renaming it in 1Password and every
   reference together. Keep Kubernetes resource names independent of item titles.
 - Minilab reconciles as `flux-system/minilab` under a ValidatingAdmissionPolicy
-  limiting it to namespaces it creates and `Minilab: <App>` items. Grant new
+  limiting it and its Helm releases to namespaces it creates, ClusterIP
+  Services, private routes on its domain and `Minilab: <App>` items. Grant new
   kinds in `apps/base/minilab` before mini apps use them.
 
 ## Secrets & Identity
