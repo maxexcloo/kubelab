@@ -732,25 +732,14 @@ spec:
             # The cloud rules' targets and fallbacks need their own provider too. Chat
             # lists every chat model these providers serve. Bifrost's listing states no
             # mode for most models, so the blacklists drop the media, embedding,
-            # moderation and search models Studio would otherwise offer as chats.
+            # moderation and search models Studio would otherwise offer as chats. The
+            # router already leaves CLIProxy's media models out.
             provider_configs:
               - *abliteration
               - *allmodels
               - *cliproxy-anthropic
               - *cliproxy-google
-              - <<: *cliproxy-grok
-                blacklisted_models:
-                  [
-                    grok-imagine-image,
-                    grok-imagine-image-2.0,
-                    grok-imagine-image-quality,
-                    grok-imagine-video,
-                    grok-imagine-video-1.5,
-                    grok-imagine-video-1.5-lite,
-                    grok-imagine-video-1.5-preview,
-                    grok-tts,
-                    grok-voice-tts-1.0,
-                  ]
+              - *cliproxy-grok
               - *cliproxy-openai
               - *cloud
               - *deepseek
