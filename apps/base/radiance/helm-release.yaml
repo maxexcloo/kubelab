@@ -41,7 +41,7 @@ spec:
                       - |-
                         awk '/^VmRSS:/{r=$2} /^VmLck:/{l=$2} END{exit !(r-l >= 8388608)}' /proc/1/status || exit 0
                         curl -fsS --max-time 4 -H "Authorization: Bearer $API_KEY" http://127.0.0.1:8000/admin/fleet \
-                          | jq -e '(.models | length > 0) and all(.models[]; (.in_flight // 0) == 0 and (.waiting // 0) == 0 and (.doing // "") == "" and (.waiting_for // "") == "" and (.state | IN("cold", "resident", "parked", "failed")))' >/dev/null 2>&1 \
+                          | jq -e '(.models | length > 0) and (.warm_up.queued // 0) == 0 and (.warm_up.loading | not) and all(.models[]; (.in_flight // 0) == 0 and (.waiting // 0) == 0 and (.doing // "") == "" and (.waiting_for // "") == "" and (.state | IN("cold", "resident", "parked", "failed")))' >/dev/null 2>&1 \
                           || exit 0
                         exit 1
                   timeoutSeconds: 5
