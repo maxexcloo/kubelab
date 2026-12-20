@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - restart.yaml
   - vm-service-scrape.yaml
 components:
   - ../../components/workload
@@ -13,6 +14,10 @@ components:
   - ../../components/default-deny
   - ../../components/oauth2-proxy
   - ../../components/civitai-dns
+configMapGenerator:
+  - name: radiance-restart
+    files:
+      - restart.sh
 patches:
   - path: helm-release.yaml
     target:
