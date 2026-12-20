@@ -6,7 +6,7 @@ metadata:
     gethomepage.dev/description: AI Gateway
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Artificial Intelligence
-    gethomepage.dev/href: https://bifrost.excloo.com
+    gethomepage.dev/href: https://bifrost.${public_domain}
     gethomepage.dev/icon: https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp
     gethomepage.dev/name: &title Bifrost
     monitoring.excloo.dev/enabled: "true"
@@ -16,7 +16,7 @@ metadata:
     app.kubernetes.io/name: bifrost
 spec:
   hostnames:
-    - bifrost.excloo.com
+    - bifrost.${public_domain}
     - bifrost.${cluster_name}.excloo.dev
   parentRefs:
     - name: private

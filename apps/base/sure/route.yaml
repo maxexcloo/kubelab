@@ -7,7 +7,7 @@ metadata:
     gethomepage.dev/description: Personal Finance
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Applications
-    gethomepage.dev/href: https://budget.excloo.com
+    gethomepage.dev/href: https://budget.${public_domain}
     gethomepage.dev/icon: https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png
     gethomepage.dev/name: &title Sure
     monitoring.excloo.dev/enabled: "true"
@@ -18,7 +18,7 @@ metadata:
     gateway.excloo.dev/public-access: "true"
 spec:
   hostnames:
-    - budget.excloo.com
+    - budget.${public_domain}
   parentRefs:
     - name: public-tunnel
       namespace: networking
@@ -35,7 +35,7 @@ metadata:
     app.kubernetes.io/name: sure
 spec:
   hostnames:
-    - budget.excloo.com
+    - budget.${public_domain}
   parentRefs:
     - name: private
       namespace: networking
@@ -58,5 +58,5 @@ spec:
     - filters:
         - type: RequestRedirect
           requestRedirect:
-            hostname: budget.excloo.com
+            hostname: budget.${public_domain}
             statusCode: 302

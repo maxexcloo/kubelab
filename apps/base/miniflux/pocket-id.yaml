@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://reader.excloo.com/oauth2/oidc/callback
+      - https://reader.${public_domain}/oauth2/oidc/callback
     icon: miniflux-light
     id: miniflux
-    launchURL: https://reader.excloo.com
+    launchURL: https://reader.${public_domain}
     name: Miniflux
     notes: RSS Reader
   item: Miniflux

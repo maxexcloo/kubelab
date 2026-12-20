@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://resume.excloo.com/api/auth/callback/custom
+      - https://resume.${public_domain}/api/auth/callback/custom
     icon: sh-reactive-resume-light
     id: reactive-resume
-    launchURL: https://resume.excloo.com
+    launchURL: https://resume.${public_domain}
     name: Reactive Resume
     notes: Resume Builder
   item: Reactive Resume

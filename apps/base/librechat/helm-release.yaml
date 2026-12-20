@@ -65,11 +65,11 @@ spec:
         # Tailnet clients all arrive from one node address, so one person's ban would ban everyone.
         BAN_VIOLATIONS: "false"
         CSP_ENABLED: "true"
-        CSP_FRAME_ANCESTORS: "'self' https://studio.excloo.com https://studio.${cluster_name}.excloo.dev"
+        CSP_FRAME_ANCESTORS: "'self' https://studio.${public_domain} https://studio.${cluster_name}.excloo.dev"
         # LibreChat only reports violations unless told to enforce.
         CSP_REPORT_ONLY: "false"
-        DOMAIN_CLIENT: https://chat.excloo.com
-        DOMAIN_SERVER: https://chat.excloo.com
+        DOMAIN_CLIENT: https://chat.${public_domain}
+        DOMAIN_SERVER: https://chat.${public_domain}
         ENDPOINTS: custom
         IMAGE_GEN_OAI_BASEURL: http://bifrost.bifrost.svc.cluster.local:8080/v1
         # One model serves both tools, so it must edit as well as generate.

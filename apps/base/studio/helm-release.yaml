@@ -195,7 +195,7 @@ spec:
     route:
       private:
         hostnames:
-          - studio.excloo.com
+          - studio.${public_domain}
           - studio.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
@@ -217,14 +217,14 @@ spec:
           gethomepage.dev/description: Image & Video Studio
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Artificial Intelligence
-          gethomepage.dev/href: https://studio.excloo.com
+          gethomepage.dev/href: https://studio.${public_domain}
           gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.svg
           gethomepage.dev/name: &title Studio
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /api/ping
           onepassword.excloo.dev/item: *title
         hostnames:
-          - studio.excloo.com
+          - studio.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
           gateway.excloo.dev/public-access: "true"
@@ -301,4 +301,4 @@ spec:
       server:
         host: 0.0.0.0
         port: 8787
-        public-url: https://studio.excloo.com
+        public-url: https://studio.${public_domain}

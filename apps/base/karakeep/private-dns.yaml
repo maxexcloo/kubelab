@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record
-  hostname: links.excloo.com
+  hostname: links.${public_domain}

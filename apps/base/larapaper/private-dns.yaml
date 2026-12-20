@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record-control-d-only
-  hostname: larapaper.excloo.com
+  hostname: larapaper.${public_domain}

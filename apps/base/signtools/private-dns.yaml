@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record-control-d-only
-  hostname: apps.excloo.com
+  hostname: apps.${public_domain}

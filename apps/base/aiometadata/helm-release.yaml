@@ -12,7 +12,7 @@ spec:
               AUTH_REQUIRE_SIGNIN: "true"
               DATABASE_URI: sqlite://addon/data/db.sqlite
               ENABLE_CACHE_WARMING: "false"
-              HOST_NAME: https://aiometadata.excloo.com
+              HOST_NAME: https://aiometadata.${public_domain}
               MAL_WARMUP_ENABLED: "false"
               OIDC_DEFAULT_PERMISSIONS: none
               OIDC_ENABLED: "true"
@@ -107,7 +107,7 @@ spec:
           gethomepage.dev/description: Stremio Metadata
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://aiometadata.excloo.com
+          gethomepage.dev/href: https://aiometadata.${public_domain}
           gethomepage.dev/icon: sh-aiometadata
           gethomepage.dev/name: &title AIOMetadata
           monitoring.excloo.dev/enabled: "true"
@@ -115,7 +115,7 @@ spec:
           monitoring.excloo.dev/path: /health/ready
           onepassword.excloo.dev/item: *title
         hostnames:
-          - aiometadata.excloo.com
+          - aiometadata.${public_domain}
           - aiometadata.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"

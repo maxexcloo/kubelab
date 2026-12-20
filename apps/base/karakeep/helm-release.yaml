@@ -21,7 +21,7 @@ spec:
               INFERENCE_OUTPUT_SCHEMA: json
               INFERENCE_TEXT_MODEL: openrouter/openrouter/auto
               MEILI_ADDR: "http://{{ .Release.Name }}-meilisearch:7700"
-              NEXTAUTH_URL: https://links.excloo.com
+              NEXTAUTH_URL: https://links.${public_domain}
               OAUTH_PROVIDER_NAME: Excloo ID
               OAUTH_WELLKNOWN_URL: https://${identity_host}/.well-known/openid-configuration
               OPENAI_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
@@ -155,18 +155,18 @@ spec:
           gethomepage.dev/description: Bookmark Manager
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://links.excloo.com
+          gethomepage.dev/href: https://links.${public_domain}
           gethomepage.dev/icon: sh-karakeep-light
           gethomepage.dev/name: &title Karakeep
           gethomepage.dev/pod-selector: app.kubernetes.io/name=karakeep,app.kubernetes.io/controller=karakeep
           gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_KARAKEEP_API_KEY}}" }}'
           gethomepage.dev/widget.type: karakeep
-          gethomepage.dev/widget.url: https://links.excloo.com
+          gethomepage.dev/widget.url: https://links.${public_domain}
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /api/health
           onepassword.excloo.dev/item: *title
         hostnames:
-          - links.excloo.com
+          - links.${public_domain}
           - karakeep.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"

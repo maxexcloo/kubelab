@@ -49,7 +49,7 @@ spec:
                 drop:
                   - ALL
             env:
-              HOMEPAGE_ALLOWED_HOSTS: home.excloo.com,homepage.${cluster_name}.excloo.dev
+              HOMEPAGE_ALLOWED_HOSTS: home.${public_domain},homepage.${cluster_name}.excloo.dev
             envFrom:
               - secretRef:
                   name: homepage
@@ -189,14 +189,14 @@ spec:
           gethomepage.dev/description: Application Dashboard
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Infrastructure
-          gethomepage.dev/href: https://home.excloo.com
+          gethomepage.dev/href: https://home.${public_domain}
           gethomepage.dev/icon: sh-homepage
           gethomepage.dev/name: &title Homepage
           monitoring.excloo.dev/enabled: "true"
           onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
-          - home.excloo.com
+          - home.${public_domain}
           - homepage.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: homepage

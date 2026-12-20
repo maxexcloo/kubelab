@@ -7,7 +7,7 @@ metadata:
     gethomepage.dev/description: AI Chat
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Artificial Intelligence
-    gethomepage.dev/href: https://chat.excloo.com
+    gethomepage.dev/href: https://chat.${public_domain}
     gethomepage.dev/icon: sh-librechat
     gethomepage.dev/name: &title LibreChat
     monitoring.excloo.dev/enabled: "true"
@@ -17,7 +17,7 @@ metadata:
     gateway.excloo.dev/public-access: "true"
 spec:
   hostnames:
-    - chat.excloo.com
+    - chat.${public_domain}
   parentRefs:
     - name: public-tunnel
       namespace: networking
@@ -34,7 +34,7 @@ metadata:
     app.kubernetes.io/name: librechat
 spec:
   hostnames:
-    - chat.excloo.com
+    - chat.${public_domain}
     - librechat.${cluster_name}.excloo.dev
   parentRefs:
     - name: private

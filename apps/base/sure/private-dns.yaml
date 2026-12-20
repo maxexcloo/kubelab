@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record-control-d-only
-  hostname: budget.excloo.com
+  hostname: budget.${public_domain}

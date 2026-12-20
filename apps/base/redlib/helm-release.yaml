@@ -44,7 +44,7 @@ spec:
               REDLIB_DEFAULT_USE_HLS: "on"
               # Studio's Reddit browser reads its RSS.
               REDLIB_ENABLE_RSS: "on"
-              REDLIB_FULL_URL: https://reddit.excloo.com
+              REDLIB_FULL_URL: https://reddit.${public_domain}
               REDLIB_REDDIT_COOKIE:
                 valueFrom:
                   secretKeyRef:
@@ -92,7 +92,7 @@ spec:
     route:
       private:
         hostnames:
-          - reddit.excloo.com
+          - reddit.${public_domain}
           - redlib.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
@@ -110,7 +110,7 @@ spec:
           gethomepage.dev/description: Reddit Frontend
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://reddit.excloo.com
+          gethomepage.dev/href: https://reddit.${public_domain}
           gethomepage.dev/icon: sh-redlib
           gethomepage.dev/name: &title Redlib
           monitoring.excloo.dev/alerts: "false"
@@ -118,7 +118,7 @@ spec:
           onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
-          - reddit.excloo.com
+          - reddit.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
           gateway.excloo.dev/public-access: "true"

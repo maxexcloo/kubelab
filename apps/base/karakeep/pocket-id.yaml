@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://links.excloo.com/api/auth/callback/custom
+      - https://links.${public_domain}/api/auth/callback/custom
     icon: sh-karakeep-light
     id: karakeep
-    launchURL: https://links.excloo.com
+    launchURL: https://links.${public_domain}
     name: Karakeep
     notes: Bookmark Manager
     pkceEnabled: true

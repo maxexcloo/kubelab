@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://docs.excloo.com/api/auth/oauth2/callback/pocket-id
+      - https://docs.${public_domain}/api/auth/oauth2/callback/pocket-id
     icon: sh-papra
     id: papra
-    launchURL: https://docs.excloo.com
+    launchURL: https://docs.${public_domain}
     name: Papra
     notes: Document Management
     pkceEnabled: true

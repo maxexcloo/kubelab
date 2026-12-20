@@ -39,7 +39,7 @@ spec:
           - name: OAUTH2_PROXY_PROXY_PREFIX
             value: /oauth2-proxy
           - name: OAUTH2_PROXY_REDIRECT_URL
-            value: https://bifrost.excloo.com/oauth2-proxy/callback
+            value: https://bifrost.${public_domain}/oauth2-proxy/callback
           - name: OIDC_ALLOWED_GROUPS
             value: '["administrators"]'
           - name: OIDC_ISSUER_URL
@@ -209,7 +209,7 @@ spec:
       sourceOfTruth: config.json
       client:
         allowedOrigins:
-          - https://bifrost.excloo.com
+          - https://bifrost.${public_domain}
         disableDbPingsInHealth: true
         # Freed rows are reused, so logs.db stops growing but never shrinks on its own.
         logRetentionDays: 7

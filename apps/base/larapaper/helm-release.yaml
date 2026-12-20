@@ -10,7 +10,7 @@ spec:
           main:
             env:
               APP_TIMEZONE: ${time_zone}
-              APP_URL: https://larapaper.excloo.com
+              APP_URL: https://larapaper.${public_domain}
               DB_DATABASE: database/storage/database.sqlite
               FORCE_HTTPS: "1"
               OIDC_ENABLED: "true"
@@ -59,7 +59,7 @@ spec:
     route:
       private:
         hostnames:
-          - larapaper.excloo.com
+          - larapaper.${public_domain}
           - larapaper.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
@@ -77,13 +77,13 @@ spec:
           gethomepage.dev/description: TRMNL Server
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://larapaper.excloo.com
+          gethomepage.dev/href: https://larapaper.${public_domain}
           gethomepage.dev/icon: sh-trmnl
           gethomepage.dev/name: &title LaraPaper
           monitoring.excloo.dev/enabled: "true"
           onepassword.excloo.dev/item: *title
         hostnames:
-          - larapaper.excloo.com
+          - larapaper.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
           gateway.excloo.dev/public-access: "true"

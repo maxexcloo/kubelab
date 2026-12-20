@@ -13,7 +13,7 @@ spec:
               HOME: /tmp
               SESSION_COOKIE_SECURE: "true"
               TZ: ${time_zone}
-              VITE_API_BASE_URL: https://chat.excloo.com
+              VITE_API_BASE_URL: https://chat.${public_domain}
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}"

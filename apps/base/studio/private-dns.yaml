@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record-control-d-only
-  hostname: studio.excloo.com
+  hostname: studio.${public_domain}

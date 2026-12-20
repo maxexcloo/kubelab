@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://apps.excloo.com/oauth2/callback
+      - https://apps.${public_domain}/oauth2/callback
     icon: https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png
     id: signtools
-    launchURL: https://apps.excloo.com
+    launchURL: https://apps.${public_domain}
     name: SignTools
     notes: iOS App Signing & Installation
     pkceEnabled: true

@@ -9,7 +9,7 @@ metadata:
     gateway.excloo.dev/public-access: "true"
 spec:
   hostnames:
-    - www.reddit.excloo.com
+    - www.reddit.${public_domain}
   parentRefs:
     - name: public-direct
       namespace: networking
@@ -17,6 +17,6 @@ spec:
     - filters:
         - type: RequestRedirect
           requestRedirect:
-            hostname: reddit.excloo.com
+            hostname: reddit.${public_domain}
             scheme: https
             statusCode: 301

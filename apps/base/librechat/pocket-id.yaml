@@ -6,12 +6,12 @@ spec:
   client:
     # The admin panel reuses the LibreChat admin OAuth callback for its SSO login.
     callbackURLs:
-      - https://chat.excloo.com/oauth/openid/callback
-      - https://chat.excloo.com/api/admin/oauth/openid/callback
+      - https://chat.${public_domain}/oauth/openid/callback
+      - https://chat.${public_domain}/api/admin/oauth/openid/callback
     icon: sh-librechat
     id: librechat
     isPublic: true
-    launchURL: https://chat.excloo.com
+    launchURL: https://chat.${public_domain}
     name: LibreChat
     notes: AI Chat
     pkceEnabled: true
