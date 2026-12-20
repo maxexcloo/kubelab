@@ -115,6 +115,15 @@ spec:
                 for: 15m
                 annotations:
                   summary: WAL is waiting to be archived for {{ $labels.cnpg_cluster }}
+      targets:
+        groups:
+          - name: targets
+            rules:
+              - alert: ScrapeTargetDown
+                expr: up == 0
+                for: 30m
+                annotations:
+                  summary: Scrape target {{ $labels.job }} {{ $labels.instance }} has been down for 30 minutes
     grafana:
       enabled: false
     kube-state-metrics:
@@ -163,6 +172,8 @@ spec:
           endpoints:
             - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
               interval: 60s
+              # The full response exceeds vmagent's 16 MB default before relabelling drops most series.
+              max_scrape_size: 64MiB
               port: https
               scheme: https
               metricRelabelConfigs:
