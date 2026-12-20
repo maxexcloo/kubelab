@@ -13,6 +13,17 @@ spec:
               app.kubernetes.io/name: traefik
       ports:
         - port: 8080
+    # Studio lists Reddit and imports post media through it (plugins.reddit.redlib-url).
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: studio
+              app.kubernetes.io/name: studio
+      ports:
+        - port: 8080
   podSelector:
     matchLabels:
       app.kubernetes.io/name: redlib
