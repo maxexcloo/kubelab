@@ -33,7 +33,7 @@ spec:
         initContainers:
           # Karakeep's image holds the server as one bundled file, so pods never
           # download it from npm.
-          karakeep-mcp:
+          bundle:
             command:
               - cp
               - /app/apps/mcp/index.js
