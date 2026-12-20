@@ -14,12 +14,6 @@ resources:
   - route.yaml
   - storage.yaml
   - vm-service-scrape.yaml
-configMapGenerator:
-  - name: database-check
-    files:
-      - ../../components/database-readiness/wait-for-database.sh
-configurations:
-  - name-reference.yaml
 replacements:
   - source:
       kind: Cluster
@@ -32,6 +26,8 @@ replacements:
           kind: HelmRelease
         fieldPaths:
           - spec.values.server.controllers.main.initContainers.wait-for-database.image.repository
+        options:
+          create: true
   - source:
       kind: Cluster
       fieldPath: spec.imageName
@@ -43,6 +39,8 @@ replacements:
           kind: HelmRelease
         fieldPaths:
           - spec.values.server.controllers.main.initContainers.wait-for-database.image.tag
+        options:
+          create: true
 components:
   - ../../../platform/databases/postgres
   - ../../../platform/backups/credentials
