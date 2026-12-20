@@ -1,0 +1,14 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: atvloadly
+spec:
+  client:
+    callbackURLs:
+      - https://atvloadly.${cluster_name}.excloo.dev/oauth2/callback
+    id: atvloadly
+    launchURL: https://atvloadly.${cluster_name}.excloo.dev
+    name: ATVLoadly
+    notes: Apple TV App Installation & Refresh
+    pkceEnabled: true
+  item: ATVLoadly
