@@ -273,50 +273,34 @@ mcpSettings:
     - studio.studio.svc.cluster.local:8787
 # Bifrost's config declares the MCP servers and serves each at /mcp/<slug>.
 # Grant keys access in Bifrost's config and add an entry here to offer a server.
-# The read servers use the read-only instances' slugs; Changes uses Bifrost's shared /mcp.
 # The ADMIN role override in the admin panel replaces each customUserVars key with
 # ${BIFROST_OWNER_API_KEY} and sets chatMenu: true, so only admins see restricted servers;
 # extend it when adding a restricted server. All roles share the model catalogue above;
 # MCP servers here retain their per-user credentials.
 mcpServers:
-  changes:
+  github:
     type: streamable-http
     chatMenu: false
-    description: Read and change GitHub, Home Assistant, Immich, Karakeep, LaraPaper, Sure and UniFi Network.
-    requiresOAuth: false
-    startup: false
-    title: Changes
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp
-    customUserVars:
-      CHANGES_API_KEY:
-        description: Your personal Bifrost virtual key authorised for changes. Ordinary chat keys cannot access these tools.
-        sensitive: true
-        title: Personal API Key
-    headers:
-      x-bf-vk: "{{CHANGES_API_KEY}}"
-  github-read:
-    type: streamable-http
-    chatMenu: false
-    description: Browse private and public GitHub repositories, issues and pull requests.
+    description: Browse and change private and public GitHub repositories, issues and pull requests.
     requiresOAuth: false
     startup: false
     title: GitHub
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/github-read
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/github
     customUserVars:
-      GITHUB_READ_API_KEY:
-        description: Your personal Bifrost virtual key authorised to read GitHub.
+      GITHUB_API_KEY:
+        description: Your personal Bifrost virtual key authorised for GitHub. Ordinary chat keys cannot access these tools.
         sensitive: true
         title: Personal API Key
     headers:
-      x-bf-vk: "{{GITHUB_READ_API_KEY}}"
+      x-bf-vk: "{{GITHUB_API_KEY}}"
   home-assistant:
     type: streamable-http
     chatMenu: false
-    description: Inspect home devices, automations and dashboards.
+    description: Inspect and control home devices, automations and dashboards.
     requiresOAuth: false
     startup: false
     title: Home Assistant
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/home-assistant-read
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/home-assistant
     # Home data needs an individually authorised key rather than the shared chat key.
     customUserVars:
       HOME_ASSISTANT_API_KEY:
@@ -325,6 +309,36 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{HOME_ASSISTANT_API_KEY}}"
+  immich:
+    type: streamable-http
+    chatMenu: false
+    description: Search, browse and organise photos and albums in Immich.
+    requiresOAuth: false
+    startup: false
+    title: Immich
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/immich
+    customUserVars:
+      IMMICH_API_KEY:
+        description: Your personal Bifrost virtual key authorised for Immich. Ordinary chat keys cannot access these tools.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{IMMICH_API_KEY}}"
+  karakeep:
+    type: streamable-http
+    chatMenu: false
+    description: Search, save and organise bookmarks in Karakeep.
+    requiresOAuth: false
+    startup: false
+    title: Karakeep
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/karakeep
+    customUserVars:
+      KARAKEEP_API_KEY:
+        description: Your personal Bifrost virtual key authorised for Karakeep. Ordinary chat keys cannot access these tools.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{KARAKEEP_API_KEY}}"
   kubernetes:
     type: streamable-http
     chatMenu: false
@@ -341,6 +355,21 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{KUBERNETES_API_KEY}}"
+  larapaper:
+    type: streamable-http
+    chatMenu: false
+    description: Manage e-paper devices, playlists and screens in LaraPaper.
+    requiresOAuth: false
+    startup: false
+    title: LaraPaper
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/larapaper
+    customUserVars:
+      LARAPAPER_API_KEY:
+        description: Your personal Bifrost virtual key authorised for LaraPaper. Ordinary chat keys cannot access these tools.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{LARAPAPER_API_KEY}}"
   reactive-resume:
     type: streamable-http
     description: Read and edit resumes, cover letters and job applications in Reactive Resume.
@@ -373,11 +402,11 @@ mcpServers:
   sure:
     type: streamable-http
     chatMenu: false
-    description: Review accounts, transactions, budgets and spending in Sure.
+    description: Review and change accounts, transactions, budgets and rules in Sure.
     requiresOAuth: false
     startup: false
     title: Sure
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/sure-read
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/sure
     # Finances need an individually authorised key rather than the shared chat key.
     customUserVars:
       SURE_API_KEY:
@@ -389,11 +418,11 @@ mcpServers:
   unifi-network:
     type: streamable-http
     chatMenu: false
-    description: Inspect UniFi networks, devices and clients.
+    description: Inspect and configure UniFi networks, devices and clients.
     requiresOAuth: false
     startup: false
     title: UniFi Network
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/unifi-network-read
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/unifi-network
     # Network data needs an individually authorised key rather than the shared chat key.
     customUserVars:
       UNIFI_NETWORK_API_KEY:

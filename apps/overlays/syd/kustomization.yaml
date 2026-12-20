@@ -36,7 +36,6 @@ resources:
   - ../../base/sure
   - ../../base/trcc
   - ../../base/unifi-network-mcp
-  - ../../base/unifi-network-mcp-read
   - ../../../platform/identity/cloudflare-access
   - ../../../platform/identity/headlamp/integrations
   - ../../../platform/observability/grafana/integrations
