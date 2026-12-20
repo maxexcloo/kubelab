@@ -12,7 +12,7 @@ spec:
               AI_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
               AI_MODEL: openrouter/openrouter/auto
               AI_PROVIDER: openai-compatible
-              APP_URL: https://resume.excloo.com
+              APP_URL: https://resume.${public_domain}
               # Accounts come from Pocket ID; this also closes password sign-ups.
               FLAG_DISABLE_EMAIL_AUTH: "true"
               OAUTH_DISCOVERY_URL: https://${identity_host}/.well-known/openid-configuration
@@ -84,7 +84,7 @@ spec:
     route:
       private:
         hostnames:
-          - resume.excloo.com
+          - resume.${public_domain}
           - reactive-resume.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
@@ -101,13 +101,13 @@ spec:
           gethomepage.dev/description: Resume Builder
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://resume.excloo.com
+          gethomepage.dev/href: https://resume.${public_domain}
           gethomepage.dev/icon: sh-reactive-resume-light
           gethomepage.dev/name: &title Reactive Resume
           monitoring.excloo.dev/enabled: "true"
           onepassword.excloo.dev/item: *title
         hostnames:
-          - resume.excloo.com
+          - resume.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
           gateway.excloo.dev/public-access: "true"

@@ -79,7 +79,7 @@ spec:
                 memory: 128Mi
           oauth2-proxy:
             env:
-              OAUTH2_PROXY_REDIRECT_URL: https://apps.excloo.com/oauth2/callback
+              OAUTH2_PROXY_REDIRECT_URL: https://apps.${public_domain}/oauth2/callback
               # Over-the-air installs and the builder work without a browser session
               # (SignTools INSTALL.md, Reverse proxy); other app paths change state.
               OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/apps/[^/]+/(install|manifest|signed)$,^/files/,^/jobs(/|$)
@@ -120,7 +120,7 @@ spec:
     route:
       private:
         hostnames:
-          - apps.excloo.com
+          - apps.${public_domain}
           - signtools.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
@@ -135,13 +135,13 @@ spec:
           gethomepage.dev/description: iOS App Signing & Installation
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://apps.excloo.com
+          gethomepage.dev/href: https://apps.${public_domain}
           gethomepage.dev/icon: https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png
           gethomepage.dev/name: &title SignTools
           monitoring.excloo.dev/enabled: "true"
           onepassword.excloo.dev/item: *title
         hostnames:
-          - apps.excloo.com
+          - apps.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
           gateway.excloo.dev/public-access: "true"

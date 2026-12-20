@@ -10,9 +10,9 @@ spec:
           main:
             env:
               APP_DATA_PATH: /data
-              APP_URL: https://books.excloo.com
+              APP_URL: https://books.${public_domain}
               BOOK_DOCK_PATH: /books-drop
-              CLIENT_URL: https://books.excloo.com
+              CLIENT_URL: https://books.${public_domain}
               LIBRARY_BROWSE_ROOT: /books
               PORT: "3000"
               TZ: ${time_zone}
@@ -52,7 +52,7 @@ spec:
     route:
       private:
         hostnames:
-          - books.excloo.com
+          - books.${public_domain}
           - bookorbit.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
@@ -70,13 +70,13 @@ spec:
           gethomepage.dev/description: Digital Library
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://books.excloo.com
+          gethomepage.dev/href: https://books.${public_domain}
           gethomepage.dev/icon: bookorbit
           gethomepage.dev/name: &title BookOrbit
           monitoring.excloo.dev/enabled: "true"
           onepassword.excloo.dev/item: *title
         hostnames:
-          - books.excloo.com
+          - books.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
           gateway.excloo.dev/public-access: "true"

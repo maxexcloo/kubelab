@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record-control-d-only
-  hostname: reddit.excloo.com
+  hostname: reddit.${public_domain}

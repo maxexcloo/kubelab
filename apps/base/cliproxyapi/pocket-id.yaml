@@ -5,11 +5,11 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://cliproxy.excloo.com/oauth2/callback
+      - https://cliproxy.${public_domain}/oauth2/callback
       - https://cliproxyapi.${cluster_name}.excloo.dev/oauth2/callback
     icon: mdi-api-#ffffff
     id: cliproxyapi
-    launchURL: https://cliproxy.excloo.com/management.html
+    launchURL: https://cliproxy.${public_domain}/management.html
     name: CLI Proxy API
     notes: Subscription Proxy
     pkceEnabled: true

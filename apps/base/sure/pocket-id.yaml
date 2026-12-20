@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://budget.excloo.com/auth/openid_connect/callback
+      - https://budget.${public_domain}/auth/openid_connect/callback
     icon: https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png
     id: sure
-    launchURL: https://budget.excloo.com
+    launchURL: https://budget.${public_domain}
     name: Sure
     notes: Personal Finance
   item: Sure

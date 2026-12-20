@@ -9,7 +9,7 @@ metadata:
     gethomepage.dev/description: Network Speed Test
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Operations
-    gethomepage.dev/href: https://openspeedtest-neptune.excloo.com
+    gethomepage.dev/href: https://openspeedtest-neptune.${public_domain}
     gethomepage.dev/icon: sh-openspeedtest
     gethomepage.dev/name: OpenSpeedTest (${cluster_name}-neptune) (External)
     gethomepage.dev/pod-selector: app.kubernetes.io/instance=openspeedtest-neptune
@@ -20,7 +20,7 @@ metadata:
     gateway.excloo.dev/public-access: "true"
 spec:
   hostnames:
-    - openspeedtest-neptune.excloo.com
+    - openspeedtest-neptune.${public_domain}
   parentRefs:
     - name: public-direct
       namespace: networking

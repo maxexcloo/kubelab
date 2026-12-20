@@ -71,7 +71,7 @@ spec:
           enabled: true
           issuerUrl: https://${identity_host}
         server:
-          externalDomain: https://photos.excloo.com
+          externalDomain: https://photos.${public_domain}
       persistence:
         library:
           existingClaim: library

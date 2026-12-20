@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://bifrost.excloo.com/oauth2-proxy/callback
+      - https://bifrost.${public_domain}/oauth2-proxy/callback
     icon: https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp
     id: bifrost
-    launchURL: https://bifrost.excloo.com
+    launchURL: https://bifrost.${public_domain}
     name: Bifrost
     notes: AI Gateway
     pkceEnabled: true

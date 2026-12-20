@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://studio.excloo.com/api/auth/callback
+      - https://studio.${public_domain}/api/auth/callback
     icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.svg
     id: studio
-    launchURL: https://studio.excloo.com
+    launchURL: https://studio.${public_domain}
     name: Studio
     notes: Image & Video Studio
     pkceEnabled: true

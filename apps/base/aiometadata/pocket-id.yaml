@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://aiometadata.excloo.com/api/auth/oidc/callback
+      - https://aiometadata.${public_domain}/api/auth/oidc/callback
     icon: sh-aiometadata
     id: aiometadata
-    launchURL: https://aiometadata.excloo.com
+    launchURL: https://aiometadata.${public_domain}
     name: AIOMetadata
     notes: Stremio Metadata
     pkceEnabled: true

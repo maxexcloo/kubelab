@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record-control-d-only
-  hostname: games.excloo.com
+  hostname: games.${public_domain}

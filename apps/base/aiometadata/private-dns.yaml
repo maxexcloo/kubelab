@@ -6,4 +6,4 @@ spec:
   crossplane:
     compositionRef:
       name: private-dns-record
-  hostname: aiometadata.excloo.com
+  hostname: aiometadata.${public_domain}

@@ -6,11 +6,11 @@ spec:
   client:
     callbackURLs:
       - app.immich:///oauth-callback
-      - https://photos.excloo.com/auth/login
-      - https://photos.excloo.com/user-settings
+      - https://photos.${public_domain}/auth/login
+      - https://photos.${public_domain}/user-settings
     icon: sh-immich
     id: immich
-    launchURL: https://photos.excloo.com
+    launchURL: https://photos.${public_domain}
     name: Immich
     notes: Photo Manager
   item: Immich

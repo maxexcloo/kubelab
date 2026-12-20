@@ -28,12 +28,12 @@ spec:
               OIDC_AUTOLOGIN: "true"
               OIDC_ENABLED: "true"
               OIDC_PROVIDER: Excloo ID
-              OIDC_REDIRECT_URI: https://games.excloo.com/api/oauth/openid
+              OIDC_REDIRECT_URI: https://games.${public_domain}/api/oauth/openid
               OIDC_SERVER_APPLICATION_URL: https://${identity_host}
               PLAYMATCH_API_ENABLED: "true"
               POUET_API_ENABLED: "true"
               REDIS_HOST: localhost
-              ROMM_BASE_URL: https://games.excloo.com
+              ROMM_BASE_URL: https://games.${public_domain}
               ROMM_DB_DRIVER: postgresql
               # Large library metadata scans exceed 24 hours even with four workers.
               SCAN_TIMEOUT: "259200"
@@ -142,7 +142,7 @@ spec:
     route:
       private:
         hostnames:
-          - games.excloo.com
+          - games.${public_domain}
           - romm.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
@@ -167,7 +167,7 @@ spec:
           gethomepage.dev/description: Game & ROM Library
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://games.excloo.com
+          gethomepage.dev/href: https://games.${public_domain}
           gethomepage.dev/icon: sh-romm
           gethomepage.dev/name: &title RoMM
           gethomepage.dev/widget.type: romm
@@ -175,7 +175,7 @@ spec:
           monitoring.excloo.dev/enabled: "true"
           onepassword.excloo.dev/item: *title
         hostnames:
-          - games.excloo.com
+          - games.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
           gateway.excloo.dev/public-access: "true"

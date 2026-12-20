@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://books.excloo.com/oauth2-callback
+      - https://books.${public_domain}/oauth2-callback
     icon: bookorbit
     id: bookorbit
-    launchURL: https://books.excloo.com
+    launchURL: https://books.${public_domain}
     name: BookOrbit
     notes: Digital Library
   item: BookOrbit
