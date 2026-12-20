@@ -730,20 +730,83 @@ spec:
             name: Studio
             value: env.VIRTUAL_KEY_STUDIO
             # The cloud rules' targets and fallbacks need their own provider too. Chat
-            # lists every chat model these providers serve.
+            # lists every chat model these providers serve. Bifrost's listing states no
+            # mode for most models, so the blacklists drop the media, embedding,
+            # moderation and search models Studio would otherwise offer as chats.
             provider_configs:
               - *abliteration
               - *allmodels
               - *cliproxy-anthropic
               - *cliproxy-google
-              - *cliproxy-grok
+              - <<: *cliproxy-grok
+                blacklisted_models:
+                  [
+                    grok-imagine-image,
+                    grok-imagine-image-2.0,
+                    grok-imagine-image-quality,
+                    grok-imagine-video,
+                    grok-imagine-video-1.5,
+                    grok-imagine-video-1.5-lite,
+                    grok-imagine-video-1.5-preview,
+                    grok-tts,
+                    grok-voice-tts-1.0,
+                  ]
               - *cliproxy-openai
               - *cloud
               - *deepseek
               - *deploy
               - *local
-              - *openai
-              - *opencode-go
+              - <<: *openai
+                blacklisted_models:
+                  [
+                    gpt-4o-mini-transcribe,
+                    gpt-4o-mini-transcribe-2025-03-20,
+                    gpt-4o-mini-transcribe-2025-12-15,
+                    gpt-4o-mini-tts,
+                    gpt-4o-mini-tts-2025-03-20,
+                    gpt-4o-mini-tts-2025-12-15,
+                    gpt-4o-transcribe,
+                    gpt-4o-transcribe-diarize,
+                    gpt-5-search-api,
+                    gpt-5-search-api-2025-10-14,
+                    gpt-audio,
+                    gpt-audio-1.5,
+                    gpt-audio-2025-08-28,
+                    gpt-audio-mini,
+                    gpt-audio-mini-2025-12-15,
+                    gpt-image-2,
+                    gpt-image-2-2026-04-21,
+                    gpt-image-2.5-flare,
+                    gpt-image-2.5-flare-2026-09-08,
+                    gpt-image-2.5-sunburst,
+                    gpt-image-2.5-sunburst-2026-09-08,
+                    gpt-image-2.6-flare,
+                    gpt-image-2.6-sunburst,
+                    gpt-live-transcribe,
+                    gpt-realtime,
+                    gpt-realtime-1.5,
+                    gpt-realtime-2,
+                    gpt-realtime-2.1,
+                    gpt-realtime-2.1-mini,
+                    gpt-realtime-2025-08-28,
+                    gpt-realtime-mini,
+                    gpt-realtime-mini-2025-12-15,
+                    gpt-realtime-translate,
+                    gpt-realtime-whisper,
+                    gpt-transcribe,
+                    omni-moderation-2024-09-26,
+                    omni-moderation-latest,
+                    text-embedding-3-large,
+                    text-embedding-3-small,
+                    text-embedding-ada-002,
+                    tts-1,
+                    tts-1-1106,
+                    tts-1-hd,
+                    tts-1-hd-1106,
+                    whisper-1,
+                  ]
+              - <<: *opencode-go
+                blacklisted_models: [gemini-embedding-2, qwen3-embedding-8b, text-embedding-3-small]
               - *openrouter-chat
               - *refuseless
           - id: sure
