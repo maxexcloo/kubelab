@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: unifi-network-mcp
+spec:
+  # The endpoint has no caller authentication; Bifrost is its only client.
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bifrost
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bifrost
+      ports:
+        - port: 3000
+  podSelector: {}
+  policyTypes:
+    - Ingress

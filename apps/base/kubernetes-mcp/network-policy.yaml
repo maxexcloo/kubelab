@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: bifrost-ingress
+  name: kubernetes-mcp
 spec:
   # The endpoint has no caller authentication; Bifrost is its only client.
   ingress:
@@ -12,9 +12,8 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: bifrost
-      # Each app replaces this invalid port with its own, so a missing patch fails to apply.
       ports:
-        - port: 0
+        - port: 8080
   podSelector: {}
   policyTypes:
     - Ingress
