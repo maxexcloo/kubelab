@@ -528,9 +528,6 @@ spec:
               - &mcp-home-assistant
                 mcp_client_name: home_assistant
                 tools_to_execute: ["*"]
-              - &mcp-home-assistant-read
-                mcp_client_name: home_assistant_read
-                tools_to_execute: ["*"]
               - &mcp-immich
                 mcp_client_name: immich
                 tools_to_execute: ["*"]
@@ -549,17 +546,11 @@ spec:
               - &mcp-sure
                 mcp_client_name: sure
                 tools_to_execute: ["*"]
-              - &mcp-sure-read
-                mcp_client_name: sure_read
-                tools_to_execute: ["*"]
               - &mcp-tavily
                 mcp_client_name: tavily
                 tools_to_execute: ["*"]
               - &mcp-unifi-network
                 mcp_client_name: unifi_network
-                tools_to_execute: ["*"]
-              - &mcp-unifi-network-read
-                mcp_client_name: unifi_network_read
                 tools_to_execute: ["*"]
           - id: claude
             name: Claude
@@ -702,22 +693,17 @@ spec:
             value: env.VIRTUAL_KEY_OWNER
             mcp_configs:
               - *mcp-firecrawl
-              - mcp_client_name: github_changes
-                tools_to_execute: ["*"]
-              - mcp_client_name: github_read
+              - mcp_client_name: github
                 tools_to_execute: ["*"]
               - *mcp-home-assistant
-              - *mcp-home-assistant-read
               - *mcp-immich
               - *mcp-karakeep
               - *mcp-kubernetes
               - *mcp-larapaper
               - *mcp-reactive-resume
               - *mcp-sure
-              - *mcp-sure-read
               - *mcp-tavily
               - *mcp-unifi-network
-              - *mcp-unifi-network-read
           - id: papra
             name: Papra
             value: env.VIRTUAL_KEY_PAPRA
@@ -772,25 +758,15 @@ spec:
             headers:
               Authorization: env.FIRECRAWL_MCP_AUTHORIZATION
             toolsToExecute: ["*"]
-          - name: github_changes
+          - name: github
             isCodeModeClient: true
             authType: headers
             httpConfig:
               url: https://api.githubcopilot.com/mcp/x/all
             connectionType: http
-            endpointSlug: github-changes
+            endpointSlug: github
             headers:
-              Authorization: env.GITHUB_MCP_WRITE_AUTHORIZATION
-            toolsToExecute: ["*"]
-          - name: github_read
-            isCodeModeClient: true
-            authType: headers
-            httpConfig:
-              url: https://api.githubcopilot.com/mcp/x/all/readonly
-            connectionType: http
-            endpointSlug: github-read
-            headers:
-              Authorization: env.GITHUB_MCP_READ_AUTHORIZATION
+              Authorization: env.GITHUB_MCP_AUTHORIZATION
             toolsToExecute: ["*"]
           - name: home_assistant
             isCodeModeClient: true
@@ -799,15 +775,6 @@ spec:
               url: http://home-assistant-mcp.home-assistant-mcp.svc.cluster.local:8086/mcp
             connectionType: http
             endpointSlug: home-assistant
-            toolsToExecute: ["*"]
-          # ha-mcp hides and refuses its writes on this path.
-          - name: home_assistant_read
-            isCodeModeClient: true
-            authType: none
-            httpConfig:
-              url: http://home-assistant-mcp.home-assistant-mcp.svc.cluster.local:8086/mcp/readonly
-            connectionType: http
-            endpointSlug: home-assistant-read
             toolsToExecute: ["*"]
           - name: immich
             isCodeModeClient: true
@@ -863,41 +830,6 @@ spec:
             headers:
               Authorization: env.SURE_MCP_AUTHORIZATION
             toolsToExecute: ["*"]
-          # Sure has no read-only mode, so this lists its read tools, preview ones included.
-          - name: sure_read
-            isCodeModeClient: true
-            authType: headers
-            httpConfig:
-              url: http://sure.sure.svc.cluster.local/mcp
-            connectionType: http
-            endpointSlug: sure-read
-            headers:
-              Authorization: env.SURE_MCP_AUTHORIZATION
-            toolsToExecute:
-              - get_account_statement
-              - get_accounts
-              - get_balance_sheet
-              - get_bill_audit
-              - get_bill_details
-              - get_bills
-              - get_budget
-              - get_categories
-              - get_holdings
-              - get_income_statement
-              - get_insights
-              - get_merchants
-              - get_paycheck_plan
-              - get_recurring_transactions
-              - get_rule_options
-              - get_rules
-              - get_statement_coverage
-              - get_tags
-              - get_transactions
-              - get_transfer_match_candidates
-              - get_valuations
-              - list_account_statements
-              - preview_rule
-              - search_family_files
           - name: tavily
             isCodeModeClient: true
             authType: headers
@@ -915,14 +847,6 @@ spec:
               url: http://unifi-network-mcp.unifi-network-mcp.svc.cluster.local:3000/mcp
             connectionType: http
             endpointSlug: unifi-network
-            toolsToExecute: ["*"]
-          - name: unifi_network_read
-            isCodeModeClient: true
-            authType: none
-            httpConfig:
-              url: http://unifi-network-mcp.unifi-network-mcp-read.svc.cluster.local:3000/mcp
-            connectionType: http
-            endpointSlug: unifi-network-read
             toolsToExecute: ["*"]
         # Clients discover tools through /mcp, so injecting them into inference requests
         # only duplicates them and adds every server's tool definitions to each prompt.
