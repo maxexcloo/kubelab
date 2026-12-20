@@ -345,6 +345,47 @@ installLocalContext({ axios, FetchTokenConfig });
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
+    def test_librechat_admin_mcp_grants_restricted_bifrost_servers_only_to_admins(self):
+        script = """
+const assert = require("node:assert/strict");
+const { installAdminMcp } = require("./apps/base/librechat/admin-mcp.cjs");
+let captured;
+const api = {
+  createAppConfigService(deps) {
+    captured = deps.augmentConfig;
+    return {};
+  },
+};
+installAdminMcp({ api, env: { BIFROST_OWNER_API_KEY: "owner-vk" } });
+api.createAppConfigService({ augmentConfig: ({ appConfig }) => appConfig });
+const base = {
+  mcpConfig: {
+    github: {
+      chatMenu: false,
+      url: "http://bifrost.bifrost.svc.cluster.local:8080/mcp/github",
+      customUserVars: { GITHUB_API_KEY: { sensitive: true } },
+      headers: { "x-bf-vk": "{{GITHUB_API_KEY}}" },
+    },
+    studio: {
+      url: "http://studio.studio.svc.cluster.local:8787/mcp",
+      customUserVars: { STUDIO_TOKEN: { sensitive: true } },
+      headers: { Authorization: "Bearer {{STUDIO_TOKEN}}" },
+    },
+  },
+};
+(async () => {
+  const admin = await captured({ appConfig: base, options: { role: "ADMIN" } });
+  assert.equal(admin.mcpConfig.github.chatMenu, true);
+  assert.equal(admin.mcpConfig.github.customUserVars, undefined);
+  assert.equal(admin.mcpConfig.github.headers["x-bf-vk"], "owner-vk");
+  assert.deepEqual(admin.mcpConfig.studio, base.mcpConfig.studio);
+  const user = await captured({ appConfig: base, options: { role: "USER" } });
+  assert.equal(user, base);
+  assert.equal(base.mcpConfig.github.chatMenu, false);
+})();
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
 
 if __name__ == "__main__":
     unittest.main()

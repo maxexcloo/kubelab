@@ -35,7 +35,7 @@ spec:
               secretKeyRef:
                 key: BIFROST_API_KEY
                 name: bifrost
-          # The ADMIN role override in the admin panel sends this key to the restricted MCP servers.
+          # admin-mcp.cjs sends this key to restricted Bifrost MCP servers for ADMIN users.
           - name: BIFROST_OWNER_API_KEY
             valueFrom:
               secretKeyRef:
@@ -48,7 +48,7 @@ spec:
                 key: BIFROST_API_KEY
                 name: bifrost
           - name: NODE_OPTIONS
-            value: --require /patches/local-context.cjs --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
+            value: --require /patches/admin-mcp.cjs --require /patches/local-context.cjs --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
         existingSecretName: librechat
     image:
       tag: v0.8.9
