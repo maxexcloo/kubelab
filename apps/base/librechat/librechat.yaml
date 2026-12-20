@@ -147,19 +147,15 @@ endpoints:
         local/gemma-4-31b-heretic:
           prompt: 0
           completion: 0
-          context: 169328
-        local/gemma-4-31b-heretic-i8g:
+          context: 262144
+        local/muse-glimmer-1.5-30b:
           prompt: 0
           completion: 0
           context: 262144
-        local/inkling-2-mini:
+        local/nemochonk-nano:
           prompt: 0
           completion: 0
-          context: 262144
-        local/muse-glimmer-30b:
-          prompt: 0
-          completion: 0
-          context: 131072
+          context: 1048576
         local/qwen3.8-flash-next:
           prompt: 0
           completion: 0
@@ -168,7 +164,7 @@ endpoints:
           prompt: 0
           completion: 0
           context: 1048576
-        local/qwen4-35b-a3b-unbound:
+        local/qwen4-35b-a3b-uncensored:
           prompt: 0
           completion: 0
           context: 1048576
