@@ -169,7 +169,8 @@ spec:
           auto_login: true
           enabled: true
           name: Excloo ID
-          scopes: openid profile email
+          role_attribute_path: contains(groups[*], 'administrators') && 'Admin' || 'Viewer'
+          scopes: openid profile email groups
           token_url: https://${identity_host}/api/oidc/token
           use_pkce: true
         security:
@@ -178,7 +179,7 @@ spec:
           domain: ${grafana_host}
           root_url: https://${grafana_host}
         users:
-          auto_assign_org_role: Admin
+          auto_assign_org_role: Viewer
           default_theme: system
       initChownData:
         enabled: false

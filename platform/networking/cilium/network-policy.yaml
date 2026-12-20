@@ -1,0 +1,13 @@
+# Prevent pods from querying the cloud instance metadata service (host processes remain unaffected).
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: deny-cloud-metadata
+spec:
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  endpointSelector: {}
+  egressDeny:
+    - toCIDR:
+        - 169.254.169.254/32

@@ -19,6 +19,8 @@ spec:
                   secretKeyRef:
                     key: API_KEY
                     name: radiance
+              # Bound glibc per-thread malloc arenas to curb unlocked RSS growth across model reloads.
+              MALLOC_ARENA_MAX: "2"
               # Chained decode attention for Flash-Next at two ranks; output is byte-identical.
               R4D_ATTN_GQ_CHAIN: "1"
             image: &image
