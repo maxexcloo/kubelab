@@ -366,8 +366,6 @@ spec:
                 provider: deepseek
               - model: deepseek-v4.1-flash
                 provider: opencode-go
-              - model: deepseek-v4.1-flash
-                provider: opencode-zen
               - model: deepseek/deepseek-v4.1-flash-1017
                 provider: openrouter
             priority: 0
@@ -396,8 +394,6 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'glm'"
             enabled: true
             fallbacks:
-              - model: glm-5.3
-                provider: opencode-zen
               - model: z-ai/glm-5.3
                 provider: openrouter
             priority: 2
@@ -413,8 +409,6 @@ spec:
             fallbacks:
               - model: glm-5.3-flash
                 provider: opencode-go
-              - model: glm-5.3-flash
-                provider: opencode-zen
               - model: z-ai/glm-5.3-flash
                 provider: openrouter
             priority: 3
@@ -456,8 +450,6 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'kimi'"
             enabled: true
             fallbacks:
-              - model: kimi-k3.1-pro
-                provider: opencode-zen
               - model: moonshotai/kimi-k3.1-pro
                 provider: openrouter
             priority: 6
@@ -625,9 +617,6 @@ spec:
                     mimo-v2.6-pro,
                   ]
                 key_ids: ["*"]
-              - provider: opencode-zen
-                allowed_models: [deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, kimi-k3.1-pro]
-                key_ids: ["*"]
               - provider: openrouter
                 allowed_models:
                   [
@@ -684,10 +673,6 @@ spec:
                 key_ids: ["*"]
               - &opencode-go
                 provider: opencode-go
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - &opencode-zen
-                provider: opencode-zen
                 allowed_models: ["*"]
                 key_ids: ["*"]
               - &openrouter-chat
@@ -759,9 +744,6 @@ spec:
               - *local
               - *openai
               - *opencode-go
-              # Only the cloud rules' fallbacks: its other models bill from a balance.
-              - <<: *opencode-zen
-                allowed_models: [deepseek-v4.1-flash, glm-5.3, glm-5.3-flash, kimi-k3.1-pro]
               - *openrouter-chat
               - *refuseless
           - id: sure
@@ -1098,14 +1080,6 @@ spec:
               models: ["*"]
               value: env.OPENCODE_API_KEY_1
             - name: opencode-go-2
-              models: ["*"]
-              value: env.OPENCODE_API_KEY_2
-        opencode-zen:
-          keys:
-            - name: opencode-zen-1
-              models: ["*"]
-              value: env.OPENCODE_API_KEY_1
-            - name: opencode-zen-2
               models: ["*"]
               value: env.OPENCODE_API_KEY_2
         openrouter:

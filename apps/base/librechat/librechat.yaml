@@ -235,10 +235,6 @@ endpoints:
       headers:
         x-bf-model-provider: opencode-go
     - <<: *defaults
-      name: OpenCode Zen
-      headers:
-        x-bf-model-provider: opencode-zen
-    - <<: *defaults
       name: Refuseless
       headers:
         x-bf-model-provider: refuseless
