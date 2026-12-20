@@ -13,6 +13,9 @@ spec:
       logic: .payload.body as $wanted | ((.response.body.name == $wanted.name and .response.body.friendlyName == $wanted.friendlyName) or any(.response.body.data[]?; .name == $wanted.name and .friendlyName == $wanted.friendlyName))
       type: CUSTOM
     headers:
+      # provider-http never reuses connections and Pocket ID never closes idle ones.
+      Connection:
+        - close
       Content-Type:
         - application/json
       User-Agent:
@@ -58,6 +61,8 @@ spec:
       logic: .payload.body as $wanted | ((.response.body.name == $wanted.name and .response.body.friendlyName == $wanted.friendlyName) or any(.response.body.data[]?; .name == $wanted.name and .friendlyName == $wanted.friendlyName))
       type: CUSTOM
     headers:
+      Connection:
+        - close
       Content-Type:
         - application/json
       User-Agent:
@@ -93,6 +98,8 @@ spec:
       logic: .payload.body as $wanted | ((.response.body.name == $wanted.name and .response.body.friendlyName == $wanted.friendlyName) or any(.response.body.data[]?; .name == $wanted.name and .friendlyName == $wanted.friendlyName))
       type: CUSTOM
     headers:
+      Connection:
+        - close
       Content-Type:
         - application/json
       User-Agent:
