@@ -39,6 +39,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         data = []
         for model in models["models"]:
+            # Bifrost can't relay modalities, so list only models CLIProxy says write tokens:
+            # its media models state no token limits, and some state only a media output.
+            outputs = model.get("supportedOutputModalities", ["text"])
+            if not model.get("outputTokenLimit") or outputs != ["text"]:
+                continue
             entry = {"id": model["name"].removeprefix("models/"), "object": "model"}
             # Bifrost keeps context_window from an OpenAI-style list as context_length.
             if model.get("inputTokenLimit"):
