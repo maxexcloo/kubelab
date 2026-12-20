@@ -54,9 +54,10 @@
       matchUpdateTypes: ["major"],
     },
     {
-      description: "Radiance is deployed by hand in an idle fleet gap; a restart mid-generation fails it",
-      enabled: false,
-      matchPackageNames: ["ghcr.io/maxexcloo/radiance"],
+      automerge: false,
+      description: "Merge Radiance updates by hand in an idle fleet gap; a restart mid-generation fails it",
+      groupName: "Radiance",
+      matchPackageNames: ["docker.io/stilldeadcode/radiance"],
     },
     {
       description: "Studio's Release workflow deploys its images through the studio-release pull request",
