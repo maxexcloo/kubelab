@@ -5,11 +5,12 @@ import json
 import os
 import re
 import signal
-import subprocess
+import ssl
 import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -17,6 +18,8 @@ from pathlib import Path
 ENDPOINT_RE = re.compile(
     r"^homelab://(?P<network>[a-z0-9-]+)/(?P<machine>[a-z0-9-]+)/(?P<service>[a-z0-9-]+)(?P<suffix>/.*)?$"
 )
+KUBERNETES_HOST = "https://kubernetes.default.svc"
+KUBERNETES_SERVICE_ACCOUNT = "/var/run/secrets/kubernetes.io/serviceaccount"
 REMOTE_ROUTES_URL_TEMPLATE = (
     "https://homepage.{cluster}.excloo.dev/dashboard/routes.json"
 )
@@ -565,13 +568,33 @@ def build_settings(base_settings, services):
     return settings
 
 
-def fetch_local_routes(kubectl, cluster):
+def kubernetes_request(path):
+    host = os.environ.get("KUBERNETES_API_URL", KUBERNETES_HOST).rstrip("/")
+    headers = {}
+    context = None
+    if host.startswith("https://"):
+        token_path = Path(KUBERNETES_SERVICE_ACCOUNT) / "token"
+        ca_path = Path(KUBERNETES_SERVICE_ACCOUNT) / "ca.crt"
+        headers["Authorization"] = f"Bearer {token_path.read_text('utf-8').strip()}"
+        context = ssl.create_default_context(cafile=str(ca_path))
+    api_request = urllib.request.Request(f"{host}{path}", headers=headers)
+    try:
+        with urllib.request.urlopen(
+            api_request, context=context, timeout=30
+        ) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        error.close()
+        raise RuntimeError(f"GET {path} returned {error.code}") from error
+    except urllib.error.URLError as error:
+        raise RuntimeError(f"GET {path} failed: {error.reason}") from error
+
+
+def fetch_local_routes(cluster):
     """Query enabled HTTPRoutes and resolve their live pod node placements."""
-    raw = subprocess.check_output(
-        [kubectl, "get", "httproutes", "--all-namespaces", "--output", "json"],
-        text=True,
+    items = kubernetes_request("/apis/gateway.networking.k8s.io/v1/httproutes").get(
+        "items", []
     )
-    items = json.loads(raw)["items"]
     routes = []
     for item in items:
         metadata = item.get("metadata") or {}
@@ -614,26 +637,19 @@ def fetch_local_routes(kubectl, cluster):
         route["_selector"] = selector
         selectors.setdefault((route["namespace"], selector), None)
 
-    jsonpath = (
-        'jsonpath={range .items[?(@.status.phase=="Running")]}{.spec.nodeName}{"\\n"}{end}'
-        '{range .items[?(@.status.phase=="Pending")]}{.spec.nodeName}{"\\n"}{end}'
-    )
     for namespace, selector in selectors:
-        output = subprocess.check_output(
-            [
-                kubectl,
-                "--namespace",
-                namespace,
-                "get",
-                "pods",
-                "--output",
-                jsonpath,
-                "--selector",
-                selector,
-            ],
-            text=True,
+        query = urllib.parse.urlencode({"labelSelector": selector})
+        pods = kubernetes_request(
+            f"/api/v1/namespaces/{urllib.parse.quote(namespace, safe='')}/pods?{query}"
+        ).get("items", [])
+        nodes = sorted(
+            {
+                node
+                for pod in pods
+                if (pod.get("status") or {}).get("phase") in {"Running", "Pending"}
+                if (node := (pod.get("spec") or {}).get("nodeName"))
+            }
         )
-        nodes = sorted({line.strip() for line in output.splitlines() if line.strip()})
         selectors[(namespace, selector)] = nodes or ["unscheduled"]
 
     for route in routes:
@@ -686,12 +702,11 @@ def require_env(name):
 def render_dashboard(source_dir, output_dir, publish_dir):
     homelab_dir = require_env("HOMELAB_DIRECTORY")
     cluster = require_env("HOMEPAGE_CLUSTER")
-    kubectl = require_env("KUBECTL")
     infra_file = require_env("HOMELAB_INFRASTRUCTURE_FILE")
 
     inventory = json.loads((Path(homelab_dir) / "inventory.json").read_text("utf-8"))
     infra = json.loads(Path(infra_file).read_text("utf-8"))
-    local_routes = fetch_local_routes(kubectl, cluster)
+    local_routes = fetch_local_routes(cluster)
 
     all_routes = [{**copy.deepcopy(r), "cluster": cluster} for r in local_routes]
     for peer in sorted(inventory.get("clusters") or {}):
@@ -772,7 +787,6 @@ def watch(source_dir, output_dir, publish_dir):
             KeyError,
             OSError,
             RuntimeError,
-            subprocess.SubprocessError,
             ValueError,
         ) as error:
             print(
@@ -819,7 +833,6 @@ if __name__ == "__main__":
         KeyError,
         OSError,
         RuntimeError,
-        subprocess.SubprocessError,
         ValueError,
     ) as exc:
         print(exc, file=sys.stderr)

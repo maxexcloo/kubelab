@@ -16,11 +16,6 @@
       matchFileNames: ["platform/bootstrap/flux-system/gotk-components.yaml"],
     },
     {
-      description: "The Flux CLI image follows the installed Flux version in `gotk-components.yaml`",
-      enabled: false,
-      matchPackageNames: ["ghcr.io/fluxcd/flux-cli"],
-    },
-    {
       description: "Images publishes immutable <release>-<build> tags",
       matchPackageNames: [
         "ghcr.io/maxexcloo/atvloadly",

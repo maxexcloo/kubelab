@@ -5,6 +5,9 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from support import ROOT, read_yaml
@@ -65,27 +68,65 @@ class HomepageDashboardFixture:
         self.placements.write_text("{}")
         self.queries = self.directory / "queries.jsonl"
         self.routes = self.directory / "routes.json"
-        self.kubectl = self.directory / "kubectl"
-        self.kubectl.write_text("""#!/usr/bin/env python3
-import json
-import os
-import sys
-if sys.argv[1:3] == ["get", "httproutes"]:
-    with open(os.environ["HTTP_ROUTES"]) as source:
-        print(source.read())
-elif sys.argv[1:2] == ["--namespace"] and sys.argv[3:5] == ["get", "pods"]:
-    with open(os.environ["POD_QUERIES"], "a") as output:
-        output.write(json.dumps(sys.argv[1:]) + "\\n")
-    with open(os.environ["POD_PLACEMENTS"]) as source:
-        placements = json.load(source)
-        nodes = placements.get(sys.argv[2] + "/" + sys.argv[-1], placements.get(sys.argv[2], ["node"]))
-    if nodes == "fail":
-        sys.exit(1)
-    print("\\n".join(nodes))
-else:
-    sys.exit(f"Unexpected kubectl call: {sys.argv[1:]}")
-""")
-        self.kubectl.chmod(0o755)
+        fixture = self
+
+        class KubernetesAPIHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                parsed = urllib.parse.urlsplit(self.path)
+                if parsed.path == "/apis/gateway.networking.k8s.io/v1/httproutes":
+                    payload = fixture.routes.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
+                parts = parsed.path.strip("/").split("/")
+                if (
+                    len(parts) == 5
+                    and parts[:3] == ["api", "v1", "namespaces"]
+                    and parts[4] == "pods"
+                ):
+                    namespace = urllib.parse.unquote(parts[3])
+                    selector = urllib.parse.parse_qs(parsed.query).get(
+                        "labelSelector", [""]
+                    )[0]
+                    with fixture.queries.open("a", encoding="utf-8") as output:
+                        output.write(json.dumps([namespace, selector]) + "\n")
+                    placements = json.loads(fixture.placements.read_text("utf-8"))
+                    nodes = placements.get(
+                        f"{namespace}/{selector}",
+                        placements.get(namespace, ["node"]),
+                    )
+                    if nodes == "fail":
+                        self.send_response(500)
+                        self.end_headers()
+                        return
+                    items = [
+                        {"spec": {"nodeName": node}, "status": {"phase": "Running"}}
+                        for node in nodes
+                    ]
+                    payload = json.dumps({"items": items}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
+                self.send_response(404)
+                self.end_headers()
+
+            def log_message(self, *_args):
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), KubernetesAPIHandler)
+        self.server_thread = threading.Thread(
+            target=self.server.serve_forever, daemon=True
+        )
+        self.server_thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.api_url = f"http://127.0.0.1:{self.server.server_port}"
         self.write_routes(
             [route("Local"), route("Shared"), route("Hidden", enabled="false")]
         )
@@ -114,10 +155,7 @@ else:
                 "HOMEPAGE_REMOTE_ROUTES_URL": (
                     f"{self.remote.as_uri()}/homepage.{{cluster}}.excloo.dev_dashboard_routes.json"
                 ),
-                "HTTP_ROUTES": str(self.routes),
-                "KUBECTL": str(self.kubectl),
-                "POD_PLACEMENTS": str(self.placements),
-                "POD_QUERIES": str(self.queries),
+                "KUBERNETES_API_URL": self.api_url,
             }
             | environment,
             capture_output=True,
