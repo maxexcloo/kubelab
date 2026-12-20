@@ -22,7 +22,7 @@ EOF
 # shellcheck disable=SC2045 # App IDs are UUIDs, and ls -t lists the newest first.
 for app in $(ls -t /data/apps); do
   [ -e "/data/apps/$app/signed" ] || continue
-  name=$(sed 's/\.ipa$//' "/data/apps/$app/name")
+  name=$(sed 's/\.ipa$//; s/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' "/data/apps/$app/name")
   echo "<a href=\"/apps/$app/install\">$name</a>"
 done
 cat <<'EOF'

@@ -3,6 +3,7 @@
 // message by scrolling only its own list (WebKit carries scrollIntoView on to the framing page),
 // and Studio's top tap (`studio:scroll-top`) returns the list in view to its top.
 const fs = require("node:fs");
+const path = require("node:path");
 
 function framed() {
   if (window.parent === window) return;
@@ -46,11 +47,14 @@ function framed() {
   });
 }
 
-const index = "/app/client/dist/index.html";
-const { readFileSync } = fs;
-fs.readFileSync = function (file, ...rest) {
-  const content = readFileSync.call(this, file, ...rest);
-  return file === index && typeof content === "string"
-    ? content.replace("</head>", `<script>(${framed})()</script></head>`)
-    : content;
-};
+// npm and its other helpers inherit NODE_OPTIONS but only the server serves the page.
+if (path.resolve(process.argv[1] || "") === "/app/api/server/index.js") {
+  const index = "/app/client/dist/index.html";
+  const { readFileSync } = fs;
+  fs.readFileSync = function (file, ...rest) {
+    const content = readFileSync.call(this, file, ...rest);
+    return file === index && typeof content === "string"
+      ? content.replace("</head>", `<script>(${framed})()</script></head>`)
+      : content;
+  };
+}

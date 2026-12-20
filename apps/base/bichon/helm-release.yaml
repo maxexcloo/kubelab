@@ -10,7 +10,6 @@ spec:
           main:
             env:
               BICHON_CORS_ORIGINS: https://bichon.${cluster_name}.excloo.dev
-              BICHON_HTTP_PORT: "15630"
               BICHON_PUBLIC_URL: https://bichon.${cluster_name}.excloo.dev
               BICHON_ROOT_DIR: /data/bichon-data
               TZ: ${time_zone}

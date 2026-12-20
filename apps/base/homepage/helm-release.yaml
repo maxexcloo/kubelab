@@ -44,14 +44,12 @@ spec:
                 memory: 128Mi
             securityContext:
               allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: false
+              readOnlyRootFilesystem: true
               capabilities:
                 drop:
                   - ALL
             env:
               HOMEPAGE_ALLOWED_HOSTS: home.excloo.com,homepage.${cluster_name}.excloo.dev
-              PGID: "1000"
-              PUID: "1000"
             envFrom:
               - secretRef:
                   name: homepage
@@ -64,6 +62,12 @@ spec:
             image:
               repository: ghcr.io/fluxcd/flux-cli
               tag: v2.10.2
+            resources:
+              limits:
+                memory: 128Mi
+              requests:
+                cpu: 5m
+                memory: 16Mi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -143,8 +147,10 @@ spec:
                 subPath: background.jpg
       cache:
         type: emptyDir
-        globalMounts:
-          - path: /app/.next/cache
+        advancedMounts:
+          homepage:
+            homepage:
+              - path: /app/.next/cache
       config-directory:
         type: emptyDir
         advancedMounts:

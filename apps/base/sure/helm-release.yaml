@@ -21,8 +21,11 @@ spec:
     migrations:
       strategy: initContainer
       initContainer:
+        # The chart's own script reads the unset DATABASE_URL and a rake task Sure does not define.
         command: [bash, -ec]
-        args: bundle exec rails db:prepare
+        args: |
+          until pg_isready -h "$DB_HOST" -q; do echo "Waiting for $DB_HOST"; sleep 2; done
+          bundle exec rails db:prepare
     podSecurityContext:
       seccompProfile:
         type: RuntimeDefault
@@ -100,10 +103,14 @@ spec:
         - name: storage
           persistentVolumeClaim:
             claimName: data
+      resources: &resources
+        limits:
+          memory: 1Gi
     worker:
       affinity: *databaseAffinity
       extraVolumeMounts: *storageMounts
       extraVolumes: *storageVolumes
+      resources: *resources
   postRenderers:
     - kustomize:
         patches:

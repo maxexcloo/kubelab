@@ -20,7 +20,7 @@ spec:
     ingress:
       enabled: false
     nodeSelector:
-      kubernetes.io/hostname: ${storage_node}
+      node.excloo.dev/network: internal
     rbac:
       extraClusterRoleBindings:
         - name: view

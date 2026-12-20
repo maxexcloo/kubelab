@@ -6,44 +6,19 @@ spec:
   values:
     controllers:
       main:
-        initContainers:
-          spotdl:
-            command:
-              - sh
-              - -ec
-              - |
-                cp -R /spotdl-image/. /opt/spotdl/
-                cp /deno-image/deno /opt/spotdl/bin/deno
-            image: &songmirror-image
-              repository: ghcr.io/ahnafnafee/songmirror
-              tag: sha-ec353cd
-            resources:
-              limits:
-                memory: 128Mi
-              requests:
-                cpu: 25m
-                memory: 32Mi
         containers:
           main:
-            command:
-              - /app/.venv/bin/python
-              - -m
-              - uvicorn
-              - songmirror.web:app
-              - --host
-              - 0.0.0.0
-              - --port
-              - "8080"
             env:
-              HOME: /data
-              PATH: /opt/spotdl/bin:/usr/local/bin:/usr/bin:/bin
-              PYTHONPATH: /app
+              # yt-dlp uses Deno to resolve YouTube audio formats.
+              PATH: /opt/deno:/usr/local/bin:/usr/bin:/bin
+              SONGMIRROR_ALLOWED_HOSTS: songmirror.${cluster_name}.excloo.dev
               SONGMIRROR_DOWNLOAD_DIR: /music
               SONGMIRROR_PUBLIC_URL: https://songmirror.excloo.com
-              SPOTDL_CMD: /opt/spotdl/bin/python -m spotdl
               SPOTIFY_OAUTH_OPEN_BROWSER: "0"
               TZ: ${time_zone}
-            image: *songmirror-image
+            image:
+              repository: ghcr.io/ahnafnafee/songmirror
+              tag: sha-5b8a90c
             probes:
               liveness: &health
                 port: 8080
@@ -55,7 +30,6 @@ spec:
               requests:
                 cpu: 50m
                 memory: 128Mi
-            workingDir: /data
           oauth2-proxy:
             env:
               UPSTREAM_URI: http://127.0.0.1:8080
@@ -67,16 +41,15 @@ spec:
           main:
             main:
               - path: /data
-      deno-image:
+      deno:
         type: image
         image:
           repository: docker.io/denoland/deno
           tag: bin-2.9.8
         advancedMounts:
           main:
-            spotdl:
-              # yt-dlp uses Deno to resolve YouTube audio formats.
-              - path: /deno-image
+            main:
+              - path: /opt/deno
                 readOnly: true
       music:
         existingClaim: library
@@ -85,25 +58,6 @@ spec:
           main:
             main:
               - path: /music
-      spotdl:
-        type: emptyDir
-        advancedMounts:
-          main:
-            main:
-              - path: /opt/spotdl
-                readOnly: true
-            spotdl:
-              - path: /opt/spotdl
-      spotdl-image:
-        type: image
-        image: *songmirror-image
-        advancedMounts:
-          main:
-            spotdl:
-              # The upstream image installs spotDL under its root-only home.
-              - path: /spotdl-image
-                subPath: root/.local/share/uv/tools/spotdl
-                readOnly: true
     route:
       private:
         annotations:

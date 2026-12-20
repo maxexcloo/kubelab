@@ -43,6 +43,10 @@ spec:
                   drop:
                     - ALL
                 readOnlyRootFilesystem: true
+          securityContext:
+            fsGroup: 1000
+            runAsGroup: 1000
+            runAsUser: 1000
           volumes:
             - name: snapshot-script
               configMap:

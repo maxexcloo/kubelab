@@ -82,9 +82,10 @@ endpoints:
         fetch: true
       # A live heading summarises long reasoning while it streams.
       reasoningLabel: true
-      # LibreChat builds no token config from Bifrost, so this copies Bifrost's metadata. cloud/
-      # prices are its datasheet overrides' marginal USD per million tokens, which
-      # tests/test_app_settings.py checks. local/ contexts copy each Radiance model's max_model_len;
+      # LibreChat builds no token config from Bifrost, so this sets its own. cloud/ prices copy
+      # Bifrost's datasheet overrides in marginal USD per million tokens, which
+      # tests/test_app_settings.py checks; cloud/ contexts cap chats at 128k, well below the 1M
+      # Bifrost reports. local/ contexts copy each Radiance model's max_model_len;
       # the local/ key covers a model without an entry here and takes LibreChat's 32k baseline.
       tokenConfig:
         /:
@@ -265,8 +266,6 @@ webSearch:
   # so search stays on Keenable's index and only the fetch moves.
   scraperProvider: firecrawl
   searchProvider: keenable
-  serperApiKey: ${SERPER_API_KEY}
-  tavilyApiKey: ${TAVILY_API_KEY}
 # Bifrost's MCP gateway and Studio are internal services; exempt just those hosts and ports.
 mcpSettings:
   allowedAddresses:
