@@ -102,12 +102,10 @@ spec:
             wait-for-database:
               command:
                 - sh
-                - /checks/wait-for-database.sh
+                - -ec
+                - until pg_isready -h "$PGHOST" -U postgres -q; do echo "Waiting for $PGHOST"; sleep 2; done
               env:
                 PGHOST: "{{ .Release.Name }}-database-rw"
-              image:
-                repository: image.invalid
-                tag: tag
               resources:
                 limits:
                   memory: 64Mi
@@ -175,14 +173,6 @@ spec:
             main:
               main:
                 - path: /.config
-        database-check:
-          name: database-check
-          type: configMap
-          advancedMounts:
-            main:
-              wait-for-database:
-                - path: /checks
-                  readOnly: true
         icloud-photos:
           enabled: true
           existingClaim: icloud-photos

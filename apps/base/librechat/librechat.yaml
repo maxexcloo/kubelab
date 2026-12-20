@@ -91,55 +91,55 @@ endpoints:
         /:
           prompt: 0
           completion: 0
-          context: &context 131072
+          context: 131072
         cloud/deepseek-flash:
           prompt: 0.1
           completion: 0.35
-          context: *context
+          context: 131072
         cloud/deepseek-flash-uncensored:
           prompt: 0.12
           completion: 0.45
-          context: *context
+          context: 131072
         cloud/glm:
           prompt: 0
           completion: 0
-          context: *context
+          context: 131072
         cloud/glm-flash:
           prompt: 0.05
           completion: 0.17
-          context: *context
+          context: 131072
         cloud/glm-flash-uncensored:
           prompt: 0.12
           completion: 0.5
-          context: *context
+          context: 131072
         cloud/glm-uncensored:
           prompt: 1
           completion: 2
-          context: *context
+          context: 131072
         cloud/kimi:
           prompt: 0
           completion: 0
-          context: *context
+          context: 131072
         cloud/kimi-uncensored:
           prompt: 1.5
           completion: 3
-          context: *context
+          context: 131072
         cloud/mimo:
           prompt: 0.435
           completion: 0.87
-          context: *context
+          context: 131072
         cloud/mimo-flash:
           prompt: 0.14
           completion: 0.28
-          context: *context
+          context: 131072
         cloud/muse-glimmer:
           prompt: 0.3
           completion: 1.2
-          context: *context
+          context: 131072
         cloud/muse-spark:
           prompt: 1.25
           completion: 4.25
-          context: *context
+          context: 131072
         local/:
           prompt: 0
           completion: 0

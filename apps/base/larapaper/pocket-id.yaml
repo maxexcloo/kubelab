@@ -5,9 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://app.invalid/auth/oidc/callback
+      - https://larapaper.excloo.com/auth/oidc/callback
+    icon: sh-trmnl
     id: larapaper
-    launchURL: https://app.invalid
+    launchURL: https://larapaper.excloo.com
     name: LaraPaper
     notes: TRMNL Server
   item: LaraPaper

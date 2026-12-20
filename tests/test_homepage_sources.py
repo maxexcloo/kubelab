@@ -61,7 +61,7 @@ class HomepageSourcesTests(HomepageDashboardFixture, unittest.TestCase):
         self.assertNotIn("Local", self.services())
 
     def test_required_inputs_fail_without_publishing(self):
-        for name in ("HOMELAB_DIRECTORY", "HOMELAB_INFRASTRUCTURE_FILE", "KUBECTL"):
+        for name in ("HOMELAB_DIRECTORY", "HOMELAB_INFRASTRUCTURE_FILE"):
             with self.subTest(name=name):
                 result = self.render(**{name: ""})
                 self.assertNotEqual(result.returncode, 0)

@@ -6,10 +6,10 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - resource-claim-template.yaml
   - vm-service-scrape.yaml
 components:
   - ../../components/workload
-  - ../../components/gpu
   - ../../components/default-deny
   - ../../components/oauth2-proxy
   - ../../components/civitai-dns
@@ -17,7 +17,3 @@ patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-transformers:
-  - ../../transformers/cluster-scoped
-  - ../../transformers/pocket-id-icon-private
-  - ../../transformers/route-private/hostname.yaml

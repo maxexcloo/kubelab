@@ -46,7 +46,7 @@ spec:
           gethomepage.dev/description: System Monitoring
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Operations
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://systems.excloo.com
           gethomepage.dev/icon: sh-beszel
           gethomepage.dev/name: &title Beszel
           gethomepage.dev/widget.password: '{{ "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}" }}'
@@ -58,6 +58,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - systems.excloo.com
+          - beszel.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:

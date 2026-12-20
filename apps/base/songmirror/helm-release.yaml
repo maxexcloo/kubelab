@@ -67,7 +67,7 @@ spec:
           gethomepage.dev/description: Playlist Sync & Local Audio Mirror
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://songmirror.excloo.com
           gethomepage.dev/icon: https://raw.githubusercontent.com/ahnafnafee/songmirror/main/frontend/public/songmirror-favicon-64.png
           gethomepage.dev/name: &title SongMirror
           monitoring.excloo.dev/enabled: "true"
@@ -75,6 +75,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - songmirror.excloo.com
+          - songmirror.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:

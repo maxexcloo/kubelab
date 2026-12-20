@@ -7,38 +7,16 @@ resources:
   - helm-release.yaml
   - namespace.yaml
   - network-policy.yaml
+  - private-dns.yaml
   - resend.yaml
   - route.yaml
   - service.yaml
-  - source.yaml
   - vm-service-scrape.yaml
 components:
   - ../../../platform/backups/credentials
   - ../../../platform/databases/postgres
   - ../../components/default-deny
-  - ../../components/private-dns-control-d-only
 patches:
   - path: database.yaml
     target:
       kind: Cluster
-replacements:
-  # The chart source lives in the namespace the release references.
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chartRef.namespace
-    targets:
-      - select:
-          kind: OCIRepository
-        fieldPaths:
-          - metadata.namespace
-  - source:
-      kind: HTTPRoute
-      name: pocket-id
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: PrivateDNSRecord
-        fieldPaths:
-          - spec.hostname
-transformers:
-  - ../../transformers/cluster-scoped

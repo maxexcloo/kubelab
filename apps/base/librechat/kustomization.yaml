@@ -9,8 +9,8 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - route.yaml
-  - source.yaml
   - storage.yaml
 configurations:
   - name-reference.yaml
@@ -26,34 +26,12 @@ configMapGenerator:
       - studio-attachments.cjs
       - studio-frame.cjs
       - tool-history.cjs
-replacements:
-  # The chart source lives in the namespace the release references.
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chart.spec.sourceRef.namespace
-    targets:
-      - select:
-          kind: HelmRepository
-        fieldPaths:
-          - metadata.namespace
-  - source:
-      kind: HTTPRoute
-      name: librechat
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: PrivateDNSRecord
-        fieldPaths:
-          - spec.hostname
 components:
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
-  - ../../components/private-dns-control-d-only
   - ../../components/default-deny
 patches:
   - path: backup.yaml
     target:
       kind: CronJob
       name: state-backup
-transformers:
-  - ../../transformers/cluster-scoped

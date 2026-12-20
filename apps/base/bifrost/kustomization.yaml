@@ -7,37 +7,21 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
   - route.yaml
   - service.yaml
-  - source.yaml
   - storage.yaml
   - vm-service-scrape.yaml
 configMapGenerator:
+  - name: oauth2-proxy
+    files:
+      - ../../components/oauth2-proxy/oauth2-proxy.yaml
   - name: router
     files:
       - router.py
-replacements:
-  # The chart source lives in the namespace the release references.
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chart.spec.sourceRef.namespace
-    targets:
-      - select:
-          kind: HelmRepository
-        fieldPaths:
-          - metadata.namespace
-  - source:
-      kind: HTTPRoute
-      name: bifrost
-      fieldPath: spec.hostnames.0
-    targets:
-      - select:
-          kind: PrivateDNSRecord
-        fieldPaths:
-          - spec.hostname
+configurations:
+  - name-reference.yaml
 components:
-  - ../../components/oauth2-proxy-config
-  - ../../components/private-dns
   - ../../components/default-deny
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
@@ -46,5 +30,3 @@ patches:
     target:
       kind: CronJob
       name: state-backup
-transformers:
-  - ../../transformers/cluster-scoped

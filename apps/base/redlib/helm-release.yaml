@@ -92,7 +92,8 @@ spec:
     route:
       private:
         hostnames:
-          - app.invalid
+          - reddit.excloo.com
+          - redlib.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
@@ -109,7 +110,7 @@ spec:
           gethomepage.dev/description: Reddit Frontend
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://reddit.excloo.com
           gethomepage.dev/icon: sh-redlib
           gethomepage.dev/name: &title Redlib
           monitoring.excloo.dev/alerts: "false"

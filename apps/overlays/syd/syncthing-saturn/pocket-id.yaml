@@ -1,0 +1,15 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: syncthing
+spec:
+  client:
+    callbackURLs:
+      - https://syncthing-saturn.${cluster_name}.excloo.dev/oauth2/callback
+    icon: sh-syncthing
+    id: syncthing
+    launchURL: https://syncthing-saturn.${cluster_name}.excloo.dev
+    name: Syncthing (${cluster_name}-saturn)
+    notes: File Synchronisation
+    pkceEnabled: true
+  item: Syncthing (${cluster_name}-saturn)

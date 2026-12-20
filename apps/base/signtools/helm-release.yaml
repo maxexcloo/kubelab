@@ -120,7 +120,8 @@ spec:
     route:
       private:
         hostnames:
-          - app.invalid
+          - apps.excloo.com
+          - signtools.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
@@ -134,7 +135,7 @@ spec:
           gethomepage.dev/description: iOS App Signing & Installation
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://apps.excloo.com
           gethomepage.dev/icon: https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png
           gethomepage.dev/name: &title SignTools
           monitoring.excloo.dev/enabled: "true"

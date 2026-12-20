@@ -195,7 +195,8 @@ spec:
     route:
       private:
         hostnames:
-          - app.invalid
+          - studio.excloo.com
+          - studio.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
@@ -216,7 +217,7 @@ spec:
           gethomepage.dev/description: Image & Video Studio
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Artificial Intelligence
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://studio.excloo.com
           gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.svg
           gethomepage.dev/name: &title Studio
           monitoring.excloo.dev/enabled: "true"

@@ -12,6 +12,10 @@ spec:
   wait: true
   dependsOn:
     - name: automation
+  postBuild:
+    substitute:
+      MINILAB_BACKUP_BUCKET: excloo-${cluster_name}-minilab
+      POCKETBASE_OIDC_CLIENT_ID: pocketbase
   sourceRef:
     kind: OCIRepository
     name: minilab

@@ -5,10 +5,11 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://app.invalid/oauth2/callback
-      - https://app.invalid/oauth2/callback
+      - https://songmirror.excloo.com/oauth2/callback
+      - https://songmirror.${cluster_name}.excloo.dev/oauth2/callback
+    icon: https://raw.githubusercontent.com/ahnafnafee/songmirror/main/frontend/public/songmirror-favicon-64.png
     id: songmirror
-    launchURL: https://app.invalid
+    launchURL: https://songmirror.excloo.com
     name: SongMirror
     notes: Playlist Sync & Local Audio Mirror
     pkceEnabled: true

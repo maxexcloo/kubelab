@@ -55,7 +55,7 @@ spec:
           gethomepage.dev/description: Stremio Aggregator
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://aiostreams.excloo.com
           gethomepage.dev/icon: sh-aiostreams-light
           gethomepage.dev/name: &title AIOStreams
           monitoring.excloo.dev/enabled: "true"
@@ -63,6 +63,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - aiostreams.excloo.com
+          - aiostreams.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:

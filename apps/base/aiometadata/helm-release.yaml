@@ -107,7 +107,7 @@ spec:
           gethomepage.dev/description: Stremio Metadata
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://aiometadata.excloo.com
           gethomepage.dev/icon: sh-aiometadata
           gethomepage.dev/name: &title AIOMetadata
           monitoring.excloo.dev/enabled: "true"
@@ -116,6 +116,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - aiometadata.excloo.com
+          - aiometadata.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:

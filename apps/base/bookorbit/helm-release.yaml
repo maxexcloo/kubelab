@@ -52,7 +52,8 @@ spec:
     route:
       private:
         hostnames:
-          - app.invalid
+          - books.excloo.com
+          - bookorbit.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
@@ -69,7 +70,7 @@ spec:
           gethomepage.dev/description: Digital Library
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Media
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://books.excloo.com
           gethomepage.dev/icon: bookorbit
           gethomepage.dev/name: &title BookOrbit
           monitoring.excloo.dev/enabled: "true"

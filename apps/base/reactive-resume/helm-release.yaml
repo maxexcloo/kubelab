@@ -84,7 +84,8 @@ spec:
     route:
       private:
         hostnames:
-          - app.invalid
+          - resume.excloo.com
+          - reactive-resume.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
@@ -100,7 +101,7 @@ spec:
           gethomepage.dev/description: Resume Builder
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://resume.excloo.com
           gethomepage.dev/icon: sh-reactive-resume-light
           gethomepage.dev/name: &title Reactive Resume
           monitoring.excloo.dev/enabled: "true"

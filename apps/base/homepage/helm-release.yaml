@@ -54,26 +54,6 @@ spec:
               - secretRef:
                   name: homepage
         initContainers:
-          bootstrap:
-            command:
-              - /bin/cp
-              - /usr/local/bin/kubectl
-              - /tools/
-            image:
-              repository: ghcr.io/fluxcd/flux-cli
-              tag: v2.10.2
-            resources:
-              limits:
-                memory: 128Mi
-              requests:
-                cpu: 5m
-                memory: 16Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
           endpoints:
             restartPolicy: Always
             command:
@@ -88,7 +68,6 @@ spec:
               HOMELAB_INFRASTRUCTURE_FILE: /infrastructure/inventory.json
               HOMEPAGE_CLUSTER: ${cluster_name}
               HOMEPAGE_REVALIDATE_URL: http://127.0.0.1:3000/api/revalidate
-              KUBECTL: /tools/kubectl
             image:
               repository: docker.io/library/python
               tag: 3.15.3-alpine3.24
@@ -204,22 +183,13 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
-      tools:
-        type: emptyDir
-        advancedMounts:
-          homepage:
-            bootstrap:
-              - path: /tools
-            endpoints:
-              - path: /tools
-                readOnly: true
     route:
       private:
         annotations:
           gethomepage.dev/description: Application Dashboard
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Infrastructure
-          gethomepage.dev/href: https://app.invalid
+          gethomepage.dev/href: https://home.excloo.com
           gethomepage.dev/icon: sh-homepage
           gethomepage.dev/name: &title Homepage
           monitoring.excloo.dev/enabled: "true"
@@ -227,6 +197,7 @@ spec:
           onepassword.excloo.dev/item: *title
         hostnames:
           - home.excloo.com
+          - homepage.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: homepage
         parentRefs:

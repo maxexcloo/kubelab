@@ -10,7 +10,6 @@ resources:
   - pocket-id.yaml
   - private-dns.yaml
   - route.yaml
-  - source.yaml
   - storage.yaml
 components:
   - ../../../platform/backups/credentials
@@ -26,14 +25,3 @@ patches:
       - op: replace
         path: /rules/0/resourceNames/0
         value: sure-web
-replacements:
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chart.spec.sourceRef.namespace
-    targets:
-      - select:
-          kind: HelmRepository
-        fieldPaths:
-          - metadata.namespace
-transformers:
-  - ../../transformers/cluster-scoped

@@ -3,5 +3,5 @@ kind: CloudflareAccessApplication
 metadata:
   name: redlib
 spec:
-  hostname: app.invalid
+  hostname: reddit.excloo.com
   name: Redlib
