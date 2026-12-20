@@ -1,23 +1,20 @@
 """Check DNS publishing validation against rendered manifests."""
 
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from support import ROOT, read_resources
+from support import ROOT, _rendered_manifests, read_resources
 
 
 class ServiceInventoryTests(unittest.TestCase):
     def test_dns_publishing_follows_public_and_private_route_transitions(self):
         with tempfile.TemporaryDirectory() as directory:
             manifests = Path(directory)
-            subprocess.run(
-                ["scripts/render_manifests.sh", str(manifests)],
-                cwd=ROOT,
-                check=True,
-            )
+            shutil.copytree(_rendered_manifests(), manifests, dirs_exist_ok=True)
             source = manifests / "apps/overlays/syd.yaml"
             resources = read_resources(source)
             release = next(

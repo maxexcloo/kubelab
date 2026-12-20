@@ -6,8 +6,7 @@
   `homelab` owns cluster substrate and inventory; `minilab` owns mini apps.
 - Prefer upstream Helm charts, then `bjw-s/app-template`, then direct manifests.
 - Upgrade Flux manually with `flux install --export`.
-- Merge Renovate `kubectl` and `talosctl` minor updates only once `homelab` runs
-  that version.
+- Merge Renovate `kubectl` minor updates only once `homelab` runs that version.
 
 ## Safety & Live Changes
 
