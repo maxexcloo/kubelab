@@ -3,6 +3,7 @@ kind: HelmRelease
 metadata:
   name: application
 spec:
+  timeout: 30m
   values:
     controllers:
       main:
@@ -177,13 +178,35 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           terminationGracePeriodSeconds: 30
+      # GPU images take many GiB to pull; a pre-upgrade hook Job pulls the new image
+      # onto the node before switching over, so the running pod keeps serving through
+      # the pull.
       prepull:
+        type: job
+        annotations:
+          helm.sh/hook: pre-install,pre-upgrade
+          helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
         # The release ServiceAccount is created after pre-install hooks.
         serviceAccount:
           name: default
         containers:
           main:
+            # The shell's builtin, as some images ship no true binary.
+            command:
+              - /bin/sh
+              - -c
+              - "true"
             image: *image
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+            # Restricted namespaces admit only hardened containers.
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
     defaultPodOptions:
       nodeSelector:
         node.excloo.dev/dedicated: gpu
