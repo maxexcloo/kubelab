@@ -38,7 +38,6 @@ resources:
   - ../../base/unifi-network-mcp
   - ../../../platform/identity/cloudflare-access
   - ../../../platform/identity/headlamp/integrations
-  - ../../../platform/observability/grafana/integrations
   - openspeedtest-saturn
   - external-ingress-dns.yaml
   - openspeedtest-neptune

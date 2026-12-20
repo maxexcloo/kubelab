@@ -3,7 +3,5 @@ kind: Kustomization
 resources:
   - external-secrets.yaml
   - helm-release.yaml
-  - namespace-node.yaml
   - namespace.yaml
-  - network-policy.yaml
   - source.yaml
