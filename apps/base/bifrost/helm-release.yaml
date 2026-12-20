@@ -101,7 +101,7 @@ spec:
           - name: CLIPROXY_URL
             value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
           - name: RADIANCE_URL
-            value: &radiance-url http://radiance.radiance.svc.cluster.local:8000
+            value: http://radiance.radiance.svc.cluster.local:8000
         image: docker.io/library/python:3.15.3-alpine3.24
         livenessProbe: &router-probe
           httpGet:
@@ -221,7 +221,7 @@ spec:
       datasheetOverrides:
         - &cloud-alias
           provider: cloud
-          model: &cloud-deepseek-flash deepseek-flash
+          model: deepseek-flash
           mode: chat
           is_custom: true
           pricing_patch:
@@ -235,7 +235,7 @@ spec:
             output_cost_per_token: 3.5e-7
             cache_read_input_token_cost: 3.0e-9
         - <<: *cloud-alias
-          model: &cloud-deepseek-flash-uncensored deepseek-flash-uncensored
+          model: deepseek-flash-uncensored
           pricing_patch:
             base_model: cloud-deepseek-flash-uncensored
             architecture: *reads-images
@@ -245,7 +245,7 @@ spec:
             output_cost_per_token: 4.5e-7
             cache_read_input_token_cost: 2.5e-8
         - <<: *cloud-alias
-          model: &cloud-glm glm
+          model: glm
           pricing_patch:
             base_model: cloud-glm
             architecture: &reads-text
@@ -257,7 +257,7 @@ spec:
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
-          model: &cloud-glm-flash glm-flash
+          model: glm-flash
           pricing_patch:
             base_model: cloud-glm-flash
             architecture: *reads-images
@@ -267,7 +267,7 @@ spec:
             output_cost_per_token: 1.7e-7
             cache_read_input_token_cost: 1.0e-8
         - <<: *cloud-alias
-          model: &cloud-glm-flash-uncensored glm-flash-uncensored
+          model: glm-flash-uncensored
           pricing_patch:
             base_model: cloud-glm-flash-uncensored
             architecture: *reads-images
@@ -277,7 +277,7 @@ spec:
             output_cost_per_token: 5.0e-7
             cache_read_input_token_cost: 4.0e-8
         - <<: *cloud-alias
-          model: &cloud-glm-uncensored glm-uncensored
+          model: glm-uncensored
           pricing_patch:
             base_model: cloud-glm-uncensored
             architecture: *reads-text
@@ -287,7 +287,7 @@ spec:
             output_cost_per_token: 2.0e-6
             cache_read_input_token_cost: 1.5e-7
         - <<: *cloud-alias
-          model: &cloud-kimi kimi
+          model: kimi
           pricing_patch:
             base_model: cloud-kimi
             architecture: *reads-images
@@ -297,7 +297,7 @@ spec:
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
-          model: &cloud-kimi-uncensored kimi-uncensored
+          model: kimi-uncensored
           pricing_patch:
             base_model: cloud-kimi-uncensored
             architecture: *reads-images
@@ -307,7 +307,7 @@ spec:
             output_cost_per_token: 3.0e-6
             cache_read_input_token_cost: 1.5e-7
         - <<: *cloud-alias
-          model: &cloud-mimo mimo
+          model: mimo
           pricing_patch:
             base_model: cloud-mimo
             architecture: *reads-images
@@ -317,7 +317,7 @@ spec:
             output_cost_per_token: 8.7e-7
             cache_read_input_token_cost: 3.6e-9
         - <<: *cloud-alias
-          model: &cloud-mimo-flash mimo-flash
+          model: mimo-flash
           pricing_patch:
             base_model: cloud-mimo-flash
             architecture: *reads-images
@@ -327,7 +327,7 @@ spec:
             output_cost_per_token: 2.8e-7
             cache_read_input_token_cost: 2.8e-9
         - <<: *cloud-alias
-          model: &cloud-muse-glimmer muse-glimmer
+          model: muse-glimmer
           pricing_patch:
             base_model: cloud-muse-glimmer
             architecture: *reads-images
@@ -337,7 +337,7 @@ spec:
             output_cost_per_token: 1.2e-6
             cache_read_input_token_cost: 4.0e-8
         - <<: *cloud-alias
-          model: &cloud-muse-spark muse-spark
+          model: muse-spark
           pricing_patch:
             base_model: cloud-muse-spark
             architecture: *reads-images
@@ -928,18 +928,18 @@ spec:
           keys:
             - name: cloud
               models:
-                - *cloud-deepseek-flash
-                - *cloud-deepseek-flash-uncensored
-                - *cloud-glm
-                - *cloud-glm-flash
-                - *cloud-glm-flash-uncensored
-                - *cloud-glm-uncensored
-                - *cloud-kimi
-                - *cloud-kimi-uncensored
-                - *cloud-mimo
-                - *cloud-mimo-flash
-                - *cloud-muse-glimmer
-                - *cloud-muse-spark
+                - deepseek-flash
+                - deepseek-flash-uncensored
+                - glm
+                - glm-flash
+                - glm-flash-uncensored
+                - glm-uncensored
+                - kimi
+                - kimi-uncensored
+                - mimo
+                - mimo-flash
+                - muse-glimmer
+                - muse-spark
               value: env.AI_API_KEY
           network_config:
             allow_private_network: true
@@ -970,7 +970,7 @@ spec:
               value: env.AI_API_KEY
           network_config: &radiance-network
             allow_private_network: true
-            base_url: *radiance-url
+            base_url: http://radiance.radiance.svc.cluster.local:8000
             # Leave time for Radiance's 600-second model load and the response to start.
             default_request_timeout_in_seconds: 660
         # Radiance's full model list for image requests; local lists only its chat aliases.
