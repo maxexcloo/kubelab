@@ -10,11 +10,38 @@ spec:
           studio.yaml: "{{ toYaml .Values.studio }}"
     controllers:
       main:
-        # kubectl exec and logs reach Studio, not the ctrld sidecar listed before it.
+        # kubectl exec and logs reach Studio, not the sidecars listed before it.
         pod:
           annotations:
             kubectl.kubernetes.io/default-container: studio
         containers:
+          # Studio runs each benchmark through a sidecar (bench.py).
+          betterbench:
+            command:
+              - python3
+              - /etc/bench/bench.py
+            env:
+              BETTERBENCH_HOME: /data/betterbench
+              PORT: "8788"
+              SUITE: betterbench
+            image:
+              repository: ghcr.io/maxexcloo/betterbench
+              tag: v26.12.2.2-441
+            probes:
+              liveness: &betterbenchHealth
+                enabled: true
+                path: /healthz
+                port: 8788
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+              readiness: *betterbenchHealth
+            resources:
+              limits:
+                memory: 1Gi
+              requests:
+                cpu: 20m
+                memory: 128Mi
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
           # through Studio's Control D profile, which proxies them (apps/components/civitai-dns).
           ctrld:
@@ -67,6 +94,45 @@ spec:
               requests:
                 cpu: 50m
                 memory: 128Mi
+          qualitybench:
+            command:
+              - python3
+              - /etc/bench/bench.py
+            env:
+              HOME: /data/qualitybench
+              PORT: "8789"
+              QUALITYBENCH_HOME: /data/qualitybench
+              SUITE: qualitybench
+              XDG_CACHE_HOME: /data/qualitybench/cache
+            image:
+              repository: ghcr.io/maxexcloo/qualitybench
+              tag: v0.5.0-448
+            probes:
+              liveness: &qualitybenchHealth
+                enabled: true
+                path: /healthz
+                port: 8789
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+              readiness: *qualitybenchHealth
+            resources:
+              limits:
+                memory: 4Gi
+              requests:
+                cpu: 50m
+                memory: 256Mi
+        initContainers:
+          # kubelet would create the sidecars' subPath as root.
+          benchmarks:
+            command:
+              - mkdir
+              - -p
+              - /data/benchmarks/betterbench
+              - /data/benchmarks/qualitybench
+            image:
+              repository: ghcr.io/maxexcloo/betterbench
+              tag: v26.12.2.2-441
       # Studio's own plain Redlib, whose RSS its Reddit browser lists (plugins.reddit.redlib-url).
       # Reddit refuses the cluster's egress, so its ctrld resolves through Redlib's Control D
       # profile; the Reddit cookie signs in the session that lists NSFW subreddits.
@@ -171,6 +237,15 @@ spec:
         runAsGroup: 1000
         runAsUser: 1000
     persistence:
+      bench:
+        name: studio-bench
+        type: configMap
+        advancedMounts:
+          main:
+            betterbench: &bench
+              - path: /etc/bench
+                readOnly: true
+            qualitybench: *bench
       configuration:
         identifier: config
         type: configMap
@@ -201,8 +276,14 @@ spec:
         type: persistentVolumeClaim
         advancedMounts:
           main:
+            benchmarks:
+              - path: /data
+            betterbench: &benchmarks
+              - path: /data
+                subPath: benchmarks
             main:
               - path: /data
+            qualitybench: *benchmarks
     route:
       private:
         hostnames:
@@ -275,6 +356,10 @@ spec:
       agent:
         api-key-env: STUDIO_AGENT_KEY
         url: http://radiance-agent.radiance.svc.cluster.local:8790
+      # The sidecars in this pod.
+      benchmarks:
+        betterbench: http://127.0.0.1:8788
+        qualitybench: http://127.0.0.1:8789
       data-dir: /data
       plugins:
         civitai:
