@@ -13,7 +13,6 @@ resources:
   - networking/external-dns
   - networking/external-dns-private
   - networking/traefik
-  - observability/grafana
   - observability/metrics-server
   - observability/victoria-metrics
   - secrets/external-secrets
