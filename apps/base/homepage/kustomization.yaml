@@ -19,8 +19,8 @@ configMapGenerator:
       - custom.js
       - docker.yaml
       - kubernetes.yaml
-      - settings.yaml
-      - widgets.yaml
+      - settings.json
+      - widgets.json
   - name: homepage-background
     files:
       - background.jpg

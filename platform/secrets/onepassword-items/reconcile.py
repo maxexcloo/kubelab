@@ -92,11 +92,6 @@ def item_configuration(resource):
     }
 
 
-def merge_configuration(item, resource):
-    for key, values in item_configuration(resource).items():
-        item[key].update(values)
-
-
 def new_item():
     return {
         "concealed": set(),
@@ -149,26 +144,16 @@ def kustomization_ready(resource):
     )
 
 
-def kustomizations_ready():
+def flux_ready():
     # Credential consumers come from several Kustomizations, including minilab.
     kustomizations = kubernetes_list(
         "/apis/kustomize.toolkit.fluxcd.io/v1/namespaces/flux-system/kustomizations"
     )
-    return bool(kustomizations) and all(map(kustomization_ready, kustomizations))
-
-
-def helm_releases_ready():
+    if not kustomizations or not all(map(kustomization_ready, kustomizations)):
+        return False
     # Charts render ExternalSecrets, so an upgrade in progress can hide references.
     releases = kubernetes_list("/apis/helm.toolkit.fluxcd.io/v2/helmreleases")
     return all(map(flux_resource_ready, releases))
-
-
-def flux_ready():
-    return kustomizations_ready() and helm_releases_ready()
-
-
-def externally_owned(item):
-    return "Homelab" in item.get("tags", [])
 
 
 def is_dry_run():
@@ -192,55 +177,46 @@ def discover_items():
     ) + kubernetes_list("/apis/external-secrets.io/v1alpha1/pushsecrets")
     for resource in resources:
         namespace = resource["metadata"]["namespace"]
-        references = []
-        if resource["kind"] == "ExternalSecret":
-            store = resource.get("spec", {}).get("secretStoreRef", {})
-            if store.get("name") != "onepassword":
-                continue
+        values = annotations(resource)
+        spec = resource.get("spec", {})
+        pushed = resource["kind"] == "PushSecret"
+        stores = spec.get("secretStoreRefs") or [spec.get("secretStoreRef", {})]
+        if not any(store.get("name") == "onepassword" for store in stores):
+            continue
+        if pushed:
+            remotes = [data["match"]["remoteRef"] for data in spec.get("data", [])]
             references = [
-                data.get("remoteRef", {})
-                for data in resource.get("spec", {}).get("data", [])
+                (remote["remoteKey"], remote.get("property")) for remote in remotes
             ]
-            for data in resource.get("spec", {}).get("dataFrom", []):
+        else:
+            remotes = [data["remoteRef"] for data in spec.get("data", [])]
+            references = [(remote["key"], remote.get("property")) for remote in remotes]
+            for data in spec.get("dataFrom", []):
                 title = data.get("extract", {}).get("key")
                 if title:
                     desired.setdefault(title, new_item())["extracted"] = True
-                    references.append({"key": title})
-        else:
-            stores = resource.get("spec", {}).get("secretStoreRefs", [])
-            if not any(store.get("name") == "onepassword" for store in stores):
-                continue
-            references = [
-                data.get("match", {}).get("remoteRef", {})
-                for data in resource.get("spec", {}).get("data", [])
-            ]
-        titles = {
-            reference.get("key") or reference.get("remoteKey")
-            for reference in references
-        } - {None}
+                    references.append((title, None))
+        titles = {title for title, _ in references}
         owning_items = titles & namespace_items.get(namespace, set())
-        owner_title = annotations(resource).get(f"{ANNOTATION_PREFIX}item")
+        owner_title = values.get(f"{ANNOTATION_PREFIX}item")
         if owner_title and owner_title not in titles:
             raise RuntimeError(
                 "1Password secret owner must be one of its item references"
             )
         if not owner_title and len(owning_items) == 1:
             owner_title = next(iter(owning_items))
-        for reference in references:
-            title = reference.get("key") or reference.get("remoteKey")
-            field = reference.get("property")
-            if not title:
-                continue
+        for title, field in references:
             item = desired.setdefault(title, new_item())
-            if title == owner_title:
-                merge_configuration(item, resource)
-                login_item = annotations(resource).get(f"{ANNOTATION_PREFIX}login-item")
-                if login_item:
-                    login_items[title] = login_item
             if field:
                 item["fields"].add(field)
-                if resource["kind"] == "PushSecret":
+                if pushed:
                     item["pushed"].add(field)
+        if owner_title:
+            for key, value in item_configuration(resource).items():
+                desired[owner_title][key].update(value)
+            login_item = values.get(f"{ANNOTATION_PREFIX}login-item")
+            if login_item:
+                login_items[owner_title] = login_item
     # Split public and private routes of one app share their item's URLs.
     app_hostnames = {}
     for route in routes:
@@ -293,7 +269,7 @@ def field_label(field):
 
 # Any key, password, secret or token word conceals a field unless it names an
 # identifier; concealed-fields covers secrets with neutral names, such as URLs.
-def field_type(label, concealed=frozenset()):
+def field_type(label, concealed):
     words = label.split("-")
     secret = words[-1] != "id" and not SECRET_WORDS.isdisjoint(words)
     if secret or label in concealed or label == "certificate-base64":
@@ -301,29 +277,19 @@ def field_type(label, concealed=frozenset()):
     return "STRING"
 
 
-def generated_field(label, *, field_format=None, value=None):
-    native = label in {"password", "username"}
-    field = {"id": label, "label": label, "type": field_type(label)}
-    if native:
-        field["purpose"] = label.upper()
-    if value is None and field_format == "laravel":
-        field["value"] = "base64:" + base64.b64encode(secrets.token_bytes(32)).decode()
-    elif value is None and field_format == "bifrost":
+def generated_value(field_format=None):
+    if field_format == "laravel":
+        return {"value": "base64:" + base64.b64encode(secrets.token_bytes(32)).decode()}
+    if field_format == "bifrost":
         # Bifrost accepts virtual keys only with its own prefix.
-        field["value"] = "sk-bf-" + secrets.token_hex(24)
-    elif value is None:
-        field["generate"] = True
-        field["recipe"] = {
-            "characterSets": (
-                ["DIGITS", "LETTERS"]
-                if field_format == "alphanumeric"
-                else ["DIGITS", "LETTERS", "SYMBOLS"]
-            ),
-            "length": 48,
-        }
-    else:
-        field["value"] = value
-    return field
+        return {"value": "sk-bf-" + secrets.token_hex(24)}
+    character_sets = ["DIGITS", "LETTERS"]
+    if field_format != "alphanumeric":
+        character_sets.append("SYMBOLS")
+    return {
+        "generate": True,
+        "recipe": {"characterSets": character_sets, "length": 48},
+    }
 
 
 def reconcile_urls(item, desired, *, allow_removal):
@@ -360,7 +326,7 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
     reconcile_urls(current, desired["urls"], allow_removal=allow_removal)
     fields = current.setdefault("fields", [])
     # Extracted items publish every field, so none of their fields is unreferenced.
-    if allow_removal and not desired.get("extracted"):
+    if allow_removal and not desired["extracted"]:
         # Unreferenced credentials go once every consumer is current; sign-in
         # details, notes and specialised fields, such as one-time passwords, remain.
         fields[:] = [
@@ -386,34 +352,24 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
     for label in sorted(required_fields):
         field = by_label.get(label)
         if label in desired["constants"]:
-            replacement = generated_field(label, value=desired["constants"][label])
+            replacement = {"value": desired["constants"][label]}
         elif field and (field.get("value") or field.get("generate")):
             continue
         elif label in desired["defaults"]:
-            replacement = generated_field(label, value=desired["defaults"][label])
+            replacement = {"value": desired["defaults"][label]}
         elif label in desired["generate"]:
-            replacement = generated_field(
-                label, field_format=desired["formats"].get(label)
-            )
+            replacement = generated_value(desired["formats"].get(label))
         elif field is not None:
             # Connect omits empty values, so an existing placeholder stays as stored.
             continue
         else:
             # Referenced external credentials get a placeholder, never a random value.
-            replacement = generated_field(label, value="")
-        if field is not None:
-            # Preserve IDs, sections and presentation of existing fields.
-            field.update(
-                {
-                    key: value
-                    for key, value in replacement.items()
-                    if key in {"value", "generate", "recipe"}
-                }
-            )
-        else:
-            if current["category"] != "LOGIN":
-                replacement.pop("purpose", None)
-            fields.append(replacement)
+            replacement = {"value": ""}
+        if field is None:
+            field = {"id": label, "label": label, "type": "STRING"}
+            fields.append(field)
+        # Preserve IDs, sections and presentation of existing fields.
+        field.update(replacement)
     for field in fields:
         label = field_label(field)
         # Specialised field types, such as one-time passwords, keep their type.
@@ -421,7 +377,7 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
             "CONCEALED",
             "STRING",
         }:
-            field["type"] = field_type(label, desired.get("concealed", set()))
+            field["type"] = field_type(label, desired["concealed"])
         if label in {"username", "password"}:
             if desired["login"]:
                 field["purpose"] = label.upper()
@@ -483,7 +439,7 @@ def main():
             print(f"{title} {prefix}created")
             continue
         current = connect(f"/vaults/{vault_id}/items/{ids[title]}")
-        if externally_owned(current):
+        if "Homelab" in current.get("tags", []):
             continue
         expected_category = "LOGIN" if configuration["login"] else "SERVER"
         category = current.get("category")

@@ -1,0 +1,31 @@
+{
+  "cardBlur": "xs",
+  "color": "slate",
+  "disableCollapse": true,
+  "disableIndexing": true,
+  "headerStyle": "clean",
+  "hideVersion": true,
+  "iconStyle": "theme",
+  "language": "en-AU",
+  "statusStyle": "dot",
+  "theme": "dark",
+  "title": "Homepage",
+  "background": {
+    "brightness": 50,
+    "image": "/images/background.jpg"
+  },
+  "layout": {
+    "Overview": {
+      "columns": 2
+    },
+    "Providers": {
+      "columns": 4,
+      "style": "row",
+      "tab": "Providers"
+    }
+  },
+  "quicklaunch": {
+    "searchDescriptions": true,
+    "showSearchSuggestions": true
+  }
+}

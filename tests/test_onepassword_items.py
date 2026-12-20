@@ -8,7 +8,7 @@ import io
 import re
 import unittest
 import urllib.error
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from support import CLUSTERS, ROOT, repository_resources
 
@@ -20,19 +20,29 @@ SPEC.loader.exec_module(RECONCILER)
 
 
 def item_configuration(**overrides):
-    configuration = {
-        "concealed": set(),
-        "constants": {},
-        "defaults": {},
-        "fields": set(),
-        "formats": {},
-        "generate": set(),
-        "login": False,
-        "pushed": set(),
-        "urls": set(),
-    }
-    configuration.update(overrides)
-    return configuration
+    return RECONCILER.new_item() | overrides
+
+
+def discover(*, routes=(), secrets=()):
+    def kubernetes_list(path):
+        if "httproutes" in path:
+            return list(routes)
+        return list(secrets) if path.endswith("/externalsecrets") else []
+
+    with patch.object(RECONCILER, "kubernetes_list", side_effect=kubernetes_list):
+        return RECONCILER.discover_items()
+
+
+def reconcile(desired, connect, *, ready=True):
+    """Run the reconciler against a fake Connect, returning its output."""
+    with (
+        patch.object(RECONCILER, "connect", connect),
+        patch.object(RECONCILER, "discover_items", return_value=desired),
+        patch.object(RECONCILER, "flux_ready", return_value=ready),
+        contextlib.redirect_stdout(io.StringIO()) as output,
+    ):
+        RECONCILER.main()
+    return output.getvalue()
 
 
 class ReconcilerTests(unittest.TestCase):
@@ -150,18 +160,7 @@ class ReconcilerTests(unittest.TestCase):
             },
             "spec": {"hostnames": ["app.example.net"]},
         }
-        with patch.object(
-            RECONCILER,
-            "kubernetes_list",
-            side_effect=lambda p: (
-                [route]
-                if "httproutes" in p
-                else [secret]
-                if p.endswith("/externalsecrets")
-                else []
-            ),
-        ):
-            desired = RECONCILER.discover_items()
+        desired = discover(routes=[route], secrets=[secret])
         self.assertEqual(desired[owner]["generate"], {"password"})
         self.assertEqual(desired[shared]["generate"], set())
 
@@ -202,15 +201,8 @@ class ReconcilerTests(unittest.TestCase):
                 self.assertEqual(method, "GET")
             return copy.deepcopy(current)
 
-        with (
-            patch.object(RECONCILER, "connect", side_effect=connect),
-            patch.object(RECONCILER, "discover_items", return_value=desired),
-            patch.object(RECONCILER, "flux_ready", return_value=True),
-            patch.object(RECONCILER, "is_dry_run", return_value=False),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            RECONCILER.main()
-            RECONCILER.main()
+        reconcile(desired, connect)
+        reconcile(desired, connect)
         self.assertEqual(len(writes), 1)
         self.assertEqual(current["id"], "item-id")
         self.assertEqual(current["title"], "Application")
@@ -313,15 +305,10 @@ class ReconcilerTests(unittest.TestCase):
             route("other", "app", "other", ["other.example.net"]),
             route("app", "elsewhere", "app", ["elsewhere.example.net"]),
         ]
-        with patch.object(
-            RECONCILER,
-            "kubernetes_list",
-            side_effect=lambda path: routes if "httproutes" in path else [],
-        ):
-            self.assertEqual(
-                RECONCILER.discover_items()["App"]["urls"],
-                {"https://app.example.com", "https://app.example.net"},
-            )
+        self.assertEqual(
+            discover(routes=routes)["App"]["urls"],
+            {"https://app.example.com", "https://app.example.net"},
+        )
 
     def test_explicit_route_category_and_conflicts(self):
         route = {
@@ -335,26 +322,14 @@ class ReconcilerTests(unittest.TestCase):
             },
             "spec": {"hostnames": ["app.example.net"]},
         }
-        routes = [route]
-        with patch.object(
-            RECONCILER,
-            "kubernetes_list",
-            side_effect=lambda path: routes if "httproutes" in path else [],
-        ):
-            self.assertFalse(RECONCILER.discover_items()["App"]["login"])
-            other = copy.deepcopy(route)
-            other["metadata"]["annotations"]["onepassword.excloo.dev/category"] = (
-                "LOGIN"
-            )
-            routes.append(other)
-            with self.assertRaisesRegex(RuntimeError, "conflicting route categories"):
-                RECONCILER.discover_items()
-            routes.pop()
-            route["metadata"]["annotations"]["onepassword.excloo.dev/category"] = (
-                "INVALID"
-            )
-            with self.assertRaisesRegex(RuntimeError, "unsupported category"):
-                RECONCILER.discover_items()
+        self.assertFalse(discover(routes=[route])["App"]["login"])
+        other = copy.deepcopy(route)
+        other["metadata"]["annotations"]["onepassword.excloo.dev/category"] = "LOGIN"
+        with self.assertRaisesRegex(RuntimeError, "conflicting route categories"):
+            discover(routes=[route, other])
+        route["metadata"]["annotations"]["onepassword.excloo.dev/category"] = "INVALID"
+        with self.assertRaisesRegex(RuntimeError, "unsupported category"):
+            discover(routes=[route])
 
     def test_absent_and_empty_sections_do_not_create_perpetual_drift(self):
         current = {"category": "LOGIN", "fields": [], "urls": []}
@@ -483,27 +458,15 @@ class ReconcilerTests(unittest.TestCase):
             "tags": ["Kubelab"],
             "title": "Application",
         }
-        with (
-            patch.object(RECONCILER, "flux_ready", return_value=True),
-            patch.object(RECONCILER, "is_dry_run", return_value=False),
-            patch.object(
-                RECONCILER,
-                "discover_items",
-                return_value={"Application": item_configuration(login=True)},
-            ),
-            patch.object(
-                RECONCILER,
-                "connect",
-                side_effect=[
-                    [{"id": "vault"}],
-                    [{"id": item_id, "title": "Application"}],
-                    current,
-                ],
-            ) as connect,
-            contextlib.redirect_stdout(io.StringIO()),
-            self.assertRaisesRegex(RuntimeError, "wrong category"),
-        ):
-            RECONCILER.main()
+        connect = Mock(
+            side_effect=[
+                [{"id": "vault"}],
+                [{"id": item_id, "title": "Application"}],
+                current,
+            ]
+        )
+        with self.assertRaisesRegex(RuntimeError, "wrong category"):
+            reconcile({"Application": item_configuration(login=True)}, connect)
         self.assertEqual(connect.call_count, 3)
 
     def test_pushed_server_item_receives_fields_without_category_change(self):
@@ -541,16 +504,7 @@ class ReconcilerTests(unittest.TestCase):
             pushed={"oidc-client-secret"},
             urls={"https://app.excloo.com"},
         )
-        with (
-            patch.object(RECONCILER, "flux_ready", return_value=True),
-            patch.object(RECONCILER, "is_dry_run", return_value=False),
-            patch.object(
-                RECONCILER, "discover_items", return_value={"Application": desired}
-            ),
-            patch.object(RECONCILER, "connect", side_effect=connect),
-            contextlib.redirect_stdout(io.StringIO()) as output,
-        ):
-            RECONCILER.main()
+        output = reconcile({"Application": desired}, connect)
         writes = [call for call in calls if call[0] != "GET"]
         [(method, path, updated)] = writes
         self.assertEqual((method, path), ("PUT", "/vaults/vault/items/old"))
@@ -560,7 +514,7 @@ class ReconcilerTests(unittest.TestCase):
         self.assertEqual(fields["oidc-client-secret"]["value"], "pushed")
         self.assertEqual(fields["manual-token"]["value"], "keep")
         self.assertTrue(fields["auth-secret"]["generate"])
-        self.assertIn("expected LOGIN, found SERVER", output.getvalue())
+        self.assertIn("expected LOGIN, found SERVER", output)
 
     def test_archival_only_removes_unreferenced_exclusively_managed_items(self):
         items = {
@@ -581,14 +535,7 @@ class ReconcilerTests(unittest.TestCase):
                 return None
             return copy.deepcopy(items[item_id])
 
-        with (
-            patch.object(RECONCILER, "flux_ready", return_value=True),
-            patch.object(RECONCILER, "is_dry_run", return_value=False),
-            patch.object(RECONCILER, "discover_items", return_value={}),
-            patch.object(RECONCILER, "connect", side_effect=connect),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            RECONCILER.main()
+        reconcile({}, connect)
         self.assertEqual(archived, ["stale"])
 
     def test_duplicate_titles_do_not_block_unique_items(self):
@@ -602,42 +549,19 @@ class ReconcilerTests(unittest.TestCase):
             "Application": item_configuration(login=True),
             "Healthy": item_configuration(),
         }
-        with (
-            patch.object(RECONCILER, "discover_items", return_value=desired),
-            patch.object(RECONCILER, "flux_ready", return_value=True),
-            patch.object(RECONCILER, "is_dry_run", return_value=False),
-            patch.object(
-                RECONCILER,
-                "connect",
-                side_effect=[[{"id": "vault"}], summaries, None],
-            ) as connect,
-            contextlib.redirect_stdout(io.StringIO()),
-            self.assertRaisesRegex(
-                RuntimeError, "duplicate 1Password item title: Application"
-            ),
+        connect = Mock(side_effect=[[{"id": "vault"}], summaries, None])
+        with self.assertRaisesRegex(
+            RuntimeError, "duplicate 1Password item title: Application"
         ):
-            RECONCILER.main()
+            reconcile(desired, connect)
         self.assertEqual(connect.call_count, 3)
         self.assertEqual(connect.call_args.kwargs["method"], "POST")
         self.assertEqual(connect.call_args.kwargs["body"]["title"], "Healthy")
 
     def test_missing_items_are_created_with_empty_placeholders(self):
-        with (
-            patch.object(RECONCILER, "flux_ready", return_value=False),
-            patch.object(RECONCILER, "is_dry_run", return_value=False),
-            patch.object(
-                RECONCILER,
-                "discover_items",
-                return_value={
-                    "Application": item_configuration(fields={"external-token"})
-                },
-            ),
-            patch.object(
-                RECONCILER, "connect", side_effect=[[{"id": "vault"}], [], None]
-            ) as connect,
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            RECONCILER.main()
+        desired = {"Application": item_configuration(fields={"external-token"})}
+        connect = Mock(side_effect=[[{"id": "vault"}], [], None])
+        reconcile(desired, connect, ready=False)
         created = connect.call_args.kwargs["body"]
         self.assertEqual(connect.call_args.kwargs["method"], "POST")
         self.assertEqual(created["title"], "Application")
@@ -675,20 +599,7 @@ class ReconcilerTests(unittest.TestCase):
             login=True,
             urls={"https://id.excloo.com"},
         )
-        originals = {
-            "flux_ready": RECONCILER.flux_ready,
-            "connect": RECONCILER.connect,
-            "discover_items": RECONCILER.discover_items,
-            "is_dry_run": RECONCILER.is_dry_run,
-        }
-        for name, value in originals.items():
-            self.addCleanup(setattr, RECONCILER, name, value)
-        RECONCILER.flux_ready = lambda: False
-        RECONCILER.connect = connect
-        RECONCILER.discover_items = lambda: {"Pocket ID": desired}
-        RECONCILER.is_dry_run = lambda: False
-        with contextlib.redirect_stdout(io.StringIO()):
-            RECONCILER.main()
+        reconcile({"Pocket ID": desired}, connect, ready=False)
         self.assertFalse(
             any(method in {"DELETE", "POST", "PUT"} for method, _, _ in calls)
         )
@@ -718,19 +629,9 @@ class ReconcilerTests(unittest.TestCase):
             return item
 
         desired = {"Application": item_configuration(generate={"api-key"})}
-        output = io.StringIO()
-        with (
-            patch.object(RECONCILER, "connect", side_effect=connect),
-            patch.object(RECONCILER, "discover_items", return_value=desired),
-            patch.object(RECONCILER, "flux_ready", return_value=False),
-            patch.object(RECONCILER, "is_dry_run", return_value=False),
-            contextlib.redirect_stdout(output),
-        ):
-            RECONCILER.main()
+        output = reconcile(desired, connect, ready=False)
         self.assertEqual(writes, [])
-        self.assertIn(
-            "Application changed during reconciliation; skipped", output.getvalue()
-        )
+        self.assertIn("Application changed during reconciliation; skipped", output)
 
     def test_extracted_items_keep_unreferenced_fields(self):
         desired = item_configuration(defaults={"provider-api-key": ""}, extracted=True)
@@ -818,12 +719,7 @@ class ReconcilerTests(unittest.TestCase):
                 "spec": {"hostnames": ["comfy.excloo.com"]},
             }
         ]
-        original = RECONCILER.kubernetes_list
-        self.addCleanup(setattr, RECONCILER, "kubernetes_list", original)
-        RECONCILER.kubernetes_list = lambda path: (
-            routes if "httproutes" in path else resources
-        )
-        desired = RECONCILER.discover_items()
+        desired = discover(routes=routes, secrets=resources)
         self.assertEqual(desired["Comfy Control"]["urls"], {"https://comfy.excloo.com"})
         self.assertTrue(desired["Comfy Control"]["login"])
         self.assertFalse(desired["CLIProxyAPI"]["login"])
@@ -846,12 +742,7 @@ class ReconcilerTests(unittest.TestCase):
                 },
             }
         ]
-        original = RECONCILER.kubernetes_list
-        self.addCleanup(setattr, RECONCILER, "kubernetes_list", original)
-        RECONCILER.kubernetes_list = lambda path: (
-            [] if "httproutes" in path else resources
-        )
-        desired = RECONCILER.discover_items()
+        desired = discover(secrets=resources)
         self.assertEqual(set(desired), {"Homepage"})
         self.assertEqual(desired["Homepage"]["defaults"], {"widget-key": ""})
         self.assertTrue(desired["Homepage"]["extracted"])
@@ -876,12 +767,7 @@ class ReconcilerTests(unittest.TestCase):
             "metadata": {"name": "beszel-agent", "namespace": "beszel-agent"},
             "spec": {"hostnames": ["beszel-agent.example.net"]},
         }
-        with patch.object(
-            RECONCILER,
-            "kubernetes_list",
-            side_effect=lambda path: [route, unmanaged] if "httproutes" in path else [],
-        ):
-            desired = RECONCILER.discover_items()
+        desired = discover(routes=[route, unmanaged])
         self.assertEqual(set(desired), {"Headlamp"})
         self.assertTrue(desired["Headlamp"]["login"])
         self.assertEqual(desired["Headlamp"]["urls"], {"https://headlamp.example.net"})
@@ -910,17 +796,12 @@ class ReconcilerTests(unittest.TestCase):
             },
             "spec": {"hostnames": ["home.example.net"]},
         }
-        with patch.object(
-            RECONCILER,
-            "kubernetes_list",
-            side_effect=lambda path: [route] if "httproutes" in path else [secret],
-        ):
-            desired = RECONCILER.discover_items()
-            self.assertEqual(desired["Inventory"]["urls"], {"https://home.example.net"})
-            self.assertTrue(desired["Inventory"]["login"])
-            route["metadata"]["annotations"].clear()
-            with self.assertRaisesRegex(RuntimeError, "references missing login item"):
-                RECONCILER.discover_items()
+        desired = discover(routes=[route], secrets=[secret])
+        self.assertEqual(desired["Inventory"]["urls"], {"https://home.example.net"})
+        self.assertTrue(desired["Inventory"]["login"])
+        route["metadata"]["annotations"].clear()
+        with self.assertRaisesRegex(RuntimeError, "references missing login item"):
+            discover(routes=[route], secrets=[secret])
 
     def test_explicit_route_item_requires_a_url(self):
         route = {
@@ -930,15 +811,8 @@ class ReconcilerTests(unittest.TestCase):
                 "namespace": "application",
             }
         }
-        with (
-            patch.object(
-                RECONCILER,
-                "kubernetes_list",
-                side_effect=lambda path: [route] if "httproutes" in path else [],
-            ),
-            self.assertRaisesRegex(RuntimeError, "has no URL"),
-        ):
-            RECONCILER.discover_items()
+        with self.assertRaisesRegex(RuntimeError, "has no URL"):
+            discover(routes=[route])
 
     def test_main_skips_archival_until_applications_are_current(self):
         calls = []
@@ -953,20 +827,7 @@ class ReconcilerTests(unittest.TestCase):
                 return {"id": "stale", "tags": ["Kubelab"], "title": "Stale"}
             self.fail(f"unexpected Connect request: {method} {path}")
 
-        originals = {
-            "flux_ready": RECONCILER.flux_ready,
-            "connect": RECONCILER.connect,
-            "discover_items": RECONCILER.discover_items,
-            "is_dry_run": RECONCILER.is_dry_run,
-        }
-        for name, value in originals.items():
-            self.addCleanup(setattr, RECONCILER, name, value)
-        RECONCILER.flux_ready = lambda: False
-        RECONCILER.connect = connect
-        RECONCILER.discover_items = dict
-        RECONCILER.is_dry_run = lambda: False
-        with contextlib.redirect_stdout(io.StringIO()):
-            RECONCILER.main()
+        reconcile({}, connect, ready=False)
         self.assertFalse(any(method == "DELETE" for method, _, _ in calls))
 
     def test_normalisation_preserves_existing_item_and_credentials(self):
