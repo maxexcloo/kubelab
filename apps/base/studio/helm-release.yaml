@@ -285,6 +285,8 @@ spec:
           # Bifrost serves the cloud/ chat models with Studio's virtual key (external-secrets.yaml).
           chat:
             api-key-env: STUDIO_CLOUD_CHAT_API_KEY
+            # The proxy in front of Bifrost adds the setup token /metrics needs.
+            metrics-url: http://bifrost-oauth2-proxy.bifrost.svc.cluster.local:4180/metrics
             url: http://bifrost.bifrost.svc.cluster.local:8080
           enabled: true
           # Grok's weekly credits, read through CLIProxyAPI's management API; past 80%, Studio's
