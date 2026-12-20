@@ -10,23 +10,12 @@ resources:
   - private-dns.yaml
   - route.yaml
   - service.yaml
-  - source.yaml
   - storage.yaml
   - vm-service-scrape.yaml
 configMapGenerator:
   - name: router
     files:
       - router.py
-replacements:
-  # The chart source lives in the namespace the release references.
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chart.spec.sourceRef.namespace
-    targets:
-      - select:
-          kind: HelmRepository
-        fieldPaths:
-          - metadata.namespace
 components:
   - ../../components/oauth2-proxy-config
   - ../../components/default-deny

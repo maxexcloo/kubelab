@@ -36,6 +36,12 @@ resources:
   - ../../base/sure
   - ../../base/trcc
   - ../../base/unifi-network-mcp
+  - ../../sources/bifrost.yaml
+  - ../../sources/immich.yaml
+  - ../../sources/kubernetes-mcp.yaml
+  - ../../sources/librechat.yaml
+  - ../../sources/pocket-id.yaml
+  - ../../sources/sure.yaml
   - ../../../platform/identity/cloudflare-access
   - ../../../platform/identity/headlamp/integrations
   - openspeedtest-saturn

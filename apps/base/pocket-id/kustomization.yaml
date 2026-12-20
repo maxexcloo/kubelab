@@ -11,7 +11,6 @@ resources:
   - resend.yaml
   - route.yaml
   - service.yaml
-  - source.yaml
   - vm-service-scrape.yaml
 components:
   - ../../../platform/backups/credentials
@@ -21,13 +20,3 @@ patches:
   - path: database.yaml
     target:
       kind: Cluster
-replacements:
-  # The chart source lives in the namespace the release references.
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chartRef.namespace
-    targets:
-      - select:
-          kind: OCIRepository
-        fieldPaths:
-          - metadata.namespace

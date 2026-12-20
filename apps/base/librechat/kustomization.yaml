@@ -11,7 +11,6 @@ resources:
   - pocket-id.yaml
   - private-dns.yaml
   - route.yaml
-  - source.yaml
   - storage.yaml
 configurations:
   - name-reference.yaml
@@ -27,16 +26,6 @@ configMapGenerator:
       - studio-attachments.cjs
       - studio-frame.cjs
       - tool-history.cjs
-replacements:
-  # The chart source lives in the namespace the release references.
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chart.spec.sourceRef.namespace
-    targets:
-      - select:
-          kind: HelmRepository
-        fieldPaths:
-          - metadata.namespace
 components:
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files

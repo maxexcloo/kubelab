@@ -4,17 +4,6 @@ namespace: kubernetes-mcp
 resources:
   - helm-release.yaml
   - namespace.yaml
-  - source.yaml
-replacements:
-  # The chart source lives in the namespace the release references.
-  - source:
-      kind: HelmRelease
-      fieldPath: spec.chartRef.namespace
-    targets:
-      - select:
-          kind: OCIRepository
-        fieldPaths:
-          - metadata.namespace
 components:
   - ../../components/bifrost-ingress
   - ../../components/default-deny
