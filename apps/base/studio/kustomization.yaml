@@ -14,6 +14,12 @@ components:
   - ../../components/civitai-dns
   - ../../components/default-deny
   - ../../components/private-dns-control-d-only
+configMapGenerator:
+  - name: studio-bench
+    files:
+      - bench.py
+configurations:
+  - name-reference.yaml
 patches:
   - path: helm-release.yaml
     target:
