@@ -18,7 +18,7 @@ from pathlib import Path
 ENDPOINT_RE = re.compile(
     r"^homelab://(?P<network>[a-z0-9-]+)/(?P<machine>[a-z0-9-]+)/(?P<service>[a-z0-9-]+)(?P<suffix>/.*)?$"
 )
-KUBERNETES_HOST = "https://kubernetes.default.svc"
+KUBERNETES_HOST = "https://kubernetes.default.svc.cluster.local"
 KUBERNETES_SERVICE_ACCOUNT = "/var/run/secrets/kubernetes.io/serviceaccount"
 REMOTE_ROUTES_URL_TEMPLATE = (
     "https://homepage.{cluster}.excloo.dev/dashboard/routes.json"
