@@ -48,7 +48,7 @@ spec:
                 key: BIFROST_API_KEY
                 name: bifrost
           - name: NODE_OPTIONS
-            value: --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
+            value: --require /patches/local-context.cjs --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
         existingSecretName: librechat
     image:
       tag: v0.8.9
