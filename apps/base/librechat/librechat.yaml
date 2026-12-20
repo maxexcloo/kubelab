@@ -255,10 +255,8 @@ mcpSettings:
     - studio.studio.svc.cluster.local:8787
 # Bifrost's config declares the MCP servers and serves each at /mcp/<slug>.
 # Grant keys access in Bifrost's config and add an entry here to offer a server.
-# The ADMIN role override in the admin panel replaces each customUserVars key with
-# ${BIFROST_OWNER_API_KEY} and sets chatMenu: true, so only admins see restricted servers;
-# extend it when adding a restricted server. All roles share the model catalogue above;
-# MCP servers here retain their per-user credentials.
+# admin-mcp.cjs enables chatMenu and injects BIFROST_OWNER_API_KEY for ADMIN users
+# on every restricted Bifrost server below; other roles retain per-user credentials.
 mcpServers:
   github:
     type: streamable-http
