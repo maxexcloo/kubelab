@@ -160,15 +160,19 @@ spec:
                       body: .payload.body | del(.retentionDays)
                       method: POST
                       url: .payload.baseUrl + "/b2api/v4/b2_list_buckets"
+                    # The saved response can be from the last write: a create has a
+                    # bucketId, and an error has a code and lists the bucket again.
                     - action: UPDATE
                       body: |-
-                        (if (.response.body.buckets | length) == 0
-                        then (.payload.body | del(.retentionDays))
-                        else {
-                          accountId: .payload.body.accountId,
-                          bucketId: .response.body.buckets[0].bucketId
-                        }
-                        end) + {
+                        (.response.body | .bucketId // .buckets[0].bucketId) as $id |
+                        if .response.body.code
+                        then .payload.body | del(.retentionDays)
+                        else (
+                          if $id
+                          then {accountId: .payload.body.accountId, bucketId: $id}
+                          else (.payload.body | del(.retentionDays))
+                          end
+                        ) + {
                           bucketType: "allPrivate",
                           defaultServerSideEncryption: {
                             algorithm: "AES256",
@@ -180,12 +184,15 @@ spec:
                             fileNamePrefix: ""
                           }]
                         }
+                        end
                       method: POST
                       url: |-
-                        if (.response.body.buckets | length) == 0
-                        then .payload.baseUrl + "/b2api/v4/b2_create_bucket"
-                        else .payload.baseUrl + "/b2api/v4/b2_update_bucket"
-                        end
+                        .payload.baseUrl + "/b2api/v4/" + (
+                          if .response.body.code then "b2_list_buckets"
+                          elif (.response.body | .bucketId // .buckets[0].bucketId) then "b2_update_bucket"
+                          else "b2_create_bucket"
+                          end
+                        )
                   payload:
                     baseUrl: https://pending.invalid
                     body: "{}"
