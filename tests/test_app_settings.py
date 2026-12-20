@@ -1,8 +1,9 @@
 """Shared app policy and derived settings must survive native composition."""
 
+import json
 import unittest
 
-from support import CLUSTERS, ROOT, read_yaml, repository_resources
+from support import CLUSTERS, ROOT, read_resources, read_yaml, repository_resources
 
 # Studio migrates its database before it answers, which can outlast the usual startup allowance.
 STARTUP_THRESHOLDS = {"studio": 1800}
@@ -171,6 +172,7 @@ class BifrostRoutingTests(unittest.TestCase):
             "values"
         ]
         cls.governance = values["bifrost"]["governance"]
+        cls.mcp = values["bifrost"]["mcp"]
         cls.overrides = values["bifrost"]["datasheetOverrides"]
         cls.providers = values["bifrost"]["providers"]
         cls.cloud = {
@@ -178,11 +180,19 @@ class BifrostRoutingTests(unittest.TestCase):
             for entry in cls.overrides
             if entry["provider"] == "cloud"
         }
-        librechat = read_yaml(ROOT / "apps/base/librechat/librechat.yaml")
+        cls.librechat = read_yaml(ROOT / "apps/base/librechat/librechat.yaml")
         cls.token_config = next(
             endpoint["tokenConfig"]
-            for endpoint in librechat["endpoints"]["custom"]
+            for endpoint in cls.librechat["endpoints"]["custom"]
             if endpoint["name"] == "Cloud"
+        )
+        cls.bifrost_secret = next(
+            resource
+            for resource in read_resources(
+                ROOT / "apps/base/bifrost/external-secrets.yaml"
+            )
+            if resource["kind"] == "ExternalSecret"
+            and resource["metadata"]["name"] == "bifrost"
         )
 
     def test_advertised_cloud_models_each_have_one_route(self):
@@ -203,27 +213,37 @@ class BifrostRoutingTests(unittest.TestCase):
                 self.assertEqual(len(matched), 1)
 
     def test_cloud_routes_are_allowed_by_client_keys(self):
+        routed_models = {}
+        for rule in self.governance["routingRules"]:
+            if not rule["enabled"]:
+                continue
+            for target in rule["targets"] + rule.get("fallbacks", []):
+                routed_models.setdefault(target["provider"], set()).add(target["model"])
         for key in self.governance["virtualKeys"]:
             grants = {
                 entry["provider"]: entry for entry in key.get("provider_configs", [])
             }
             if "cloud" not in grants:
                 continue
-            for rule in self.governance["routingRules"]:
-                if not rule["enabled"]:
-                    continue
-                for target in rule["targets"] + rule.get("fallbacks", []):
-                    provider, model = target["provider"], target["model"]
-                    with self.subTest(
-                        key=key["id"], rule=rule["id"], provider=provider, model=model
-                    ):
-                        grant = grants[provider]
-                        self.assertTrue(
-                            "*" in grant["allowed_models"]
-                            or model in grant["allowed_models"]
-                        )
+            for provider, models in routed_models.items():
+                grant = grants[provider]
+                allowed = set(grant["allowed_models"])
+                with self.subTest(key=key["id"], provider=provider):
+                    if "*" in allowed:
+                        continue
+                    self.assertTrue(models.issubset(allowed))
+                    extras = allowed - models
+                    if provider == "openrouter":
+                        extras.discard("openrouter/auto")
+                    self.assertEqual(extras, set())
 
     def test_cloud_prices_follow_datasheet_overrides(self):
+        configured = {
+            model.removeprefix("cloud/")
+            for model in self.token_config
+            if model.startswith("cloud/")
+        }
+        self.assertEqual(configured, set(self.cloud))
         for model, pricing in self.cloud.items():
             with self.subTest(model=model):
                 tokens = self.token_config[f"cloud/{model}"]
@@ -234,6 +254,52 @@ class BifrostRoutingTests(unittest.TestCase):
                 self.assertAlmostEqual(
                     tokens["completion"], pricing["output_cost_per_token"] * 1e6
                 )
+
+    def test_librechat_bifrost_mcp_servers_are_configured_and_granted(self):
+        slugs_to_names = {
+            client["endpointSlug"]: client["name"]
+            for client in self.mcp["clientConfigs"]
+        }
+        owner = next(
+            key for key in self.governance["virtualKeys"] if key["id"] == "owner"
+        )
+        owner_clients = {entry["mcp_client_name"] for entry in owner["mcp_configs"]}
+        prefix = "http://bifrost.bifrost.svc.cluster.local:8080/mcp/"
+        for name, server in self.librechat["mcpServers"].items():
+            url = server["url"]
+            if not url.startswith(prefix):
+                continue
+            slug = url.removeprefix(prefix)
+            with self.subTest(server=name, slug=slug):
+                self.assertIn(slug, slugs_to_names)
+                self.assertIn(slugs_to_names[slug], owner_clients)
+
+    def test_bifrost_virtual_keys_match_external_secret(self):
+        annotations = self.bifrost_secret["metadata"]["annotations"]
+        generated = set(
+            annotations["onepassword.excloo.dev/generate-fields"].split(",")
+        )
+        formats = json.loads(annotations["onepassword.excloo.dev/field-formats"])
+        secret_map = {
+            item["secretKey"]: item["remoteRef"]["property"]
+            for item in self.bifrost_secret["spec"]["data"]
+        }
+        expected_envs = {
+            key["value"].removeprefix("env.")
+            for key in self.governance["virtualKeys"]
+            if key["value"].startswith("env.")
+        }
+        mapped_envs = {
+            secret_key
+            for secret_key in secret_map
+            if secret_key.startswith("VIRTUAL_KEY_")
+        }
+        self.assertEqual(mapped_envs, expected_envs)
+        for env_name in sorted(expected_envs):
+            prop = secret_map[env_name]
+            with self.subTest(env=env_name, prop=prop):
+                self.assertIn(prop, generated)
+                self.assertEqual(formats.get(prop), "bifrost")
 
 
 if __name__ == "__main__":
