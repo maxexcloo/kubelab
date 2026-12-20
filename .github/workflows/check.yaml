@@ -38,10 +38,14 @@ jobs:
             exit 0
           fi
           git diff --check HEAD^1 HEAD
-          rendered_images="$(kubectl kustomize apps/overlays/syd --load-restrictor LoadRestrictionsNone | yq -rN '
-            select(.kind == "HelmRelease") | .spec.values.controllers[]?.containers[]?.image |
-            select(.repository != null and .tag != null) | .repository + ":" + .tag
-          ')"
+          rendered_images="$(
+            for overlay in apps/overlays/*/; do
+              kubectl kustomize "$overlay" --load-restrictor LoadRestrictionsNone
+            done | yq -rN '
+              select(.kind == "HelmRelease") | .spec.values.controllers[]?.containers[]?.image |
+              select(.repository != null and .tag != null) | .repository + ":" + .tag
+            '
+          )"
           while IFS= read -r image; do
             grep -Fxq -- "$image" <<< "$rendered_images"
             docker buildx imagetools inspect "$image" --format '{{.Manifest.Digest}}'
