@@ -11,24 +11,24 @@ spec:
           main:
             nameOverride: "{{ .Release.Name }}"
             env:
-              # Host networking exposes every node interface; listen only on the
-              # Tailscale address the gateway reaches, keeping the LAN out.
-              LISTEN_ADDR:
-                valueFrom:
-                  fieldRef:
-                    fieldPath: status.hostIP
+              # Host networking exposes every node interface, so only the sign-in
+              # proxy reaches the app over loopback.
+              LISTEN_ADDR: 127.0.0.1
               SERVICE_PORT: "5533"
               TZ: ${time_zone}
             image:
               repository: ghcr.io/maxexcloo/atvloadly
               tag: v0.9.2-438
+            # The kubelet shares the host network, so it probes loopback directly.
             probes:
               liveness: &health
                 enabled: true
-                path: /
-                port: 5533
-                type: HTTP
+                custom: true
                 spec: &health-spec
+                  httpGet:
+                    host: 127.0.0.1
+                    path: /
+                    port: 5533
                   timeoutSeconds: 5
               readiness: *health
               startup:
@@ -43,6 +43,17 @@ spec:
             securityContext:
               seccompProfile:
                 type: Unconfined
+          oauth2-proxy:
+            env:
+              OAUTH2_PROXY_REDIRECT_URL: https://atvloadly.${cluster_name}.excloo.dev/oauth2/callback
+              # Syncthing's proxy holds 4180 on the same host network.
+              SERVER_BIND_ADDRESS: 0.0.0.0:4181
+              UPSTREAM_URI: http://127.0.0.1:5533
+            probes:
+              liveness: &proxy-health
+                port: 4181
+              readiness: *proxy-health
+              startup: *proxy-health
     defaultPodOptions:
       dnsPolicy: ClusterFirstWithHostNet
       hostNetwork: true
@@ -64,7 +75,7 @@ spec:
           gethomepage.dev/icon: si-appletv-#ffffff
           gethomepage.dev/name: ATVLoadly
           monitoring.excloo.dev/enabled: "true"
-          monitoring.excloo.dev/path: /
+          monitoring.excloo.dev/path: /ping
         hostnames:
           - atvloadly.${cluster_name}.excloo.dev
         labels:
@@ -78,5 +89,5 @@ spec:
         forceRename: "{{ .Release.Name }}"
         ports:
           http:
-            port: 5533
+            port: 4181
             protocol: HTTP
