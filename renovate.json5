@@ -16,6 +16,12 @@
       matchFileNames: ["platform/bootstrap/flux-system/gotk-components.yaml"],
     },
     {
+      description: "GHCR lists more tags than Renovate pages through; Immich's releases match its image tags",
+      matchPackageNames: ["ghcr.io/immich-app/immich-machine-learning"],
+      overrideDatasource: "github-releases",
+      overridePackageName: "immich-app/immich",
+    },
+    {
       description: "Images publishes immutable <release>-<build> tags",
       matchPackageNames: [
         "ghcr.io/maxexcloo/atvloadly",
