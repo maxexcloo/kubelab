@@ -77,7 +77,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio
-              tag: 2026.12.20.4784
+              tag: 2026.12.21.4804
             probes:
               liveness: &ping
                 path: /api/ping
