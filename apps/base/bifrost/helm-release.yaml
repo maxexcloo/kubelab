@@ -293,9 +293,9 @@ spec:
             architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 943718
-            input_cost_per_token: 0.0
-            output_cost_per_token: 0.0
-            cache_read_input_token_cost: 0.0
+            input_cost_per_token: 2.07e-7
+            output_cost_per_token: 8.1e-6
+            cache_read_input_token_cost: 1.55e-7
         - <<: *cloud-alias
           model: kimi-uncensored
           pricing_patch:
@@ -450,13 +450,13 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'kimi'"
             enabled: true
             fallbacks:
-              - model: moonshotai/kimi-k3.1-pro
-                provider: openrouter
+              - model: kimi-k3.1-pro
+                provider: opencode-go
             priority: 6
             scope: global
             targets:
-              - provider: opencode-go
-                model: kimi-k3.1-pro
+              - provider: openrouter
+                model: moonshotai/kimi-k3.1-pro
                 weight: 1.0
           - id: cloud-kimi-uncensored
             name: Cloud Kimi Uncensored
@@ -730,7 +730,19 @@ spec:
               - *local
               - *openai
               - *opencode-go
-              - *openrouter-chat
+              # Studio's chat lists every model a key allows; leave out OpenRouter's auto router.
+              - <<: *openrouter
+                allowed_models:
+                  [
+                    deepseek/deepseek-v4.1-flash-1017,
+                    meta/muse-glimmer-1.5,
+                    meta/muse-spark-open,
+                    moonshotai/kimi-k3.1-pro,
+                    xiaomi/mimo-v2.6-flash,
+                    xiaomi/mimo-v2.6-pro,
+                    z-ai/glm-5.3,
+                    z-ai/glm-5.3-flash,
+                  ]
               - *refuseless
           - id: sure
             name: Sure

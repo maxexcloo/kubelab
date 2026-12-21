@@ -117,8 +117,8 @@ endpoints:
           completion: 2
           context: 131072
         cloud/kimi:
-          prompt: 0
-          completion: 0
+          prompt: 0.207
+          completion: 8.1
           context: 131072
         cloud/kimi-uncensored:
           prompt: 1.5
