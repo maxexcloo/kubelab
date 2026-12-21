@@ -62,12 +62,13 @@ spec:
     # Mini app credentials live in their own "Minilab: <App>" items.
     - expression: >-
         request.kind.kind != 'ExternalSecret' || request.operation == 'DELETE' ||
-        (object.spec.?secretStoreRef.kind.orValue('') == 'ClusterSecretStore' &&
+        (!object.spec.?target.?manifest.hasValue() &&
+        object.spec.?secretStoreRef.kind.orValue('') == 'ClusterSecretStore' &&
         object.spec.?secretStoreRef.name.orValue('') == 'onepassword' &&
         object.spec.?data.orValue([]).all(d, !has(d.sourceRef) && d.remoteRef.key.startsWith('Minilab: ')) &&
         object.spec.?dataFrom.orValue([]).all(d, has(d.extract) && !has(d.find) && !has(d.sourceRef) &&
         d.extract.key.startsWith('Minilab: ')))
-      message: Minilab ExternalSecrets read only "Minilab:" items from the onepassword store.
+      message: Minilab ExternalSecrets write Secrets from "Minilab:" items in the onepassword store.
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding

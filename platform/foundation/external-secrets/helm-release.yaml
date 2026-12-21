@@ -27,6 +27,13 @@ spec:
         requests:
           cpu: 10m
           memory: 128Mi
+    # RoMM's webstation EndpointSlice follows Mars's Tailscale address from the Homelab inventory.
+    genericTargets:
+      enabled: true
+      resources:
+        - apiGroup: discovery.k8s.io
+          resources: [endpointslices]
+          verbs: [create, delete, get, list, patch, update, watch]
     installCRDs: true
     crds:
       annotations:

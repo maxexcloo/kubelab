@@ -7,20 +7,41 @@ spec:
     - name: http
       port: 3000
 ---
-apiVersion: discovery.k8s.io/v1
-kind: EndpointSlice
+# Homelab publishes Mars's live Tailscale address in the inventory.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
 metadata:
   name: webstation
-  labels:
-    endpointslice.kubernetes.io/managed-by: kubelab
-    kubernetes.io/service-name: webstation
-addressType: IPv4
-endpoints:
-  - addresses:
-      - 100.87.73.3
-    conditions:
-      ready: true
-ports:
-  - name: http
-    port: 3000
-    protocol: TCP
+spec:
+  data:
+    - remoteRef:
+        key: Infrastructure Inventory
+        property: notesPlain
+      secretKey: inventory
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    manifest:
+      apiVersion: discovery.k8s.io/v1
+      kind: EndpointSlice
+    template:
+      engineVersion: v2
+      metadata:
+        labels:
+          endpointslice.kubernetes.io/managed-by: external-secrets.io
+          kubernetes.io/service-name: webstation
+      templateFrom:
+        - literal: IPv4
+          target: addressType
+        - literal: |-
+            - addresses:
+                - {{ (.inventory | fromJson).tailscale.mars.ipv4 }}
+              conditions:
+                ready: true
+          target: endpoints
+        - literal: |-
+            - name: http
+              port: 3000
+              protocol: TCP
+          target: ports
