@@ -132,14 +132,6 @@ endpoints:
           prompt: 0.14
           completion: 0.28
           context: 131072
-        cloud/muse-glimmer:
-          prompt: 0.3
-          completion: 1.2
-          context: 131072
-        cloud/muse-spark:
-          prompt: 1.25
-          completion: 4.25
-          context: 131072
       titleConvo: true
       # Titles use the conversation's own model, so a cloud chat titles through cloud/ and a local one through local/.
       titleModel: current_model

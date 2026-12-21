@@ -326,26 +326,6 @@ spec:
             input_cost_per_token: 1.4e-7
             output_cost_per_token: 2.8e-7
             cache_read_input_token_cost: 2.8e-9
-        - <<: *cloud-alias
-          model: muse-glimmer
-          pricing_patch:
-            base_model: cloud-muse-glimmer
-            architecture: *reads-images
-            context_length: 1048576
-            max_output_tokens: 943718
-            input_cost_per_token: 3.0e-7
-            output_cost_per_token: 1.2e-6
-            cache_read_input_token_cost: 4.0e-8
-        - <<: *cloud-alias
-          model: muse-spark
-          pricing_patch:
-            base_model: cloud-muse-spark
-            architecture: *reads-images
-            context_length: 1048576
-            max_output_tokens: 943718
-            input_cost_per_token: 1.25e-6
-            output_cost_per_token: 4.25e-6
-            cache_read_input_token_cost: 1.5e-7
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off, so /api refuses calls that
@@ -497,26 +477,6 @@ spec:
               - provider: openrouter
                 model: xiaomi/mimo-v2.6-flash
                 weight: 1.0
-          - id: cloud-muse-glimmer
-            name: Cloud Muse Glimmer
-            cel_expression: "provider == 'cloud' && model == 'muse-glimmer'"
-            enabled: true
-            priority: 10
-            scope: global
-            targets:
-              - provider: openrouter
-                model: meta/muse-glimmer-1.5
-                weight: 1.0
-          - id: cloud-muse-spark
-            name: Cloud Muse Spark
-            cel_expression: "provider == 'cloud' && model == 'muse-spark'"
-            enabled: true
-            priority: 11
-            scope: global
-            targets:
-              - provider: openrouter
-                model: meta/muse-spark-open
-                weight: 1.0
         virtualKeys:
           - id: antigravity
             name: Antigravity
@@ -612,8 +572,6 @@ spec:
                 allowed_models:
                   [
                     deepseek/deepseek-v4.1-flash-1017,
-                    meta/muse-glimmer-1.5,
-                    meta/muse-spark-open,
                     moonshotai/kimi-k3.1-pro,
                     xiaomi/mimo-v2.6-flash,
                     xiaomi/mimo-v2.6-pro,
@@ -671,8 +629,6 @@ spec:
                 allowed_models:
                   [
                     deepseek/deepseek-v4.1-flash-1017,
-                    meta/muse-glimmer-1.5,
-                    meta/muse-spark-open,
                     moonshotai/kimi-k3.1-pro,
                     openrouter/auto,
                     xiaomi/mimo-v2.6-flash,
@@ -938,8 +894,6 @@ spec:
                 - kimi-uncensored
                 - mimo
                 - mimo-flash
-                - muse-glimmer
-                - muse-spark
               value: env.AI_API_KEY
           network_config:
             allow_private_network: true
