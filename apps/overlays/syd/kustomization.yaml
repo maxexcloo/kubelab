@@ -90,7 +90,7 @@ patches:
           kustomize.toolkit.fluxcd.io/substitute: disabled
     target:
       kind: ConfigMap
-  # Kustomize assumes custom kinds are namespaced; Pocket ID clients are cluster-scoped.
+  # Kustomize assumes custom kinds are namespaced; these kinds are cluster-scoped.
   - patch: |-
       - op: add
         path: /metadata/namespace
@@ -98,6 +98,6 @@ patches:
       - op: remove
         path: /metadata/namespace
     target:
-      kind: PocketIDClient
+      kind: (CiliumEgressGatewayPolicy|PocketIDClient)
   - path: beszel-agent.yaml
   - path: minilab.yaml
