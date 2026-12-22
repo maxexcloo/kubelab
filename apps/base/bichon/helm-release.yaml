@@ -18,7 +18,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: docker.io/rustmailer/bichon
-              tag: 2.4.9
+              tag: 2.4.10
             probes:
               liveness: &health
                 path: /api/status
