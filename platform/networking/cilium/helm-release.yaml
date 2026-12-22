@@ -23,10 +23,14 @@ spec:
     kubeProxyReplacement: true
     bpf:
       hostLegacyRouting: true
+      # Egress Gateway requires eBPF masquerading.
+      masquerade: true
     cgroup:
       autoMount:
         enabled: false
       hostRoot: /sys/fs/cgroup
+    egressGateway:
+      enabled: true
     hubble:
       relay:
         enabled: true
