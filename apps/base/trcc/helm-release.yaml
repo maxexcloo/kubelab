@@ -13,6 +13,7 @@ spec:
               repository: ghcr.io/maxexcloo/trcc
               tag: v9.12.10-458
             probes:
+              # Sends a frame over USB; the daemon reconnects a lost cooler itself.
               readiness: &health
                 enabled: true
                 custom: true
@@ -20,7 +21,9 @@ spec:
                   exec:
                     command:
                       - trcc
-                      - daemon-status
+                      - led
+                      - render
+                      - 0416:8001
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 3
@@ -28,6 +31,7 @@ spec:
                 <<: *health
                 spec:
                   exec:
+                    # Any other command starts a second daemon when none is running yet.
                     command:
                       - trcc
                       - daemon-status
