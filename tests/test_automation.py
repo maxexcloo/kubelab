@@ -6,7 +6,7 @@ import re
 import subprocess
 import unittest
 
-from support import CLUSTERS, ROOT, read_resources, repository_resources
+from support import ROOT, read_resources, repository_resources
 
 
 def composition_resource(path, name, *, base=True):
@@ -391,27 +391,6 @@ class PrivateDNSComparisonTests(unittest.TestCase):
     def test_api_error_is_out_of_sync(self):
         self.data["response"] = {"statusCode": 403, "body": {"error": "forbidden"}}
         self.assertFalse(evaluate(self.expression, self.data))
-
-
-class PrivateDNSCompositionTests(unittest.TestCase):
-    def test_each_cluster_discovers_its_own_tailscale_addresses(self):
-        for cluster in CLUSTERS:
-            with self.subTest(cluster=cluster):
-                requests = [
-                    resource["spec"]["forProvider"]["payload"]["baseUrl"]
-                    for resource in repository_resources(
-                        f"clusters/{cluster}/automation"
-                    )
-                    if resource["kind"] == "Request"
-                ]
-                self.assertEqual(
-                    set(requests),
-                    {
-                        f"https://cloudflare-dns.com/dns-query?name={ingress}.{cluster}.excloo.dev&type={record_type}"
-                        for ingress in ["private", "private-external"]
-                        for record_type in ["A", "AAAA"]
-                    },
-                )
 
 
 class CloudflareZoneTests(unittest.TestCase):

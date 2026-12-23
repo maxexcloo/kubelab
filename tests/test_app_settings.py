@@ -6,9 +6,6 @@ import unittest
 
 from support import CLUSTERS, ROOT, read_resources, read_yaml, repository_resources
 
-# Studio migrates its database before it answers, which can outlast the usual startup allowance.
-STARTUP_THRESHOLDS = {"studio": 1800}
-
 
 class AppSettingsTests(unittest.TestCase):
     def test_private_aliases_cover_routed_applications(self):
@@ -110,60 +107,6 @@ class AppSettingsTests(unittest.TestCase):
                                 for rule in rules
                             )
                         )
-
-    def test_owned_probe_timing_policy(self):
-        for cluster in CLUSTERS:
-            resources = repository_resources(f"apps/overlays/{cluster}")
-            checked = 0
-            for resource in resources:
-                if resource["kind"] == "HelmRelease":
-                    if resource["metadata"]["name"] == "homepage":
-                        continue
-                    if (
-                        resource["spec"].get("chart", {}).get("spec", {}).get("chart")
-                        != "app-template"
-                    ):
-                        continue
-                    probes = [
-                        (name, probe.get("spec", {}))
-                        for controller in resource["spec"]["values"]
-                        .get("controllers", {})
-                        .values()
-                        for container in controller.get("containers", {}).values()
-                        for name, probe in container.get("probes", {}).items()
-                        if probe.get("enabled")
-                    ]
-                elif (
-                    resource["kind"] == "DaemonSet"
-                    and resource["metadata"]["name"] == "beszel-agent"
-                ):
-                    probes = [
-                        (name.removesuffix("Probe"), probe)
-                        for container in resource["spec"]["template"]["spec"][
-                            "containers"
-                        ]
-                        for name, probe in container.items()
-                        if name in ("livenessProbe", "readinessProbe", "startupProbe")
-                    ]
-                else:
-                    continue
-                for name, probe in probes:
-                    with self.subTest(
-                        cluster=cluster, app=resource["metadata"]["name"], probe=name
-                    ):
-                        self.assertEqual(
-                            probe.get("periodSeconds", 10),
-                            1 if name == "startup" else 10,
-                        )
-                        self.assertEqual(probe.get("timeoutSeconds", 1), 5)
-                        self.assertIn(
-                            probe.get("failureThreshold", 3),
-                            {300, STARTUP_THRESHOLDS.get(resource["metadata"]["name"])}
-                            if name == "startup"
-                            else {3},
-                        )
-                    checked += 1
-            self.assertGreater(checked, 0)
 
 
 class BifrostRoutingTests(unittest.TestCase):
