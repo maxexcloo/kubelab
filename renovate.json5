@@ -25,10 +25,13 @@
       description: "Images publishes immutable <release>-<build> tags",
       matchPackageNames: [
         "ghcr.io/maxexcloo/atvloadly",
+        "ghcr.io/maxexcloo/betterbench",
         "ghcr.io/maxexcloo/larapaper",
+        "ghcr.io/maxexcloo/qualitybench",
         "ghcr.io/maxexcloo/trcc",
       ],
-      versioning: "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<build>\\d+))?$",
+      // BetterBench has a fourth part; the ever-increasing build number orders it
+      versioning: "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.\\d+)?(?:-(?<build>\\d+))?$",
     },
     {
       description: "Kubernetes clients follow the cluster version in Homelab",
