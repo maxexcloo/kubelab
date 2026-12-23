@@ -5,7 +5,6 @@ resources:
   - backups/etcd
   - certificates/cert-manager
   - databases/cloudnative-pg
-  - identity/headlamp
   - maintenance/reloader
   - networking/cilium
   - networking/cloudflared
