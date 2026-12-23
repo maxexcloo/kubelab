@@ -25,14 +25,26 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Set Up Shared Tools & Tasks
+      # A Studio release that only moves its image tags passes at once; the push to main still runs every check.
+      - if: github.head_ref == 'studio-release'
+        id: studio
+        name: Compare Studio Release
+        run: |
+          lines=$(git diff --unified=0 HEAD^1 HEAD | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) ')
+          if ! grep -qvE '^[-+] +tag: [0-9]{4}(\.[0-9]+){3}$' <<< "$lines"; then
+            echo "tags_only=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.studio.outputs.tags_only != 'true'
+        name: Set Up Shared Tools & Tasks
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
           project-tools: true
           tools: actionlint gh hk jq node npm:renovate oxfmt python ruff shellcheck yq
-      - name: Run Checks
+      - if: steps.studio.outputs.tags_only != 'true'
+        name: Run Checks
         run: mise run check
-      - name: Render Homepage Services From Homelab
+      - if: steps.studio.outputs.tags_only != 'true'
+        name: Render Homepage Services From Homelab
         run: mise run check:homelab
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: monitoring
