@@ -17,7 +17,6 @@ resources:
   - ../../base/immich-mcp
   - ../../base/karakeep
   - ../../base/karakeep-mcp
-  - ../../base/kubernetes-mcp
   - ../../base/larapaper
   - ../../base/librechat
   - ../../base/miniflux
@@ -36,7 +35,6 @@ resources:
   - ../../base/unifi-network-mcp
   - ../../sources/bifrost.yaml
   - ../../sources/immich.yaml
-  - ../../sources/kubernetes-mcp.yaml
   - ../../sources/librechat.yaml
   - ../../sources/pocket-id.yaml
   - ../../sources/sure.yaml
