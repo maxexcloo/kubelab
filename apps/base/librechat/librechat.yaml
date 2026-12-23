@@ -33,6 +33,14 @@ modelSpecs:
   enforce: false
   prioritize: false
   list:
+    # New chats start here until the person picks another model, which LibreChat then remembers.
+    - name: local
+      label: Local Qwen
+      softDefault: true
+      preset:
+        endpoint: Local
+        model: local/qwen4-35b-a3b
+    # Studio's chats stay on Cloud: a local model would swap with the image and video models they run.
     - name: studio
       label: Studio
       showInMenu: false
