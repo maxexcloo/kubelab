@@ -55,7 +55,6 @@ spec:
                   name: homepage
         initContainers:
           endpoints:
-            dependsOn: tailscale
             restartPolicy: Always
             command:
               - python
@@ -94,42 +93,6 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities:
-                drop:
-                  - ALL
-          # Joins the tailnet as tag:monitoring so only this pod reaches the targets
-          # Gatus monitors; kernel mode because Homepage's HTTP agents ignore proxies.
-          tailscale:
-            restartPolicy: Always
-            env:
-              HOME: /tmp
-              # Peers that pick the pod address reach it through Cilium's tunnel, which
-              # fragments and drops full-size Tailscale packets.
-              TS_DEBUG_OMIT_LOCAL_ADDRS: "true"
-              TS_EXTRA_ARGS: --advertise-tags=tag:monitoring --netfilter-mode=off
-              TS_HOSTNAME: homepage-${cluster_name}
-              TS_KUBE_SECRET: ""
-              TS_USERSPACE: "false"
-            envFrom:
-              - secretRef:
-                  name: homepage-tailscale
-            image:
-              repository: docker.io/tailscale/tailscale
-              tag: v1.106.6
-            resources:
-              limits:
-                memory: 128Mi
-              requests:
-                cpu: 5m
-                memory: 32Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              runAsNonRoot: false
-              runAsUser: 0
-              capabilities:
-                add:
-                  - MKNOD
-                  - NET_ADMIN
                 drop:
                   - ALL
         serviceAccount:
