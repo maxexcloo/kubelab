@@ -586,11 +586,10 @@ spec:
           - id: karakeep
             name: Karakeep
             value: env.VIRTUAL_KEY_KARAKEEP
-            provider_configs: &openrouter-auto
-              - &openrouter
-                provider: openrouter
+            provider_configs: &local-qwen
+              - provider: local
+                allowed_models: [qwen4-35b-a3b]
                 key_ids: ["*"]
-                allowed_models: [openrouter/auto]
           # LibreChat offers a section per provider.
           - id: librechat
             name: LibreChat
@@ -625,7 +624,8 @@ spec:
                 allowed_models: ["*"]
                 key_ids: ["*"]
               - &openrouter-chat
-                <<: *openrouter
+                provider: openrouter
+                key_ids: ["*"]
                 allowed_models:
                   [
                     deepseek/deepseek-v4.1-flash-1017,
@@ -663,7 +663,10 @@ spec:
           - id: papra
             name: Papra
             value: env.VIRTUAL_KEY_PAPRA
-            provider_configs: *openrouter-auto
+            provider_configs: &openrouter-auto
+              - provider: openrouter
+                allowed_models: [openrouter/auto]
+                key_ids: ["*"]
           - id: reactive-resume
             name: Reactive Resume
             value: env.VIRTUAL_KEY_REACTIVE_RESUME
@@ -692,10 +695,7 @@ spec:
             name: Sure
             value: env.VIRTUAL_KEY_SURE
             disable_content_logging: true
-            provider_configs:
-              - provider: local
-                allowed_models: [qwen4-35b-a3b]
-                key_ids: ["*"]
+            provider_configs: *local-qwen
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
       # only this pod through their network policies.
       mcp:
