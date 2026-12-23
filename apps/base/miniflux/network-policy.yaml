@@ -13,15 +13,6 @@ spec:
               app.kubernetes.io/name: traefik
       ports:
         - port: 8080
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: observability
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: vmagent
-      ports:
-        - port: 8080
   podSelector:
     matchLabels:
       app.kubernetes.io/name: miniflux

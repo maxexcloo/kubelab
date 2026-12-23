@@ -7,7 +7,6 @@ resources:
   - network-policy.yaml
   - pocket-id.yaml
   - private-dns.yaml
-  - vm-service-scrape.yaml
 components:
   - ../../../platform/databases/postgres-minimal
   - ../../components/application

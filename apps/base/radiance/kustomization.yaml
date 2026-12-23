@@ -7,7 +7,6 @@ resources:
   - network-policy.yaml
   - pocket-id.yaml
   - resource-claim-template.yaml
-  - vm-service-scrape.yaml
 components:
   - ../../components/workload
   - ../../components/default-deny

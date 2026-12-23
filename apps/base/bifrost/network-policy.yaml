@@ -61,12 +61,6 @@ spec:
         - port: 4180
         - port: 8080
     - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: observability
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: vmagent
         # Studio reads the cloud metrics for its Performance settings.
         - namespaceSelector:
             matchLabels:

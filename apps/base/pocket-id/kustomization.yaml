@@ -10,8 +10,6 @@ resources:
   - private-dns.yaml
   - resend.yaml
   - route.yaml
-  - service.yaml
-  - vm-service-scrape.yaml
 components:
   - ../../../platform/backups/credentials
   - ../../../platform/databases/postgres

@@ -13,7 +13,6 @@ resources:
   - resend.yaml
   - route.yaml
   - storage.yaml
-  - vm-service-scrape.yaml
 replacements:
   - source:
       kind: Cluster

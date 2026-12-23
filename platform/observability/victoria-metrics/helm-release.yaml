@@ -46,7 +46,7 @@ spec:
           - alertmanager-resend
         selectAllByDefault: false
     coreDns:
-      enabled: true
+      enabled: false
     defaultDashboards:
       enabled: false
     defaultRules:
@@ -128,32 +128,8 @@ spec:
       enabled: false
     kube-state-metrics:
       collectors:
-        [
-          cronjobs,
-          daemonsets,
-          deployments,
-          endpointslices,
-          horizontalpodautoscalers,
-          ingresses,
-          jobs,
-          leases,
-          limitranges,
-          namespaces,
-          networkpolicies,
-          nodes,
-          persistentvolumeclaims,
-          persistentvolumes,
-          poddisruptionbudgets,
-          pods,
-          replicasets,
-          replicationcontrollers,
-          resourcequotas,
-          services,
-          statefulsets,
-          storageclasses,
-          validatingwebhookconfigurations,
-          volumeattachments,
-        ]
+        - cronjobs
+        - deployments
       enabled: true
       metricAnnotationsAllowList:
         - deployments=[backup.excloo.dev/resume-state]
@@ -166,24 +142,7 @@ spec:
       nodeSelector:
         node.excloo.dev/network: internal
     kubeApiServer:
-      enabled: true
-      vmScrape:
-        spec:
-          endpoints:
-            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
-              interval: 60s
-              # The full response exceeds vmagent's 16 MB default before relabelling drops most series.
-              max_scrape_size: 64MiB
-              port: https
-              scheme: https
-              metricRelabelConfigs:
-                # Retain request latency, errors, storage and process health.
-                - action: keep
-                  regex: apiserver_(current_inflight_requests|registered_watchers|request_duration_seconds_(bucket|count|sum)|request_total|storage_objects|storage_size_bytes)|etcd_object_counts|go_(goroutines|memstats_.*)|process_.*
-                  sourceLabels: [__name__]
-              tlsConfig:
-                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-                serverName: kubernetes
+      enabled: false
     kubeControllerManager:
       enabled: false
     kubeEtcd:
@@ -191,10 +150,7 @@ spec:
     kubeScheduler:
       enabled: false
     kubelet:
-      vmScrapes:
-        # cAdvisor already supplies container CPU and memory metrics.
-        resources:
-          enabled: false
+      enabled: false
     prometheus-node-exporter:
       enabled: false
     syncJob:

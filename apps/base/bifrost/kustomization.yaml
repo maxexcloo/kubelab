@@ -11,7 +11,6 @@ resources:
   - route.yaml
   - service.yaml
   - storage.yaml
-  - vm-service-scrape.yaml
 configMapGenerator:
   - name: oauth2-proxy
     files:

@@ -4,8 +4,7 @@ metadata:
   name: radiance
 spec:
   ingress:
-    # Bifrost serves the text models; Studio queues image and video jobs and lists the models;
-    # vmagent scrapes the metrics.
+    # Bifrost serves the text models; Studio queues image and video jobs and lists the models.
     - from:
         - namespaceSelector:
             matchLabels:
@@ -19,12 +18,6 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: studio
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: observability
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: vmagent
       ports:
         - port: 8000
     - from:
