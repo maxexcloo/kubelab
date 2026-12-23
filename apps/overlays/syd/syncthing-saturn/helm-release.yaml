@@ -46,14 +46,6 @@ spec:
           main:
             main:
               - path: /mnt/truenas/games
-      projects:
-        hostPath: ${dataset_root}/truenas/projects
-        hostPathType: Directory
-        type: hostPath
-        advancedMounts:
-          main:
-            main:
-              - path: /mnt/truenas/projects
       scratch:
         hostPath: ${dataset_root}/truenas/scratch
         hostPathType: Directory
