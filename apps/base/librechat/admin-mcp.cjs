@@ -1,6 +1,6 @@
 // Preloaded through NODE_OPTIONS. Grants ADMIN users access to every restricted Bifrost MCP
 // server declared in librechat.yaml (chatMenu: false, customUserVars, Bifrost /mcp/ URL) with
-// BIFROST_OWNER_API_KEY, replacing the manual ADMIN role override in the admin panel.
+// BIFROST_OWNER_API_KEY.
 const { createRequire } = require("node:module");
 const path = require("node:path");
 

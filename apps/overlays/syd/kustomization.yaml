@@ -20,7 +20,6 @@ resources:
   - ../../base/kubernetes-mcp
   - ../../base/larapaper
   - ../../base/librechat
-  - ../../base/librechat-admin
   - ../../base/miniflux
   - ../../base/openspeedtest
   - ../../base/papra
