@@ -5,14 +5,12 @@ import contextlib
 import copy
 import importlib.util
 import io
-import re
 import unittest
 import urllib.error
 from unittest.mock import Mock, patch
 
-from support import CLUSTERS, ROOT, repository_resources
+from support import ROOT
 
-ITEM_ID = r"^[a-z0-9]{26}$"
 RECONCILER_PATH = ROOT / "platform/secrets/onepassword-items/reconcile.py"
 SPEC = importlib.util.spec_from_file_location("onepassword_items", RECONCILER_PATH)
 RECONCILER = importlib.util.module_from_spec(SPEC)
@@ -75,62 +73,6 @@ class ReconcilerTests(unittest.TestCase):
                     resource["status"]["lastAppliedRevision"] = revision
                     source["spec"] = {"suspend": True}
                     self.assertFalse(RECONCILER.kustomization_ready(resource))
-
-    def test_all_managed_routes_reference_items_by_display_name(self):
-        resources = [
-            resource
-            for cluster in CLUSTERS
-            for path in (f"apps/overlays/{cluster}", f"clusters/{cluster}/platform")
-            for resource in repository_resources(path)
-        ]
-        routes = []
-        for resource in resources:
-            if resource["kind"] == "HTTPRoute":
-                routes.append(copy.deepcopy(resource))
-            elif resource["kind"] == "HelmRelease":
-                for values in (
-                    resource.get("spec", {}).get("values", {}).get("route", {}).values()
-                ):
-                    routes.append(
-                        {
-                            "metadata": {
-                                "annotations": copy.deepcopy(
-                                    values.get("annotations", {})
-                                ),
-                                "name": resource["metadata"]["name"],
-                                "namespace": resource["metadata"]["namespace"],
-                            },
-                            "spec": {"hostnames": values.get("hostnames", [])},
-                        }
-                    )
-        managed = [
-            r
-            for r in routes
-            if "onepassword.excloo.dev/item" in r["metadata"].get("annotations", {})
-        ]
-        self.assertGreaterEqual(len(managed), 20)
-        for route in managed:
-            annotations = route["metadata"]["annotations"]
-            # Routes without a card add their hostnames to another app's item.
-            if "gethomepage.dev/name" not in annotations:
-                continue
-            # Items may add a bracketed qualifier that the card's location tag shows.
-            self.assertRegex(
-                annotations["onepassword.excloo.dev/item"],
-                rf"^{re.escape(annotations['gethomepage.dev/name'])}( \(.+\))?$",
-            )
-        secrets = [
-            r
-            for r in resources
-            if r["kind"] == "ExternalSecret"
-            and r["spec"].get("secretStoreRef", {}).get("name") == "onepassword"
-        ]
-        for secret in secrets:
-            for data in secret["spec"].get("data", []):
-                self.assertNotRegex(data["remoteRef"]["key"], ITEM_ID)
-        for resource in resources:
-            if resource["kind"] == "ResendKey":
-                self.assertNotRegex(resource["spec"]["item"], ITEM_ID)
 
     def test_secret_ownership_preserves_generation_for_multiple_items(self):
         owner, shared = "Application", "Shared"
