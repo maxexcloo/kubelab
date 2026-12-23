@@ -7,7 +7,6 @@ spec:
   secretName: wildcard
   dnsNames:
     - "*.${public_domain}"
-    - "*.mini.${public_domain}"
     - "*.${cluster_name}.excloo.dev"
     # One level deeper than the wildcard: the Redlib www redirect served directly,
     # unproxied, on both gateways.

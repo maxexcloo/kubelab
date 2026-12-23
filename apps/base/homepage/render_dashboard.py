@@ -405,8 +405,6 @@ def build_dashboard_services(routes, external_services, inventory, local_cluster
                     widget["fields"] = json.loads(str(widget["fields"]))
             if "showStats" in card:
                 card["showStats"] = json.loads(str(card["showStats"]))
-            if not cluster_view and route.get("homeName") is not None:
-                card["name"] = route["homeName"]
             if cluster_view:
                 card.pop("widget", None)
                 card.pop("widgets", None)
@@ -613,12 +611,6 @@ def fetch_local_routes(cluster):
             "name": metadata["name"],
             "namespace": metadata["namespace"],
         }
-        # Minilab prefixes its route names, which the Home group already states.
-        if filtered.get("gethomepage.dev/group") == "Minilab":
-            filtered["gethomepage.dev/group"] = "Mini"
-            route["homeName"] = re.sub(
-                r"^[^:]*: ", "", filtered["gethomepage.dev/name"]
-            )
         routes.append(route)
     if not routes:
         raise RuntimeError("No enabled HTTPRoutes found")
