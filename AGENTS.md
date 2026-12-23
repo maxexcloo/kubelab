@@ -3,7 +3,7 @@
 ## Scope & Ownership
 
 - `kubelab` owns in-cluster workloads, routes and app-scoped integrations;
-  `homelab` owns cluster substrate and inventory; `minilab` owns mini apps.
+  `homelab` owns cluster substrate and inventory.
 - Prefer upstream Helm charts, then `bjw-s/app-template`, then direct manifests.
 - Upgrade Flux manually with `flux install --export`.
 - Merge Renovate `kubectl` minor updates only once `homelab` runs that version.
@@ -15,10 +15,6 @@
   shared or bootstrap resources orphan.
 - Renaming a 1Password item requires renaming it in 1Password and every
   reference together. Keep Kubernetes resource names independent of item titles.
-- Minilab reconciles as `flux-system/minilab` under a ValidatingAdmissionPolicy
-  limiting it and its Helm releases to namespaces it creates, ClusterIP
-  Services, private routes on its domain and `Minilab: <App>` items. Grant new
-  kinds in `apps/base/minilab` before mini apps use them.
 
 ## Secrets & Identity
 

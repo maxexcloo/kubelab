@@ -20,7 +20,7 @@ spec:
       format: json
       fields:
         names:
-          # Paths can carry capability URLs, such as mini-app list links.
+          # Paths can carry capability URLs.
           RequestPath: drop
     # A DaemonSet runs ingress on every node, dedicated ones included, so each
     # node can take its own traffic; surge updates keep it available while rolling.

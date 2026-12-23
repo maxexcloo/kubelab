@@ -7,8 +7,7 @@ Flux and Kustomize.
 
 This repository owns in-cluster controllers, workloads, routes, application DNS
 and app-scoped integrations. `homelab` owns the infrastructure needed to rebuild
-or reach a cluster while Kubernetes is down. Mini-app source and manifests live
-in the `minilab` repository.
+or reach a cluster while Kubernetes is down.
 
 ## Setup
 

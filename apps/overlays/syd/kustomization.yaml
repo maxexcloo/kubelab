@@ -22,7 +22,6 @@ resources:
   - ../../base/librechat
   - ../../base/librechat-admin
   - ../../base/miniflux
-  - ../../base/minilab
   - ../../base/openspeedtest
   - ../../base/papra
   - ../../base/pocket-id
@@ -100,4 +99,3 @@ patches:
     target:
       kind: PocketIDClient
   - path: beszel-agent.yaml
-  - path: minilab.yaml

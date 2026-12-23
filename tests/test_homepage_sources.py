@@ -8,24 +8,15 @@ from homepage_support import HOMELAB, HomepageDashboardFixture, route
 
 
 class HomepageSourcesTests(HomepageDashboardFixture, unittest.TestCase):
-    def test_live_routes_include_minilab_apps(self):
-        feeds = route(
-            "Minilab: Feeds", group="Minilab", href="https://feeds.mini.example.net"
-        )
+    def test_live_routes_replace_removed_apps(self):
+        feeds = route("Feeds", href="https://feeds.example.net")
         feeds["metadata"].update({"name": "feeds", "namespace": "feeds"})
         self.write_routes([route("Existing"), feeds])
         result = self.render()
         self.assertEqual(result.returncode, 0, result.stderr)
         services = self.services()
         self.assertIn("Existing", services)
-        self.assertEqual(services["Feeds"]["href"], "https://feeds.mini.example.net")
-        groups = self.groups()
-        self.assertEqual([next(iter(card)) for card in groups["Mini"]], ["Feeds"])
-        # Only the Home group states the source; cluster groups keep the prefix.
-        self.assertIn(
-            "Minilab: Feeds",
-            [next(iter(card)) for card in self.groups("Clusters")["mbk/node"]],
-        )
+        self.assertEqual(services["Feeds"]["href"], "https://feeds.example.net")
         # Removed apps disappear without maintaining a second list of cards.
         self.write_routes([route("New Tool")])
         self.assertEqual(self.render().returncode, 0)
