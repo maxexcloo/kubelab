@@ -13,15 +13,5 @@ resources:
   - storage.yaml
 components:
   - ../../../platform/backups/credentials
-  - ../../../platform/backups/files
   - ../../../platform/databases/postgres-minimal
   - ../../components/default-deny
-patches:
-  - path: backup.yaml
-  - target:
-      kind: Role
-      name: state-backup
-    patch: |-
-      - op: replace
-        path: /rules/0/resourceNames/0
-        value: sure-web

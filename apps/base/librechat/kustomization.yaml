@@ -15,9 +15,6 @@ resources:
 configurations:
   - name-reference.yaml
 configMapGenerator:
-  - name: librechat-backup
-    files:
-      - snapshot.sh
   - name: librechat-config
     files:
       - librechat.yaml
@@ -29,11 +26,4 @@ configMapGenerator:
       - studio-frame.cjs
       - tool-history.cjs
 components:
-  - ../../../platform/backups/credentials
-  - ../../../platform/backups/files
   - ../../components/default-deny
-patches:
-  - path: backup.yaml
-    target:
-      kind: CronJob
-      name: state-backup

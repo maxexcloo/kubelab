@@ -23,10 +23,3 @@ configurations:
   - name-reference.yaml
 components:
   - ../../components/default-deny
-  - ../../../platform/backups/credentials
-  - ../../../platform/backups/files
-patches:
-  - path: backup.yaml
-    target:
-      kind: CronJob
-      name: state-backup

@@ -7,13 +7,7 @@ resources:
   - pocket-id.yaml
 components:
   - ../../../base/syncthing
-  - ../../../../platform/backups/credentials
-  - ../../../../platform/backups/files
 patches:
-  - path: backup.yaml
-    target:
-      kind: CronJob
-      name: state-backup
   - path: helm-release.yaml
     target:
       kind: HelmRelease
