@@ -204,14 +204,14 @@ class HomepageNodesTests(HomepageDashboardFixture, unittest.TestCase):
             "type": "vm",
         }
         path.write_text(json.dumps(inventory))
-        tool = route("Headlamp", group="Operations", instance="inventory")
-        tool["metadata"]["namespace"] = "headlamp"
+        tool = route("Beszel", group="Operations", instance="inventory")
+        tool["metadata"]["namespace"] = "beszel"
         self.write_routes([tool])
         result = self.render(HOMELAB_DIRECTORY=str(homelab))
         self.assertEqual(result.returncode, 0, result.stderr)
-        local = self.groups()["mbk/node"][0]["Headlamp"]
-        self.assertEqual(local["namespace"], "headlamp")
-        self.assertEqual(local["app"], "headlamp")
+        local = self.groups()["mbk/node"][0]["Beszel"]
+        self.assertEqual(local["namespace"], "beszel")
+        self.assertEqual(local["app"], "beszel")
         layout = read_yaml(self.output / "settings.yaml")["layout"]
         self.assertEqual(layout["Clusters"]["tab"], "Clusters")
         self.assertIn("mbk/node", layout["Clusters"])

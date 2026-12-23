@@ -48,8 +48,8 @@ class PocketIDClientTests(unittest.TestCase):
 
     def test_creation_retains_the_registered_client_id_and_callbacks(self):
         client = {
-            "id": "headlamp",
-            "name": "Headlamp",
+            "id": "librechat",
+            "name": "LibreChat",
             "isPublic": True,
             "pkceEnabled": True,
             "callbackURLs": ["https://dashboard.example/oidc-callback"],
@@ -125,12 +125,12 @@ class PocketIDClientTests(unittest.TestCase):
         client = {
             "accessTokenDurationMinutes": 60,
             "callbackURLs": ["https://dashboard.example/oidc-callback"],
-            "description": "Kubernetes Dashboard",
+            "description": "AI Chat",
             "isGroupRestricted": True,
             "isPublic": True,
             "launchURL": "https://dashboard.example",
             "logoutCallbackURLs": [],
-            "name": "Headlamp",
+            "name": "LibreChat",
             "pkceEnabled": True,
             "refreshTokenDurationMinutes": 43200,
             "requiresPushedAuthorizationRequests": False,
@@ -139,7 +139,7 @@ class PocketIDClientTests(unittest.TestCase):
         }
         data = {
             "payload": {"body": client},
-            "response": {"statusCode": 200, "body": dict(client, id="headlamp")},
+            "response": {"statusCode": 200, "body": dict(client, id="librechat")},
         }
         expression = self.parameters["expectedResponseCheck"]["logic"]
         self.assertTrue(evaluate(expression, data))

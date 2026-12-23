@@ -753,14 +753,14 @@ class ReconcilerTests(unittest.TestCase):
             "metadata": {
                 "annotations": {
                     "gethomepage.dev/enabled": "false",
-                    "gethomepage.dev/name": "Headlamp (SYD)",
+                    "gethomepage.dev/name": "Papra (SYD)",
                     "gethomepage.dev/href": "https://unrelated.example.net",
-                    "onepassword.excloo.dev/item": "Headlamp",
+                    "onepassword.excloo.dev/item": "Papra",
                 },
                 "name": "renamed-route",
-                "namespace": "headlamp",
+                "namespace": "papra",
             },
-            "spec": {"hostnames": ["headlamp.example.net"]},
+            "spec": {"hostnames": ["papra.example.net"]},
         }
         # Routes without an item annotation seed nothing.
         unmanaged = {
@@ -768,9 +768,9 @@ class ReconcilerTests(unittest.TestCase):
             "spec": {"hostnames": ["beszel-agent.example.net"]},
         }
         desired = discover(routes=[route, unmanaged])
-        self.assertEqual(set(desired), {"Headlamp"})
-        self.assertTrue(desired["Headlamp"]["login"])
-        self.assertEqual(desired["Headlamp"]["urls"], {"https://headlamp.example.net"})
+        self.assertEqual(set(desired), {"Papra"})
+        self.assertTrue(desired["Papra"]["login"])
+        self.assertEqual(desired["Papra"]["urls"], {"https://papra.example.net"})
 
     def test_secret_can_explicitly_share_another_items_login(self):
         secret = {

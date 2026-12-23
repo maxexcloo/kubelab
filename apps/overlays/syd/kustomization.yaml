@@ -41,7 +41,6 @@ resources:
   - ../../sources/pocket-id.yaml
   - ../../sources/sure.yaml
   - ../../../platform/identity/cloudflare-access
-  - ../../../platform/identity/headlamp/integrations
   - openspeedtest-saturn
   - external-ingress-dns.yaml
   - openspeedtest-neptune
