@@ -214,18 +214,30 @@ class BifrostRoutingTests(unittest.TestCase):
                 self.assertEqual(len(matched), 1)
 
     def test_cloud_routes_are_allowed_by_client_keys(self):
-        routed_models = {}
-        for rule in self.governance["routingRules"]:
-            if not rule["enabled"]:
-                continue
-            for target in rule["targets"] + rule.get("fallbacks", []):
-                routed_models.setdefault(target["provider"], set()).add(target["model"])
         for key in self.governance["virtualKeys"]:
             grants = {
                 entry["provider"]: entry for entry in key.get("provider_configs", [])
             }
             if "cloud" not in grants:
                 continue
+            cloud_models = set(grants["cloud"]["allowed_models"])
+            if "*" in cloud_models:
+                cloud_models = set(self.cloud)
+            routed_models = {}
+            for rule in self.governance["routingRules"]:
+                if not rule["enabled"] or not any(
+                    eval(
+                        rule["cel_expression"].replace("&&", "and"),
+                        {"__builtins__": {}},
+                        {"provider": "cloud", "model": model},
+                    )
+                    for model in cloud_models
+                ):
+                    continue
+                for target in rule["targets"] + rule.get("fallbacks", []):
+                    routed_models.setdefault(target["provider"], set()).add(
+                        target["model"]
+                    )
             for provider, models in routed_models.items():
                 grant = grants[provider]
                 allowed = set(grant["allowed_models"])
