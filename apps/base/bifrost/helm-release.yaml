@@ -494,9 +494,6 @@ spec:
               - &mcp-karakeep
                 mcp_client_name: karakeep
                 tools_to_execute: ["*"]
-              - &mcp-kubernetes
-                mcp_client_name: kubernetes
-                tools_to_execute: ["*"]
               - &mcp-larapaper
                 mcp_client_name: larapaper
                 tools_to_execute: ["*"]
@@ -679,7 +676,6 @@ spec:
               - *mcp-home-assistant
               - *mcp-immich
               - *mcp-karakeep
-              - *mcp-kubernetes
               - *mcp-larapaper
               - *mcp-reactive-resume
               - *mcp-sure
@@ -777,14 +773,6 @@ spec:
               url: http://karakeep-mcp.karakeep-mcp.svc.cluster.local:8000/mcp
             connectionType: http
             endpointSlug: karakeep
-            toolsToExecute: ["*"]
-          - name: kubernetes
-            isCodeModeClient: true
-            authType: none
-            httpConfig:
-              url: http://kubernetes-mcp.kubernetes-mcp.svc.cluster.local:8080/mcp
-            connectionType: http
-            endpointSlug: kubernetes
             toolsToExecute: ["*"]
           - name: larapaper
             isCodeModeClient: true
