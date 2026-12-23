@@ -663,14 +663,14 @@ spec:
           - id: papra
             name: Papra
             value: env.VIRTUAL_KEY_PAPRA
-            provider_configs: &openrouter-auto
+            provider_configs:
               - provider: openrouter
                 allowed_models: [openrouter/auto]
                 key_ids: ["*"]
           - id: reactive-resume
             name: Reactive Resume
             value: env.VIRTUAL_KEY_REACTIVE_RESUME
-            provider_configs: *openrouter-auto
+            provider_configs: *local-qwen
           - id: studio
             name: Studio
             value: env.VIRTUAL_KEY_STUDIO
