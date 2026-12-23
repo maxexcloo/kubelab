@@ -71,9 +71,10 @@ spec:
                   failureThreshold: 300
                   periodSeconds: 1
                   timeoutSeconds: 5
+            # Full-page screenshots of long pages briefly need over 1Gi.
             resources:
               limits:
-                memory: 1Gi
+                memory: 2Gi
               requests:
                 cpu: 10m
                 memory: 128Mi
