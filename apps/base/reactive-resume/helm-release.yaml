@@ -9,13 +9,9 @@ spec:
         containers:
           main:
             env:
-              # Radiance finishes a running video, which takes minutes, before it loads the model.
-              AI_AGENT_RUN_TIMEOUT_MS: "600000"
-              AI_AGENT_STEP_TIMEOUT_MS: "300000"
               AI_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
-              AI_MODEL: local/qwen4-35b-a3b
+              AI_MODEL: cloud/deepseek-flash
               AI_PROVIDER: openai-compatible
-              AI_TEST_TIMEOUT_MS: "300000"
               APP_URL: https://resume.${public_domain}
               # Bifrost is an in-cluster HTTP address, which AI providers may not use by default.
               FLAG_ALLOW_UNSAFE_AI_BASE_URL: "true"

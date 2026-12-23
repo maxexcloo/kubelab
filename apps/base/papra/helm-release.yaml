@@ -9,8 +9,7 @@ spec:
         containers:
           main:
             env:
-              # Qwen4 35B is faster but sometimes applies every existing tag.
-              AI_DEFAULT_MODEL: openai://local/qwen3.8-flash-next
+              AI_DEFAULT_MODEL: openai://cloud/deepseek-flash
               AI_IS_ENABLED: "true"
               APP_BASE_URL: https://docs.${public_domain}
               AUTH_PROVIDERS_EMAIL_IS_ENABLED: "false"
