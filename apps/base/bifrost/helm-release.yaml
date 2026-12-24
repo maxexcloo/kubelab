@@ -302,6 +302,16 @@ spec:
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
+          model: kimi-flash
+          pricing_patch:
+            base_model: cloud-kimi-flash
+            architecture: *reads-images
+            context_length: 1048576
+            max_output_tokens: 1048576
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
           model: kimi-uncensored
           pricing_patch:
             base_model: cloud-kimi-uncensored
@@ -311,6 +321,26 @@ spec:
             input_cost_per_token: 1.477e-6
             output_cost_per_token: 2.954e-6
             cache_read_input_token_cost: 1.58e-7
+        - <<: *cloud-alias
+          model: minimax
+          pricing_patch:
+            base_model: cloud-minimax
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 262144
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: minimax-flash
+          pricing_patch:
+            base_model: cloud-minimax-flash
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 524288
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
           model: mimo
           pricing_patch:
@@ -327,6 +357,16 @@ spec:
             base_model: cloud-mimo-flash
             architecture: *reads-images
             context_length: 1048576
+            max_output_tokens: 131072
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: qwen
+          pricing_patch:
+            base_model: cloud-qwen
+            architecture: *reads-images
+            context_length: 1000000
             max_output_tokens: 131072
             input_cost_per_token: 0.0
             output_cost_per_token: 0.0
@@ -482,6 +522,16 @@ spec:
               - provider: opencode-go
                 model: kimi-k3.1-pro
                 weight: 1.0
+          - id: cloud-kimi-flash
+            name: Cloud Kimi Flash
+            cel_expression: "provider == 'cloud' && model == 'kimi-flash'"
+            enabled: true
+            priority: 9
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: kimi-k3.2-flash
+                weight: 1.0
           - id: cloud-kimi-uncensored
             name: Cloud Kimi Uncensored
             cel_expression: "provider == 'cloud' && model == 'kimi-uncensored'"
@@ -489,11 +539,37 @@ spec:
             fallbacks:
               - model: kimi-k3.1-pro-abliterated
                 provider: refuseless
-            priority: 9
+            priority: 10
             scope: global
             targets:
               - provider: allmodels
                 model: moonshotai/kimi-k3.1-pro-abliterated:floor
+                weight: 1.0
+          - id: cloud-minimax
+            name: Cloud MiniMax
+            cel_expression: "provider == 'cloud' && model == 'minimax'"
+            enabled: true
+            fallbacks:
+              - model: minimax/minimax-m4
+                provider: openrouter
+            priority: 11
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: minimax-m4
+                weight: 1.0
+          - id: cloud-minimax-flash
+            name: Cloud MiniMax Flash
+            cel_expression: "provider == 'cloud' && model == 'minimax-flash'"
+            enabled: true
+            fallbacks:
+              - model: minimax/minimax-m3.1-flash
+                provider: openrouter
+            priority: 12
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: minimax-m3.1-flash
                 weight: 1.0
           - id: cloud-mimo
             name: Cloud MiMo
@@ -502,7 +578,7 @@ spec:
             fallbacks:
               - model: xiaomi/mimo-v2.6-pro
                 provider: openrouter
-            priority: 10
+            priority: 13
             scope: global
             targets:
               - provider: opencode-go
@@ -515,17 +591,30 @@ spec:
             fallbacks:
               - model: xiaomi/mimo-v2.6-flash
                 provider: openrouter
-            priority: 11
+            priority: 14
             scope: global
             targets:
               - provider: opencode-go
                 model: mimo-v2.6-flash
                 weight: 1.0
+          - id: cloud-qwen
+            name: Cloud Qwen
+            cel_expression: "provider == 'cloud' && model == 'qwen'"
+            enabled: true
+            fallbacks:
+              - model: qwen/qwen4-max
+                provider: openrouter
+            priority: 15
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: qwen4-max
+                weight: 1.0
           - id: local-auto
             name: Local Auto
             cel_expression: "provider == 'local' && model == 'auto'"
             enabled: true
-            priority: 12
+            priority: 16
             scope: global
             targets:
               - provider: local
@@ -535,7 +624,7 @@ spec:
             name: Local Auto Uncensored
             cel_expression: "provider == 'local' && model == 'auto-uncensored'"
             enabled: true
-            priority: 13
+            priority: 17
             scope: global
             targets:
               - provider: local
@@ -663,8 +752,11 @@ spec:
                 allowed_models:
                   [
                     deepseek/deepseek-v4.1-flash-1214,
+                    minimax/minimax-m3.1-flash,
+                    minimax/minimax-m4,
                     moonshotai/kimi-k3.1-pro,
                     openrouter/auto,
+                    qwen/qwen4-max,
                     xiaomi/mimo-v2.6-flash,
                     xiaomi/mimo-v2.6-pro,
                     z-ai/glm-5.3-flash,
@@ -711,15 +803,22 @@ spec:
                     glm-5.3-flash,
                     glm-5.4,
                     kimi-k3.1-pro,
+                    kimi-k3.2-flash,
                     mimo-v2.6-flash,
                     mimo-v2.6-pro,
+                    minimax-m3.1-flash,
+                    minimax-m4,
+                    qwen4-max,
                   ]
                 key_ids: ["*"]
               - provider: openrouter
                 allowed_models:
                   [
                     deepseek/deepseek-v4.1-flash-1214,
+                    minimax/minimax-m3.1-flash,
+                    minimax/minimax-m4,
                     moonshotai/kimi-k3.1-pro,
+                    qwen/qwen4-max,
                     xiaomi/mimo-v2.6-flash,
                     xiaomi/mimo-v2.6-pro,
                     z-ai/glm-5.3-flash,
@@ -982,9 +1081,13 @@ spec:
                 - glm-flash-uncensored
                 - glm-uncensored
                 - kimi
+                - kimi-flash
                 - kimi-uncensored
+                - minimax
+                - minimax-flash
                 - mimo
                 - mimo-flash
+                - qwen
               value: env.AI_API_KEY
           network_config:
             allow_private_network: true

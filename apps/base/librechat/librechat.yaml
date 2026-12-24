@@ -128,15 +128,31 @@ endpoints:
           prompt: 0
           completion: 0
           context: 131072
+        cloud/kimi-flash:
+          prompt: 0
+          completion: 0
+          context: 131072
         cloud/kimi-uncensored:
           prompt: 1.477
           completion: 2.954
+          context: 131072
+        cloud/minimax:
+          prompt: 0
+          completion: 0
+          context: 131072
+        cloud/minimax-flash:
+          prompt: 0
+          completion: 0
           context: 131072
         cloud/mimo:
           prompt: 0
           completion: 0
           context: 131072
         cloud/mimo-flash:
+          prompt: 0
+          completion: 0
+          context: 131072
+        cloud/qwen:
           prompt: 0
           completion: 0
           context: 131072
