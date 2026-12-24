@@ -93,16 +93,16 @@ endpoints:
           completion: 0
           context: 131072
         cloud/auto:
-          prompt: 0.1
-          completion: 0.35
+          prompt: 0
+          completion: 0
           context: 131072
         cloud/auto-uncensored:
           prompt: 0.116
           completion: 0.401
           context: 131072
         cloud/deepseek-flash:
-          prompt: 0.1
-          completion: 0.35
+          prompt: 0
+          completion: 0
           context: 131072
         cloud/deepseek-flash-uncensored:
           prompt: 0.116
@@ -113,8 +113,8 @@ endpoints:
           completion: 0
           context: 131072
         cloud/glm-flash:
-          prompt: 0.05
-          completion: 0.17
+          prompt: 0
+          completion: 0
           context: 131072
         cloud/glm-flash-uncensored:
           prompt: 0.127

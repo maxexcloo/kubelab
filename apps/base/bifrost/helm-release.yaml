@@ -236,9 +236,9 @@ spec:
               output_modalities: [text]
             context_length: 1000000
             max_output_tokens: 262144
-            input_cost_per_token: 1.0e-7
-            output_cost_per_token: 3.5e-7
-            cache_read_input_token_cost: 3.0e-9
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
           model: deepseek-flash-uncensored
           pricing_patch: &deepseek-flash-uncensored-pricing
@@ -266,9 +266,9 @@ spec:
             architecture: *reads-images
             context_length: 1000000
             max_output_tokens: 131072
-            input_cost_per_token: 5.0e-8
-            output_cost_per_token: 1.7e-7
-            cache_read_input_token_cost: 1.0e-8
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
           model: glm-flash-uncensored
           pricing_patch:
@@ -382,19 +382,19 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'deepseek-flash'"
             enabled: true
             fallbacks:
+              - model: deepseek-ai/deepseek-v4.1-flash-1214
+                provider: deploy
               - model: deepseek-ai/DeepSeek-V4.1-Flash-1214
                 provider: relace
               - model: deepseek-flash
                 provider: deepseek
-              - model: deepseek-v4.1-flash
-                provider: opencode-go
               - model: deepseek/deepseek-v4.1-flash-1214
                 provider: openrouter
             priority: 2
             scope: global
             targets:
-              - provider: deploy
-                model: deepseek-ai/deepseek-v4.1-flash-1214
+              - provider: opencode-go
+                model: deepseek-v4.1-flash
                 weight: 1.0
           - id: cloud-deepseek-flash-uncensored
             name: Cloud DeepSeek Flash Uncensored
@@ -429,15 +429,15 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'glm-flash'"
             enabled: true
             fallbacks:
-              - model: glm-5.3-flash
-                provider: opencode-go
+              - model: zai-org/glm-5.3-flash
+                provider: deploy
               - model: z-ai/glm-5.3-flash
                 provider: openrouter
             priority: 5
             scope: global
             targets:
-              - provider: deploy
-                model: zai-org/glm-5.3-flash
+              - provider: opencode-go
+                model: glm-5.3-flash
                 weight: 1.0
           - id: cloud-glm-flash-uncensored
             name: Cloud GLM Flash Uncensored
