@@ -311,6 +311,24 @@ def reconcile_urls(item, desired, *, allow_removal):
     item["urls"] = reconciled
 
 
+# Fields sharing a first word, such as provider or virtual, are siblings.
+def place_fields(fields):
+    sections = {}
+    for field in fields:
+        if field.get("section"):
+            siblings = sections.setdefault(field_label(field).split("-")[0], {})
+            siblings[field["section"]["id"]] = field["section"]
+    for field in fields:
+        siblings = sections.get(field_label(field).split("-")[0], {})
+        if (
+            not field.get("section")
+            and not field.get("purpose")
+            and field.get("id") != "notesPlain"
+            and len(siblings) == 1
+        ):
+            field["section"] = dict(*siblings.values())
+
+
 def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
     required_fields = (
         desired["fields"]
@@ -383,6 +401,7 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
                 field["purpose"] = label.upper()
             else:
                 field.pop("purpose", None)
+    place_fields(fields)
     return current
 
 
