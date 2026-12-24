@@ -49,10 +49,11 @@ spec:
         globalMounts:
           - path: /app/app-data
       ingestion:
-        existingClaim: ingestion
+        existingClaim: data
         type: persistentVolumeClaim
         globalMounts:
           - path: /app/ingestion
+            subPath: ingestion
     route:
       private:
         annotations:
