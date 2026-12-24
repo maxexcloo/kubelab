@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: amd-gpu-dra
         namespace: flux-system
-      version: v1.0.1
+      version: v1.1.0
   # v1.0.1 answers a claim in its checkpoint without rewriting its CDI spec, which a reboot
   # clears from /run/cdi, so the claim's pod fails CDI injection until it is deleted
   # (ROCm/k8s-gpu-dra-driver#75). Forget the checkpoint once per boot so the driver prepares
