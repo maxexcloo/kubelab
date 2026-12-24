@@ -15,6 +15,10 @@ HOP_HEADERS = {
 }
 CLIPROXY = urlsplit(os.environ["CLIPROXY_URL"])
 RADIANCE = urlsplit(os.environ["RADIANCE_URL"])
+LOCAL_ALIASES = {
+    "auto": os.environ["LOCAL_AUTO"],
+    "auto-uncensored": os.environ["LOCAL_AUTO_UNCENSORED"],
+}
 PORT = int(os.environ["PORT"])
 
 
@@ -64,6 +68,13 @@ class Handler(BaseHTTPRequestHandler):
             }
             for model in models["data"]
             if model["id"].startswith("chat/")
+        ]
+        # The auto aliases report the context of the model their routing rule picks.
+        data += [
+            {**model, "id": alias}
+            for alias, target in LOCAL_ALIASES.items()
+            for model in data
+            if model["id"] == target
         ]
         self.reply(200, {"data": data, "object": "list"})
 

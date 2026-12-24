@@ -178,6 +178,10 @@ class BifrostRoutingTests(unittest.TestCase):
                 ):
                     continue
                 for target in rule["targets"] + rule.get("fallbacks", []):
+                    # An auto alias chains to another alias, whose own route is checked.
+                    if rule.get("chain_rule"):
+                        self.assertIn(target["model"], cloud_models)
+                        continue
                     routed_models.setdefault(target["provider"], set()).add(
                         target["model"]
                     )

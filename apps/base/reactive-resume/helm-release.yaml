@@ -10,7 +10,7 @@ spec:
           main:
             env:
               AI_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
-              AI_MODEL: cloud/deepseek-flash
+              AI_MODEL: cloud/auto
               AI_PROVIDER: openai-compatible
               APP_URL: https://resume.${public_domain}
               # Bifrost is an in-cluster HTTP address, which AI providers may not use by default.
