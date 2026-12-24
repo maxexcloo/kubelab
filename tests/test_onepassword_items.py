@@ -372,6 +372,31 @@ class ReconcilerTests(unittest.TestCase):
             {"kept", "notesPlain", "otp", "password", "username"},
         )
 
+    def test_sectionless_fields_join_their_siblings_section(self):
+        providers = {"id": "providers", "label": "Providers"}
+        current = {
+            "fields": [
+                {"id": "a", "label": "provider-a-api-key", "section": providers},
+                {"id": "b", "label": "provider-b-api-key", "value": "keep"},
+                {"id": "c", "label": "app-one", "section": {"id": "one"}},
+                {"id": "d", "label": "app-two", "section": {"id": "two"}},
+                {"id": "e", "label": "app-three"},
+                {"id": "f", "label": "other"},
+            ]
+        }
+        result = RECONCILER.normalise_item(
+            current, "App", item_configuration(fields={"provider-c-api-key"}), "vault"
+        )
+        fields = {field["label"]: field for field in result["fields"]}
+        self.assertEqual(fields["provider-b-api-key"]["section"], providers)
+        self.assertEqual(fields["provider-b-api-key"]["id"], "b")
+        self.assertEqual(fields["provider-b-api-key"]["value"], "keep")
+        self.assertEqual(fields["provider-c-api-key"]["section"], providers)
+        self.assertEqual(fields["app-one"]["section"], {"id": "one"})
+        # Siblings split across sections give no answer.
+        self.assertNotIn("section", fields["app-three"])
+        self.assertNotIn("section", fields["other"])
+
     def test_http_errors_do_not_expose_response_credentials(self):
         error = urllib.error.HTTPError(
             "http://connect/v1/items",
