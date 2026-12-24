@@ -1,15 +1,18 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: ingestion
+  name: data
+  annotations:
+    groupPattern: "568"
+    permPattern: "0700"
+    userPattern: "568"
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 5Gi
-  storageClassName: ""
-  volumeName: papra-ingestion
+  storageClassName: local-path
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -37,29 +40,6 @@ spec:
   storageClassName: ""
   hostPath:
     path: ${dataset_root}/truenas-nvme/papra
-    type: Directory
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - key: kubernetes.io/hostname
-              operator: In
-              values:
-                - ${storage_node}
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: papra-ingestion
-spec:
-  accessModes:
-    - ReadWriteOnce
-  capacity:
-    storage: 5Gi
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: ""
-  hostPath:
-    path: ${dataset_root}/truenas-nvme/scans
     type: Directory
   nodeAffinity:
     required:
