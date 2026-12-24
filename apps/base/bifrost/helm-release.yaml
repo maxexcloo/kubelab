@@ -102,6 +102,11 @@ spec:
             value: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
           - name: RADIANCE_URL
             value: http://radiance.radiance.svc.cluster.local:8000
+          # The local/ auto aliases' models, shared with their routing rules.
+          - name: LOCAL_AUTO
+            value: &local-auto qwen4-35b-a3b
+          - name: LOCAL_AUTO_UNCENSORED
+            value: &local-auto-uncensored gemma-4-31b-heretic
         image: docker.io/library/python:3.15.3-alpine3.24
         livenessProbe: &router-probe
           httpGet:
@@ -215,7 +220,7 @@ spec:
         logRetentionDays: 7
       # Publishes the cloud/ aliases and their metadata. base_model becomes
       # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
-      # price, or none for an OpenCode Go subscription. Its limits are the smallest its fallbacks
+      # price, or none for an OpenCode Go subscription. AllModels adds 5.5% to its cheapest host's price. Its limits are the smallest its fallbacks
       # report, so a fallback never truncates a chat the alias accepted. Likewise an alias reads
       # images only when its target and every fallback do.
       datasheetOverrides:
@@ -224,33 +229,31 @@ spec:
           model: deepseek-flash
           mode: chat
           is_custom: true
-          pricing_patch:
+          pricing_patch: &deepseek-flash-pricing
             base_model: cloud-deepseek-flash
             architecture: &reads-images
               input_modalities: [text, image]
               output_modalities: [text]
             context_length: 1000000
-            max_output_tokens: 384000
+            max_output_tokens: 262144
             input_cost_per_token: 1.0e-7
             output_cost_per_token: 3.5e-7
             cache_read_input_token_cost: 3.0e-9
         - <<: *cloud-alias
           model: deepseek-flash-uncensored
-          pricing_patch:
+          pricing_patch: &deepseek-flash-uncensored-pricing
             base_model: cloud-deepseek-flash-uncensored
             architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
-            input_cost_per_token: 1.2e-7
-            output_cost_per_token: 4.5e-7
-            cache_read_input_token_cost: 2.5e-8
+            input_cost_per_token: 1.16e-7
+            output_cost_per_token: 4.01e-7
+            cache_read_input_token_cost: 2.6e-8
         - <<: *cloud-alias
           model: glm
           pricing_patch:
             base_model: cloud-glm
-            architecture: &reads-text
-              input_modalities: [text]
-              output_modalities: [text]
+            architecture: *reads-images
             context_length: 1000000
             max_output_tokens: 131072
             input_cost_per_token: 0.0
@@ -273,19 +276,21 @@ spec:
             architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
-            input_cost_per_token: 1.2e-7
-            output_cost_per_token: 5.0e-7
-            cache_read_input_token_cost: 4.0e-8
+            input_cost_per_token: 1.27e-7
+            output_cost_per_token: 5.28e-7
+            cache_read_input_token_cost: 3.2e-8
         - <<: *cloud-alias
           model: glm-uncensored
           pricing_patch:
             base_model: cloud-glm-uncensored
-            architecture: *reads-text
+            architecture:
+              input_modalities: [text]
+              output_modalities: [text]
             context_length: 1000000
             max_output_tokens: 131072
-            input_cost_per_token: 1.0e-6
-            output_cost_per_token: 2.0e-6
-            cache_read_input_token_cost: 1.5e-7
+            input_cost_per_token: 1.055e-6
+            output_cost_per_token: 2.11e-6
+            cache_read_input_token_cost: 1.58e-7
         - <<: *cloud-alias
           model: kimi
           pricing_patch:
@@ -303,9 +308,9 @@ spec:
             architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
-            input_cost_per_token: 1.5e-6
-            output_cost_per_token: 3.0e-6
-            cache_read_input_token_cost: 1.5e-7
+            input_cost_per_token: 1.477e-6
+            output_cost_per_token: 2.954e-6
+            cache_read_input_token_cost: 1.58e-7
         - <<: *cloud-alias
           model: mimo
           pricing_patch:
@@ -313,9 +318,9 @@ spec:
             architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
-            input_cost_per_token: 4.35e-7
-            output_cost_per_token: 8.7e-7
-            cache_read_input_token_cost: 3.6e-9
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
         - <<: *cloud-alias
           model: mimo-flash
           pricing_patch:
@@ -323,9 +328,20 @@ spec:
             architecture: *reads-images
             context_length: 1048576
             max_output_tokens: 131072
-            input_cost_per_token: 1.4e-7
-            output_cost_per_token: 2.8e-7
-            cache_read_input_token_cost: 2.8e-9
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        # The auto aliases copy the metadata of the alias they chain to.
+        - <<: *cloud-alias
+          model: auto
+          pricing_patch:
+            <<: *deepseek-flash-pricing
+            base_model: cloud-auto
+        - <<: *cloud-alias
+          model: auto-uncensored
+          pricing_patch:
+            <<: *deepseek-flash-uncensored-pricing
+            base_model: cloud-auto-uncensored
       governance:
         # oauth2-proxy signs the dashboard in with Pocket ID and sends the setup token,
         # which unlocks /api while dashboard auth is off, so /api refuses calls that
@@ -335,52 +351,78 @@ spec:
           existingSecret: bifrost
           isEnabled: false
         # Each cloud/ alias serves one model, falling back in order to the same model
-        # elsewhere. The uncensored aliases name the model they abliterate.
+        # elsewhere. The uncensored aliases name the model they abliterate. The auto aliases
+        # are what apps use: cloud/ ones chain to another alias, and local/ ones never leave
+        # Radiance.
         routingRules:
+          - id: cloud-auto
+            name: Cloud Auto
+            chain_rule: true
+            cel_expression: "provider == 'cloud' && model == 'auto'"
+            enabled: true
+            priority: 0
+            scope: global
+            targets:
+              - provider: cloud
+                model: deepseek-flash
+                weight: 1.0
+          - id: cloud-auto-uncensored
+            name: Cloud Auto Uncensored
+            chain_rule: true
+            cel_expression: "provider == 'cloud' && model == 'auto-uncensored'"
+            enabled: true
+            priority: 1
+            scope: global
+            targets:
+              - provider: cloud
+                model: deepseek-flash-uncensored
+                weight: 1.0
           - id: cloud-deepseek-flash
             name: Cloud DeepSeek Flash
             cel_expression: "provider == 'cloud' && model == 'deepseek-flash'"
             enabled: true
             fallbacks:
+              - model: deepseek-ai/DeepSeek-V4.1-Flash-1214
+                provider: relace
               - model: deepseek-flash
                 provider: deepseek
               - model: deepseek-v4.1-flash
                 provider: opencode-go
-              - model: deepseek/deepseek-v4.1-flash-1017
+              - model: deepseek/deepseek-v4.1-flash-1214
                 provider: openrouter
-            priority: 0
+            priority: 2
             scope: global
             targets:
               - provider: deploy
-                model: deepseek-ai/deepseek-v4.1-flash-1017
+                model: deepseek-ai/deepseek-v4.1-flash-1214
                 weight: 1.0
           - id: cloud-deepseek-flash-uncensored
             name: Cloud DeepSeek Flash Uncensored
             cel_expression: "provider == 'cloud' && model == 'deepseek-flash-uncensored'"
             enabled: true
             fallbacks:
+              - model: deepseek-v4.1-flash-abliterated-fast
+                provider: refuseless
               - model: abliterated-model-large-flash
                 provider: abliteration
-              - model: deepseek/deepseek-v4.1-flash-abliterated
-                provider: allmodels
-            priority: 1
+            priority: 3
             scope: global
             targets:
-              - provider: refuseless
-                model: deepseek-v4.1-flash-abliterated-fast
+              - provider: allmodels
+                model: deepseek/deepseek-v4.1-flash-abliterated:floor
                 weight: 1.0
           - id: cloud-glm
             name: Cloud GLM
             cel_expression: "provider == 'cloud' && model == 'glm'"
             enabled: true
             fallbacks:
-              - model: z-ai/glm-5.3
+              - model: z-ai/glm-5.4
                 provider: openrouter
-            priority: 2
+            priority: 4
             scope: global
             targets:
               - provider: opencode-go
-                model: glm-5.3
+                model: glm-5.4
                 weight: 1.0
           - id: cloud-glm-flash
             name: Cloud GLM Flash
@@ -391,7 +433,7 @@ spec:
                 provider: opencode-go
               - model: z-ai/glm-5.3-flash
                 provider: openrouter
-            priority: 3
+            priority: 5
             scope: global
             targets:
               - provider: deploy
@@ -402,28 +444,28 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'glm-flash-uncensored'"
             enabled: true
             fallbacks:
-              - model: z-ai/glm-5.3-flash-abliterated
-                provider: allmodels
-            priority: 4
+              - model: glm-5.3-flash-abliterated
+                provider: refuseless
+            priority: 6
             scope: global
             targets:
-              - provider: refuseless
-                model: glm-5.3-flash-abliterated
+              - provider: allmodels
+                model: z-ai/glm-5.3-flash-abliterated:floor
                 weight: 1.0
           - id: cloud-glm-uncensored
             name: Cloud GLM Uncensored
             cel_expression: "provider == 'cloud' && model == 'glm-uncensored'"
             enabled: true
             fallbacks:
+              - model: glm-5.3-abliterated
+                provider: refuseless
               - model: abliterated-model-large-v2
                 provider: abliteration
-              - model: z-ai/glm-5.3-abliterated
-                provider: allmodels
-            priority: 5
+            priority: 7
             scope: global
             targets:
-              - provider: refuseless
-                model: glm-5.3-abliterated
+              - provider: allmodels
+                model: z-ai/glm-5.3-abliterated:floor
                 weight: 1.0
           - id: cloud-kimi
             name: Cloud Kimi
@@ -431,8 +473,10 @@ spec:
             enabled: true
             fallbacks:
               - model: moonshotai/kimi-k3.1-pro
+                provider: relace
+              - model: moonshotai/kimi-k3.1-pro
                 provider: openrouter
-            priority: 6
+            priority: 8
             scope: global
             targets:
               - provider: opencode-go
@@ -443,39 +487,59 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'kimi-uncensored'"
             enabled: true
             fallbacks:
-              - model: moonshotai/kimi-k3.1-pro-abliterated
-                provider: allmodels
-            priority: 7
+              - model: kimi-k3.1-pro-abliterated
+                provider: refuseless
+            priority: 9
             scope: global
             targets:
-              - provider: refuseless
-                model: kimi-k3.1-pro-abliterated
+              - provider: allmodels
+                model: moonshotai/kimi-k3.1-pro-abliterated:floor
                 weight: 1.0
           - id: cloud-mimo
             name: Cloud MiMo
             cel_expression: "provider == 'cloud' && model == 'mimo'"
             enabled: true
             fallbacks:
-              - model: mimo-v2.6-pro
-                provider: opencode-go
-            priority: 8
+              - model: xiaomi/mimo-v2.6-pro
+                provider: openrouter
+            priority: 10
             scope: global
             targets:
-              - provider: openrouter
-                model: xiaomi/mimo-v2.6-pro
+              - provider: opencode-go
+                model: mimo-v2.6-pro
                 weight: 1.0
           - id: cloud-mimo-flash
             name: Cloud MiMo Flash
             cel_expression: "provider == 'cloud' && model == 'mimo-flash'"
             enabled: true
             fallbacks:
-              - model: mimo-v2.6-flash
-                provider: opencode-go
-            priority: 9
+              - model: xiaomi/mimo-v2.6-flash
+                provider: openrouter
+            priority: 11
             scope: global
             targets:
-              - provider: openrouter
-                model: xiaomi/mimo-v2.6-flash
+              - provider: opencode-go
+                model: mimo-v2.6-flash
+                weight: 1.0
+          - id: local-auto
+            name: Local Auto
+            cel_expression: "provider == 'local' && model == 'auto'"
+            enabled: true
+            priority: 12
+            scope: global
+            targets:
+              - provider: local
+                model: *local-auto
+                weight: 1.0
+          - id: local-auto-uncensored
+            name: Local Auto Uncensored
+            cel_expression: "provider == 'local' && model == 'auto-uncensored'"
+            enabled: true
+            priority: 13
+            scope: global
+            targets:
+              - provider: local
+                model: *local-auto-uncensored
                 weight: 1.0
         virtualKeys:
           - id: antigravity
@@ -517,21 +581,24 @@ spec:
             name: Karakeep
             value: env.VIRTUAL_KEY_KARAKEEP
             # The cloud rule's target and fallbacks need their own provider too.
-            provider_configs: &cloud-deepseek-flash
+            provider_configs: &cloud-auto
               - provider: cloud
-                allowed_models: [deepseek-flash]
+                allowed_models: [auto, deepseek-flash]
                 key_ids: ["*"]
               - provider: deepseek
                 allowed_models: [deepseek-flash]
                 key_ids: ["*"]
               - provider: deploy
-                allowed_models: [deepseek-ai/deepseek-v4.1-flash-1017]
+                allowed_models: [deepseek-ai/deepseek-v4.1-flash-1214]
                 key_ids: ["*"]
               - provider: opencode-go
                 allowed_models: [deepseek-v4.1-flash]
                 key_ids: ["*"]
               - provider: openrouter
-                allowed_models: [deepseek/deepseek-v4.1-flash-1017]
+                allowed_models: [deepseek/deepseek-v4.1-flash-1214]
+                key_ids: ["*"]
+              - provider: relace
+                allowed_models: [deepseek-ai/DeepSeek-V4.1-Flash-1214]
                 key_ids: ["*"]
           # LibreChat offers a section per provider.
           - id: librechat
@@ -595,16 +662,20 @@ spec:
                 key_ids: ["*"]
                 allowed_models:
                   [
-                    deepseek/deepseek-v4.1-flash-1017,
+                    deepseek/deepseek-v4.1-flash-1214,
                     moonshotai/kimi-k3.1-pro,
                     openrouter/auto,
                     xiaomi/mimo-v2.6-flash,
                     xiaomi/mimo-v2.6-pro,
-                    z-ai/glm-5.3,
                     z-ai/glm-5.3-flash,
+                    z-ai/glm-5.4,
                   ]
               - &refuseless
                 provider: refuseless
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &relace
+                provider: relace
                 allowed_models: ["*"]
                 key_ids: ["*"]
           - id: opencode
@@ -619,10 +690,10 @@ spec:
               - provider: allmodels
                 allowed_models:
                   [
-                    deepseek/deepseek-v4.1-flash-abliterated,
-                    moonshotai/kimi-k3.1-pro-abliterated,
-                    z-ai/glm-5.3-abliterated,
-                    z-ai/glm-5.3-flash-abliterated,
+                    deepseek/deepseek-v4.1-flash-abliterated:floor,
+                    moonshotai/kimi-k3.1-pro-abliterated:floor,
+                    z-ai/glm-5.3-abliterated:floor,
+                    z-ai/glm-5.3-flash-abliterated:floor,
                   ]
                 key_ids: ["*"]
               - *cloud
@@ -630,15 +701,15 @@ spec:
                 allowed_models: [deepseek-flash]
                 key_ids: ["*"]
               - provider: deploy
-                allowed_models: [deepseek-ai/deepseek-v4.1-flash-1017, zai-org/glm-5.3-flash]
+                allowed_models: [deepseek-ai/deepseek-v4.1-flash-1214, zai-org/glm-5.3-flash]
                 key_ids: ["*"]
               - *local
               - provider: opencode-go
                 allowed_models:
                   [
                     deepseek-v4.1-flash,
-                    glm-5.3,
                     glm-5.3-flash,
+                    glm-5.4,
                     kimi-k3.1-pro,
                     mimo-v2.6-flash,
                     mimo-v2.6-pro,
@@ -647,12 +718,12 @@ spec:
               - provider: openrouter
                 allowed_models:
                   [
-                    deepseek/deepseek-v4.1-flash-1017,
+                    deepseek/deepseek-v4.1-flash-1214,
                     moonshotai/kimi-k3.1-pro,
                     xiaomi/mimo-v2.6-flash,
                     xiaomi/mimo-v2.6-pro,
-                    z-ai/glm-5.3,
                     z-ai/glm-5.3-flash,
+                    z-ai/glm-5.4,
                   ]
                 key_ids: ["*"]
               - provider: refuseless
@@ -663,6 +734,9 @@ spec:
                     glm-5.3-flash-abliterated,
                     kimi-k3.1-pro-abliterated,
                   ]
+                key_ids: ["*"]
+              - provider: relace
+                allowed_models: [deepseek-ai/DeepSeek-V4.1-Flash-1214, moonshotai/kimi-k3.1-pro]
                 key_ids: ["*"]
           # The owner's personal key for LibreChat's restricted MCP servers.
           - id: owner
@@ -684,7 +758,7 @@ spec:
           - id: papra
             name: Papra
             value: env.VIRTUAL_KEY_PAPRA
-            provider_configs: *cloud-deepseek-flash
+            provider_configs: *cloud-auto
           - id: pi
             name: Pi
             value: env.VIRTUAL_KEY_PI
@@ -693,7 +767,7 @@ spec:
           - id: reactive-resume
             name: Reactive Resume
             value: env.VIRTUAL_KEY_REACTIVE_RESUME
-            provider_configs: *cloud-deepseek-flash
+            provider_configs: *cloud-auto
           - id: studio
             name: Studio
             value: env.VIRTUAL_KEY_STUDIO
@@ -714,14 +788,11 @@ spec:
               - *opencode-go
               - *openrouter-chat
               - *refuseless
+              - *relace
           - id: sure
             name: Sure
             value: env.VIRTUAL_KEY_SURE
-            disable_content_logging: true
-            provider_configs:
-              - provider: local
-                allowed_models: [qwen4-35b-a3b]
-                key_ids: ["*"]
+            provider_configs: *cloud-auto
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
       # only this pod through their network policies.
       mcp:
@@ -902,6 +973,8 @@ spec:
           keys:
             - name: cloud
               models:
+                - auto
+                - auto-uncensored
                 - deepseek-flash
                 - deepseek-flash-uncensored
                 - glm
@@ -992,6 +1065,15 @@ spec:
               value: env.REFUSELESS_API_KEY
           network_config:
             base_url: https://api.refuseless.com
+        relace:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: relace
+              models: ["*"]
+              value: env.RELACE_API_KEY
+          network_config:
+            base_url: https://models.relace.ai
     storage:
       persistence:
         existingClaim: data

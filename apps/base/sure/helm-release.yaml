@@ -39,7 +39,7 @@ spec:
         OIDC_BUTTON_LABEL: Sign In With Pocket ID
         OIDC_ISSUER: https://${identity_host}
         OIDC_REDIRECT_URI: https://budget.${public_domain}/auth/openid_connect/callback
-        OPENAI_MODEL: local/qwen4-35b-a3b
+        OPENAI_MODEL: cloud/auto
         OPENAI_URI_BASE: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
         PGSSLMODE: require
         POSTGRES_DB: sure

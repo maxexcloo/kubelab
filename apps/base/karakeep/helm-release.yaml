@@ -16,9 +16,9 @@ spec:
               DATA_DIR: /data
               DISABLE_NEW_RELEASE_CHECK: "true"
               INFERENCE_ENABLE_AUTO_SUMMARIZATION: "true"
-              INFERENCE_IMAGE_MODEL: cloud/deepseek-flash
+              INFERENCE_IMAGE_MODEL: cloud/auto
               INFERENCE_OUTPUT_SCHEMA: json
-              INFERENCE_TEXT_MODEL: cloud/deepseek-flash
+              INFERENCE_TEXT_MODEL: cloud/auto
               MEILI_ADDR: "http://{{ .Release.Name }}-meilisearch:7700"
               NEXTAUTH_URL: https://links.${public_domain}
               OAUTH_PROVIDER_NAME: Excloo ID

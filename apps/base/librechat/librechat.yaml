@@ -92,13 +92,21 @@ endpoints:
           prompt: 0
           completion: 0
           context: 131072
+        cloud/auto:
+          prompt: 0.1
+          completion: 0.35
+          context: 131072
+        cloud/auto-uncensored:
+          prompt: 0.116
+          completion: 0.401
+          context: 131072
         cloud/deepseek-flash:
           prompt: 0.1
           completion: 0.35
           context: 131072
         cloud/deepseek-flash-uncensored:
-          prompt: 0.12
-          completion: 0.45
+          prompt: 0.116
+          completion: 0.401
           context: 131072
         cloud/glm:
           prompt: 0
@@ -109,28 +117,28 @@ endpoints:
           completion: 0.17
           context: 131072
         cloud/glm-flash-uncensored:
-          prompt: 0.12
-          completion: 0.5
+          prompt: 0.127
+          completion: 0.528
           context: 131072
         cloud/glm-uncensored:
-          prompt: 1
-          completion: 2
+          prompt: 1.055
+          completion: 2.11
           context: 131072
         cloud/kimi:
           prompt: 0
           completion: 0
           context: 131072
         cloud/kimi-uncensored:
-          prompt: 1.5
-          completion: 3
+          prompt: 1.477
+          completion: 2.954
           context: 131072
         cloud/mimo:
-          prompt: 0.435
-          completion: 0.87
+          prompt: 0
+          completion: 0
           context: 131072
         cloud/mimo-flash:
-          prompt: 0.14
-          completion: 0.28
+          prompt: 0
+          completion: 0
           context: 131072
       titleConvo: true
       # Titles use the conversation's own model, so a cloud chat titles through cloud/ and a local one through local/.
@@ -208,6 +216,10 @@ endpoints:
       name: Refuseless
       headers:
         x-bf-model-provider: refuseless
+    - <<: *defaults
+      name: Relace
+      headers:
+        x-bf-model-provider: relace
 fileConfig:
   endpoints:
     agents:
