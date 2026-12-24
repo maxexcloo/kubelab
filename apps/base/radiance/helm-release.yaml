@@ -26,7 +26,7 @@ spec:
               R4D_ATTN_GQ_CHAIN: "1"
             image: &image
               repository: docker.io/stilldeadcode/radiance
-              tag: 2.13.0
+              tag: 2.12.0
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
