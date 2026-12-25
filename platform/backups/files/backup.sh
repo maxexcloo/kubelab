@@ -44,9 +44,6 @@ if [ -n "$pods" ]; then
   # shellcheck disable=SC2086
   kubectl wait --for=delete $pods --timeout=120s
 fi
-if [ -f /hooks/snapshot.sh ]; then
-  /bin/sh /hooks/snapshot.sh
-fi
 timeout 600 cp -R /sources/. /snapshot/data/
 resume "$resume_state"
 trap - EXIT INT TERM

@@ -702,20 +702,8 @@ spec:
                 provider: allmodels
                 allowed_models: ["*"]
                 key_ids: ["*"]
-              - &cliproxy-anthropic
-                provider: cliproxy-anthropic
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - &cliproxy-google
-                provider: cliproxy-google
-                allowed_models: ["*"]
-                key_ids: ["*"]
               - &cliproxy-grok
                 provider: cliproxy-grok
-                allowed_models: ["*"]
-                key_ids: ["*"]
-              - &cliproxy-openai
-                provider: cliproxy-openai
                 allowed_models: ["*"]
                 key_ids: ["*"]
               - &cloud
@@ -867,6 +855,11 @@ spec:
             name: Reactive Resume
             value: env.VIRTUAL_KEY_REACTIVE_RESUME
             provider_configs: *cloud-auto
+          # Unattended agents get models only, without MCP servers.
+          - id: sandbox
+            name: Sandbox
+            value: env.VIRTUAL_KEY_SANDBOX
+            provider_configs: *agent-providers
           - id: studio
             name: Studio
             value: env.VIRTUAL_KEY_STUDIO
@@ -875,10 +868,7 @@ spec:
             provider_configs:
               - *abliteration
               - *allmodels
-              - *cliproxy-anthropic
-              - *cliproxy-google
               - *cliproxy-grok
-              - *cliproxy-openai
               - *cloud
               - *deepseek
               - *deploy
@@ -1015,47 +1005,12 @@ spec:
               value: env.ALLMODELS_API_KEY
           network_config:
             base_url: https://api.allmodels.io/oai
-        # CLIProxyAPI merges every upstream's model names into one list, so each
-        # provider shares its endpoint and key but lists a single prefix. The router
-        # lists them with their context; see router.py.
-        cliproxy-anthropic:
-          custom_provider_config:
-            base_provider_type: openai
-            request_path_overrides: &cliproxy-list
-              list_models: http://127.0.0.1:8090/cliproxy/v1/models
-          keys:
-            - name: cliproxy-anthropic
-              models: ["regex:^claude-.*"]
-              value: env.CLIPROXY_API_KEY
-          network_config:
-            allow_private_network: true
-            base_url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-        cliproxy-google:
-          custom_provider_config:
-            base_provider_type: openai
-            request_path_overrides: *cliproxy-list
-          keys:
-            - name: cliproxy-google
-              models: ["regex:^gemini-.*"]
-              value: env.CLIPROXY_API_KEY
-          network_config:
-            allow_private_network: true
-            base_url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-        cliproxy-openai:
-          custom_provider_config:
-            base_provider_type: openai
-            request_path_overrides: *cliproxy-list
-          keys:
-            - name: cliproxy-openai
-              models: ["regex:^(gpt|codex|chatgpt)-.*"]
-              value: env.CLIPROXY_API_KEY
-          network_config:
-            allow_private_network: true
-            base_url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
+        # The router lists CLIProxyAPI's models with their context; see router.py.
         cliproxy-grok:
           custom_provider_config:
             base_provider_type: openai
-            request_path_overrides: *cliproxy-list
+            request_path_overrides:
+              list_models: http://127.0.0.1:8090/cliproxy/v1/models
           keys:
             - name: cliproxy-grok
               models: ["regex:^grok-.*"]

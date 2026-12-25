@@ -112,7 +112,6 @@ class BackupRecoveryTests(unittest.TestCase):
         (directory / "snapshot").mkdir()
         source = (ROOT / "platform/backups/files/backup.sh").read_text()
         source = source.replace("/tools/kubectl", str(kubectl))
-        source = source.replace("/hooks/snapshot.sh", str(directory / "hook.sh"))
         source = source.replace("/sources", str(directory / "sources"))
         source = source.replace("/snapshot", str(directory / "snapshot"))
         (directory / "backup.sh").write_text(source)
@@ -184,10 +183,12 @@ class BackupRecoveryTests(unittest.TestCase):
                         }
                     )
                 )
-                (directory / "hook.sh").write_text(
-                    'grep -q \'"replicas": 0\' "$BACKUP_TEST_STATE" || exit 2\n'
-                    'touch "$BACKUP_TEST_STATE.quiesced"\nexit 1\n'
-                )
+                if phase == "snapshot":
+                    (directory / "cp").write_text(
+                        '#!/bin/sh\ngrep -q \'"replicas": 0\' "$BACKUP_TEST_STATE" || exit 2\n'
+                        'touch "$BACKUP_TEST_STATE.quiesced"\nexit 1\n'
+                    )
+                    (directory / "cp").chmod(0o755)
                 result = self.run_backup(directory, state)
                 self.assertEqual(
                     Path(str(state) + ".quiesced").exists(), phase == "snapshot"

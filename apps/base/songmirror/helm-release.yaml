@@ -12,7 +12,7 @@ spec:
               # yt-dlp uses Deno to resolve YouTube audio formats.
               PATH: /opt/deno:/usr/local/bin:/usr/bin:/bin
               SONGMIRROR_ALLOWED_HOSTS: songmirror.${cluster_name}.excloo.dev
-              # Use a UID-568-owned subdirectory because v0.6.4 runs chmod 0700 on SONGMIRROR_DATA_DIR.
+              # Use a UID-568-owned subdirectory because SongMirror runs chmod 0700 on SONGMIRROR_DATA_DIR.
               SONGMIRROR_DATA_DIR: /data/state
               SONGMIRROR_DOWNLOAD_DIR: /music
               SONGMIRROR_ENV_FILE: /data/state/app.env
@@ -21,7 +21,8 @@ spec:
               TZ: ${time_zone}
             image:
               repository: ghcr.io/ahnafnafee/songmirror
-              tag: sha-5b8a90c
+              # Upstream publishes no version tags; Renovate follows latest by digest.
+              tag: latest@sha256:967fee7d5b6a8fc7cfd1764b05f0cc9d862c8233700155fffb183c86aade896f
             probes:
               liveness: &health
                 port: 8080
