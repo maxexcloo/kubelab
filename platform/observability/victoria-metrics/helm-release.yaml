@@ -42,6 +42,12 @@ spec:
       spec:
         nodeSelector:
           node.excloo.dev/network: internal
+        resources:
+          limits:
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 32Mi
         secrets:
           - alertmanager-resend
         selectAllByDefault: false
@@ -238,6 +244,12 @@ spec:
       spec:
         nodeSelector:
           node.excloo.dev/network: internal
+        resources:
+          limits:
+            memory: 256Mi
+          requests:
+            cpu: 20m
+            memory: 64Mi
     vmsingle:
       enabled: true
       spec:
