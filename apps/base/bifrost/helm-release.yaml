@@ -855,6 +855,11 @@ spec:
             name: Reactive Resume
             value: env.VIRTUAL_KEY_REACTIVE_RESUME
             provider_configs: *cloud-auto
+          # Unattended agents get models only, without MCP servers.
+          - id: sandbox
+            name: Sandbox
+            value: env.VIRTUAL_KEY_SANDBOX
+            provider_configs: *agent-providers
           - id: studio
             name: Studio
             value: env.VIRTUAL_KEY_STUDIO
