@@ -103,7 +103,7 @@ spec:
               SUITE: microbenchmark
             image:
               repository: ghcr.io/maxexcloo/microbenchmark
-              tag: latest
+              tag: sha-1265bb88e720b05d5eaad0ae6042915f7623c69d
             probes:
               liveness: &microbenchmarkHealth
                 enabled: true
