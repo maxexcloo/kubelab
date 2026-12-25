@@ -168,7 +168,6 @@ def is_dry_run():
 
 def discover_items():
     desired = {}
-    login_items = {}
     categories = {}
     routes = kubernetes_list("/apis/gateway.networking.k8s.io/v1/httproutes")
     namespace_items = {}
@@ -222,9 +221,6 @@ def discover_items():
         if owner_title:
             for key, value in item_configuration(resource).items():
                 desired[owner_title][key].update(value)
-            login_item = values.get(f"{ANNOTATION_PREFIX}login-item")
-            if login_item:
-                login_items[owner_title] = login_item
     # Split public and private routes of one app share their item's URLs.
     app_hostnames = {}
     for route in routes:
@@ -261,13 +257,6 @@ def discover_items():
         categories[title] = category
         item["login"] = category == "LOGIN"
         item["urls"].update(urls)
-    for title, login_item in login_items.items():
-        if login_item not in desired or not desired[login_item]["urls"]:
-            raise RuntimeError(
-                f"1Password item {title} references missing login item {login_item}"
-            )
-        desired[title]["urls"].update(desired[login_item]["urls"])
-        desired[title]["login"] = desired[login_item]["login"]
     return desired
 
 
