@@ -372,30 +372,44 @@ class ReconcilerTests(unittest.TestCase):
             {"kept", "notesPlain", "otp", "password", "username"},
         )
 
-    def test_sectionless_fields_join_their_siblings_section(self):
-        providers = {"id": "providers", "label": "Providers"}
+    def test_sectionless_fields_join_the_section_for_their_first_word(self):
+        providers = {"id": "existing", "label": "Providers"}
         current = {
             "fields": [
                 {"id": "a", "label": "provider-a-api-key", "section": providers},
                 {"id": "b", "label": "provider-b-api-key", "value": "keep"},
-                {"id": "c", "label": "app-one", "section": {"id": "one"}},
-                {"id": "d", "label": "app-two", "section": {"id": "two"}},
-                {"id": "e", "label": "app-three"},
-                {"id": "f", "label": "other"},
-            ]
+                {"id": "c", "label": "app-one", "section": {"id": "custom"}},
+                {"id": "d", "label": "cookie-secret"},
+                {"id": "e", "label": "oidc-client-id"},
+                {"id": "notesPlain", "label": "notesPlain"},
+                {"id": "username", "label": "username", "value": "keep"},
+            ],
+            "sections": [providers, {"id": "custom"}],
         }
         result = RECONCILER.normalise_item(
-            current, "App", item_configuration(fields={"provider-c-api-key"}), "vault"
+            current, "App", item_configuration(fields={"app-two"}), "vault"
         )
         fields = {field["label"]: field for field in result["fields"]}
         self.assertEqual(fields["provider-b-api-key"]["section"], providers)
-        self.assertEqual(fields["provider-b-api-key"]["id"], "b")
         self.assertEqual(fields["provider-b-api-key"]["value"], "keep")
-        self.assertEqual(fields["provider-c-api-key"]["section"], providers)
-        self.assertEqual(fields["app-one"]["section"], {"id": "one"})
-        # Siblings split across sections give no answer.
-        self.assertNotIn("section", fields["app-three"])
-        self.assertNotIn("section", fields["other"])
+        self.assertEqual(fields["app-one"]["section"], {"id": "custom"})
+        application = {"id": "application", "label": "Application"}
+        self.assertEqual(fields["app-two"]["section"], application)
+        self.assertEqual(fields["cookie-secret"]["section"], application)
+        self.assertEqual(
+            fields["oidc-client-id"]["section"],
+            {"id": "authentication", "label": "Authentication"},
+        )
+        self.assertNotIn("section", fields["notesPlain"])
+        self.assertNotIn("section", fields["username"])
+        self.assertEqual(result["sections"].count(application), 1)
+        repeated = RECONCILER.normalise_item(
+            copy.deepcopy(result),
+            "App",
+            item_configuration(fields={"app-two"}),
+            "vault",
+        )
+        self.assertEqual(repeated, result)
 
     def test_http_errors_do_not_expose_response_credentials(self):
         error = urllib.error.HTTPError(
@@ -571,6 +585,22 @@ class ReconcilerTests(unittest.TestCase):
             any(method in {"DELETE", "POST", "PUT"} for method, _, _ in calls)
         )
 
+        # Items Kubelab publishes into are still tidied.
+        existing["category"] = "SERVER"
+        existing["fields"] = [
+            {"id": "x", "label": "oidc-client-id", "type": "CONCEALED", "value": "id"}
+        ]
+        with self.assertRaisesRegex(AssertionError, "PUT"):
+            reconcile(
+                {
+                    "Pocket ID": item_configuration(
+                        fields={"oidc-client-id"}, pushed={"oidc-client-id"}
+                    )
+                },
+                connect,
+                ready=False,
+            )
+
     def test_items_edited_during_reconciliation_are_skipped(self):
         current = {
             "category": "SERVER",
@@ -599,21 +629,6 @@ class ReconcilerTests(unittest.TestCase):
         output = reconcile(desired, connect, ready=False)
         self.assertEqual(writes, [])
         self.assertIn("Application changed during reconciliation; skipped", output)
-
-    def test_extracted_items_keep_unreferenced_fields(self):
-        desired = item_configuration(defaults={"provider-api-key": ""}, extracted=True)
-        current = {
-            "fields": [
-                {"id": "declared", "label": "provider-api-key", "value": "keep"},
-                {"id": "manual", "label": "provider-new-api-key", "value": "keep"},
-            ]
-        }
-        result = RECONCILER.normalise_item(
-            current, "Homepage", desired, "vault", allow_removal=True
-        )
-        self.assertEqual(
-            {field["id"] for field in result["fields"]}, {"declared", "manual"}
-        )
 
     def test_owner_email_fields_default_to_the_owner_email(self):
         resource = {
@@ -691,29 +706,29 @@ class ReconcilerTests(unittest.TestCase):
         self.assertTrue(desired["Comfy Control"]["login"])
         self.assertFalse(desired["CLIProxyAPI"]["login"])
 
-    def test_discovery_recognises_data_from_extract_owner(self):
-        resources = [
-            {
-                "kind": "ExternalSecret",
-                "metadata": {
-                    "annotations": {
-                        "onepassword.excloo.dev/defaults": '{"widget-key":""}',
-                        "onepassword.excloo.dev/item": "Homepage",
-                    },
-                    "name": "homepage",
-                    "namespace": "homepage",
+    def test_secret_settings_apply_to_its_only_item(self):
+        secret = {
+            "kind": "ExternalSecret",
+            "metadata": {
+                "annotations": {
+                    "onepassword.excloo.dev/generate-fields": "cookie-secret"
                 },
-                "spec": {
-                    "dataFrom": [{"extract": {"key": "Homepage"}}],
-                    "secretStoreRef": {"name": "onepassword"},
-                },
-            }
-        ]
-        desired = discover(secrets=resources)
-        self.assertEqual(set(desired), {"Homepage"})
-        self.assertEqual(desired["Homepage"]["defaults"], {"widget-key": ""})
-        self.assertTrue(desired["Homepage"]["extracted"])
-        self.assertFalse(desired["Homepage"]["login"])
+                "name": "app",
+                "namespace": "app",
+            },
+            "spec": {
+                "data": [{"remoteRef": {"key": "App", "property": "cookie-secret"}}],
+                "secretStoreRef": {"name": "onepassword"},
+            },
+        }
+        self.assertEqual(
+            discover(secrets=[secret])["App"]["generate"], {"cookie-secret"}
+        )
+        secret["spec"]["data"].append(
+            {"remoteRef": {"key": "Shared", "property": "token"}}
+        )
+        with self.assertRaisesRegex(RuntimeError, "app/app match no single item"):
+            discover(secrets=[secret])
 
     def test_discovery_seeds_only_annotated_routes_and_ignores_dashboard_settings(self):
         route = {
