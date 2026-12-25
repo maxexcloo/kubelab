@@ -96,8 +96,8 @@ spec:
               capabilities:
                 drop:
                   - ALL
-          # Joins the tailnet as tag:monitoring so only this pod reaches the targets
-          # Gatus monitors; kernel mode because Homepage's HTTP agents ignore proxies.
+          # Joins the tailnet as tag:cluster-monitoring so only this pod reaches the targets
+          # Gatus monitors and the cluster API server; kernel mode because Homepage's HTTP agents ignore proxies.
           tailscale:
             restartPolicy: Always
             env:
@@ -109,7 +109,7 @@ spec:
               # Peers that pick the pod address reach it through Cilium's tunnel, which
               # fragments and drops full-size Tailscale packets.
               TS_DEBUG_OMIT_LOCAL_ADDRS: "true"
-              TS_EXTRA_ARGS: --advertise-tags=tag:monitoring --netfilter-mode=off
+              TS_EXTRA_ARGS: --advertise-tags=tag:cluster-monitoring --netfilter-mode=off
               TS_HOSTNAME: homepage-${cluster_name}
               TS_KUBE_SECRET: ""
               TS_USERSPACE: "false"
