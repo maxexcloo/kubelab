@@ -94,6 +94,31 @@ spec:
               requests:
                 cpu: 50m
                 memory: 128Mi
+          microbenchmark:
+            command:
+              - python3
+              - /etc/bench/bench.py
+            env:
+              PORT: "8790"
+              SUITE: microbenchmark
+            image:
+              repository: ghcr.io/maxexcloo/microbenchmark
+              tag: sha-1265bb88e720b05d5eaad0ae6042915f7623c69d
+            probes:
+              liveness: &microbenchmarkHealth
+                enabled: true
+                path: /healthz
+                port: 8790
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+              readiness: *microbenchmarkHealth
+            resources:
+              limits:
+                memory: 4Gi
+              requests:
+                cpu: 50m
+                memory: 128Mi
           qualitybench:
             command:
               - python3
@@ -156,6 +181,7 @@ spec:
             betterbench: &bench
               - path: /etc/bench
                 readOnly: true
+            microbenchmark: *bench
             qualitybench: *bench
       configuration:
         identifier: config
@@ -263,6 +289,7 @@ spec:
       # The sidecars in this pod.
       benchmarks:
         betterbench: http://127.0.0.1:8788
+        microbenchmark: http://127.0.0.1:8790
         qualitybench: http://127.0.0.1:8789
       data-dir: /data
       plugins:
