@@ -246,7 +246,8 @@ spec:
           http:
             port: 8787
     # Studio's settings (config/studio.example.yaml in maxexcloo/studio). Secrets come from the
-    # studio Secret by the environment variable named here (external-secrets.yaml).
+    # studio Secret by the environment variable named here (external-secrets.yaml). Everything
+    # else, such as which plugins are on and service addresses, is set in Administration.
     studio:
       auth:
         admin-group: administrators
@@ -267,7 +268,6 @@ spec:
       plugins:
         civitai:
           api-key-env: CIVITAI_API_TOKEN
-          enabled: true
         cloud:
           api-key-env: STUDIO_CLOUD_API_KEY
           # Bifrost serves the cloud/ chat models with Studio's virtual key (external-secrets.yaml).
@@ -276,27 +276,18 @@ spec:
             # The proxy in front of Bifrost adds the setup token /metrics needs.
             metrics-url: http://bifrost-oauth2-proxy.bifrost.svc.cluster.local:4180/metrics
             url: http://bifrost.bifrost.svc.cluster.local:8080
-          enabled: true
           # Grok's weekly credits, read through CLIProxyAPI's management API; past 80%, Studio's
           # own cloud work (Dream, chats, MCP) runs on the fallback models until the week resets.
           grok-usage:
             management-key-env: STUDIO_CLIPROXY_MANAGEMENT_KEY
             url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
-          url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
         mcp:
-          enabled: true
           signing-key-env: STUDIO_MCP_SIGNING_KEY
-        # Lists Reddit, shows comments, imports and opens Reddit links through Redlib (apps/base/redlib).
-        reddit:
-          enabled: true
-          redlib-link-url: https://reddit.${public_domain}
-          redlib-url: http://redlib.redlib.svc.cluster.local:8080
         # Signs share links so owners can copy them again.
         shares:
           signing-key-env: STUDIO_SHARE_SIGNING_KEY
       radiance:
         api-key-env: RADIANCE_API_KEY
-        url: http://radiance.radiance.svc.cluster.local:8000
       server:
         host: 0.0.0.0
         port: 8787
