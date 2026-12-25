@@ -119,6 +119,20 @@ spec:
             image:
               repository: docker.io/tailscale/tailscale
               tag: v1.106.6
+            probes:
+              startup:
+                custom: true
+                enabled: true
+                spec:
+                  failureThreshold: 60
+                  periodSeconds: 2
+                  timeoutSeconds: 5
+                  exec:
+                    command:
+                      - tailscale
+                      - --socket=/tmp/tailscaled.sock
+                      - status
+                      - --peers=false
             resources:
               limits:
                 memory: 128Mi
