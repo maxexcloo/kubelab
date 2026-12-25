@@ -35,9 +35,9 @@ spec:
       private:
         annotations:
           gethomepage.dev/href: https://syncthing-venus.${cluster_name}.excloo.dev
-          gethomepage.dev/name: &title Syncthing (${cluster_name}-venus)
+          gethomepage.dev/name: Syncthing (${cluster_name}-venus)
           gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_SYNCTHING_VENUS_API_KEY}}" }}'
           gethomepage.dev/widget.url: https://syncthing-venus.${cluster_name}.excloo.dev
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: Syncthing (Venus)
         hostnames:
           - syncthing-venus.${cluster_name}.excloo.dev

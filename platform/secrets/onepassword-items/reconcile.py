@@ -12,6 +12,13 @@ ANNOTATION_PREFIX = "onepassword.excloo.dev/"
 KUBERNETES_HOST = "https://kubernetes.default.svc"
 KUBERNETES_SERVICE_ACCOUNT = "/var/run/secrets/kubernetes.io/serviceaccount"
 SECRET_WORDS = {"key", "password", "secret", "token"}
+# Sections by the first word of a field's label; anything else is Application.
+SECTIONS = {
+    "database": "Database",
+    "oidc": "Authentication",
+    "provider": "Providers",
+    "virtual": "Virtual Keys",
+}
 
 
 def request(url, *, token, body=None, context=None, method="GET"):
@@ -97,7 +104,6 @@ def new_item():
         "concealed": set(),
         "constants": {},
         "defaults": {},
-        "extracted": False,
         "fields": set(),
         "formats": {},
         "generate": set(),
@@ -191,11 +197,6 @@ def discover_items():
         else:
             remotes = [data["remoteRef"] for data in spec.get("data", [])]
             references = [(remote["key"], remote.get("property")) for remote in remotes]
-            for data in spec.get("dataFrom", []):
-                title = data.get("extract", {}).get("key")
-                if title:
-                    desired.setdefault(title, new_item())["extracted"] = True
-                    references.append((title, None))
         titles = {title for title, _ in references}
         owning_items = titles & namespace_items.get(namespace, set())
         owner_title = values.get(f"{ANNOTATION_PREFIX}item")
@@ -203,8 +204,15 @@ def discover_items():
             raise RuntimeError(
                 "1Password secret owner must be one of its item references"
             )
-        if not owner_title and len(owning_items) == 1:
-            owner_title = next(iter(owning_items))
+        if not owner_title:
+            candidates = owning_items or titles
+            if len(candidates) == 1:
+                owner_title = next(iter(candidates))
+        if not owner_title and any(key.startswith(ANNOTATION_PREFIX) for key in values):
+            raise RuntimeError(
+                f"1Password settings on {namespace}/{resource['metadata']['name']} "
+                "match no single item"
+            )
         for title, field in references:
             item = desired.setdefault(title, new_item())
             if field:
@@ -311,22 +319,25 @@ def reconcile_urls(item, desired, *, allow_removal):
     item["urls"] = reconciled
 
 
-# Fields sharing a first word, such as provider or virtual, are siblings.
-def place_fields(fields):
-    sections = {}
-    for field in fields:
-        if field.get("section"):
-            siblings = sections.setdefault(field_label(field).split("-")[0], {})
-            siblings[field["section"]["id"]] = field["section"]
-    for field in fields:
-        siblings = sections.get(field_label(field).split("-")[0], {})
+def place_fields(item):
+    for field in item["fields"]:
+        label = field_label(field)
         if (
-            not field.get("section")
-            and not field.get("purpose")
-            and field.get("id") != "notesPlain"
-            and len(siblings) == 1
+            field.get("section")
+            or field.get("purpose")
+            or field.get("id") == "notesPlain"
+            or label in {"password", "username"}
         ):
-            field["section"] = dict(*siblings.values())
+            continue
+        name = SECTIONS.get(label.split("-")[0], "Application")
+        sections = item["sections"] = item.get("sections") or []
+        section = next(
+            (entry for entry in sections if entry.get("label") == name), None
+        )
+        if section is None:
+            section = {"id": name.lower().replace(" ", "-"), "label": name}
+            sections.append(section)
+        field["section"] = dict(section)
 
 
 def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
@@ -343,8 +354,7 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
     current.setdefault("vault", {"id": vault_id})
     reconcile_urls(current, desired["urls"], allow_removal=allow_removal)
     fields = current.setdefault("fields", [])
-    # Extracted items publish every field, so none of their fields is unreferenced.
-    if allow_removal and not desired["extracted"]:
+    if allow_removal:
         # Unreferenced credentials go once every consumer is current; sign-in
         # details, notes and specialised fields, such as one-time passwords, remain.
         fields[:] = [
@@ -401,7 +411,7 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
                 field["purpose"] = label.upper()
             else:
                 field.pop("purpose", None)
-    place_fields(fields)
+    place_fields(current)
     return current
 
 
@@ -458,7 +468,8 @@ def main():
             print(f"{title} {prefix}created")
             continue
         current = connect(f"/vaults/{vault_id}/items/{ids[title]}")
-        if "Homelab" in current.get("tags", []):
+        # Homelab owns its items' fields, except on items Kubelab publishes into.
+        if "Homelab" in current.get("tags", []) and not configuration["pushed"]:
             continue
         expected_category = "LOGIN" if configuration["login"] else "SERVER"
         category = current.get("category")

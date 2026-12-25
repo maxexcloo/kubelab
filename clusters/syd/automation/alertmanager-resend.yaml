@@ -4,4 +4,4 @@ metadata:
   name: alertmanager-resend
   namespace: observability
 spec:
-  item: Kubelab Alertmanager
+  item: Alertmanager
