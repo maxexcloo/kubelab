@@ -86,7 +86,7 @@ spec:
       enabled: true
       image:
         repository: docker.io/redis
-        tag: 7.2.14-alpine
+        tag: 7.4.12-alpine
       persistence:
         enabled: true
         storageClass: local-path

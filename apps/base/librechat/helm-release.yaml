@@ -112,7 +112,7 @@ spec:
       fullnameOverride: meilisearch
       image:
         # renovate: datasource=docker depName=docker.io/getmeili/meilisearch
-        tag: v1.55.0
+        tag: v1.60.2
       # The subchart exposes probe periods and startup failures, but no timeouts.
       livenessProbe:
         periodSeconds: 10
