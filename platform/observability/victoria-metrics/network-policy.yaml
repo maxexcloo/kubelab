@@ -81,6 +81,8 @@ spec:
       ports:
         - port: 8429
           protocol: TCP
+        - port: 8435
+          protocol: TCP
   podSelector:
     matchLabels:
       app.kubernetes.io/name: vmagent
@@ -100,6 +102,8 @@ spec:
               app.kubernetes.io/name: vmagent
       ports:
         - port: 8080
+          protocol: TCP
+        - port: 8435
           protocol: TCP
   podSelector:
     matchLabels:
@@ -152,6 +156,13 @@ spec:
               app: notification-controller
       ports:
         - port: 9093
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vmagent
+      ports:
+        - port: 8435
           protocol: TCP
     - from:
         - podSelector:
