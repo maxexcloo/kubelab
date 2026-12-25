@@ -259,6 +259,7 @@ spec:
       # fleet file, with the key they share.
       agent:
         api-key-env: STUDIO_AGENT_KEY
+        url: http://radiance-agent.radiance.svc.cluster.local:8790
       # The sidecars in this pod.
       benchmarks:
         betterbench: http://127.0.0.1:8788
