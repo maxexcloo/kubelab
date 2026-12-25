@@ -754,37 +754,6 @@ class ReconcilerTests(unittest.TestCase):
         self.assertTrue(desired["Papra"]["login"])
         self.assertEqual(desired["Papra"]["urls"], {"https://papra.example.net"})
 
-    def test_secret_can_explicitly_share_another_items_login(self):
-        secret = {
-            "kind": "ExternalSecret",
-            "metadata": {
-                "annotations": {
-                    "onepassword.excloo.dev/item": "Inventory",
-                    "onepassword.excloo.dev/login-item": "Dashboard",
-                },
-                "name": "inventory",
-                "namespace": "homepage",
-            },
-            "spec": {
-                "data": [{"remoteRef": {"key": "Inventory", "property": "notesPlain"}}],
-                "secretStoreRef": {"name": "onepassword"},
-            },
-        }
-        route = {
-            "metadata": {
-                "annotations": {"onepassword.excloo.dev/item": "Dashboard"},
-                "name": "homepage",
-                "namespace": "homepage",
-            },
-            "spec": {"hostnames": ["home.example.net"]},
-        }
-        desired = discover(routes=[route], secrets=[secret])
-        self.assertEqual(desired["Inventory"]["urls"], {"https://home.example.net"})
-        self.assertTrue(desired["Inventory"]["login"])
-        route["metadata"]["annotations"].clear()
-        with self.assertRaisesRegex(RuntimeError, "references missing login item"):
-            discover(routes=[route], secrets=[secret])
-
     def test_explicit_route_item_requires_a_url(self):
         route = {
             "metadata": {

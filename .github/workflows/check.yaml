@@ -29,9 +29,13 @@ jobs:
       - if: github.head_ref == 'studio-release'
         id: studio
         name: Compare Studio Release
+        shell: bash
         run: |
-          lines=$(git diff --unified=0 HEAD^1 HEAD | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) ')
-          if ! grep -qvE '^[-+] +tag: [0-9]{4}(\.[0-9]+){3}$' <<< "$lines"; then
+          files=$(git diff --name-only HEAD^1 HEAD)
+          lines=$(git diff --unified=0 HEAD^1 HEAD | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) ' || true)
+          if [[ -n "$files" && -n "$lines" ]] &&
+            ! grep -qvE '^apps/base/(radiance|studio)/helm-release\.yaml$' <<< "$files" &&
+            ! grep -qvE '^[-+] +tag: [0-9]{4}(\.[0-9]+){3}$' <<< "$lines"; then
             echo "tags_only=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.studio.outputs.tags_only != 'true'

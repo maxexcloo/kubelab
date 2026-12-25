@@ -772,6 +772,7 @@ def watch(source_dir, output_dir, publish_dir):
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
 
+    ready = False
     while not stop:
         try:
             render_dashboard(source_dir, output_dir, publish_dir)
@@ -786,8 +787,9 @@ def watch(source_dir, output_dir, publish_dir):
                 file=sys.stderr,
             )
         else:
+            ready = True
             revalidate(revalidate_url)
-        deadline = time.monotonic() + 300
+        deadline = time.monotonic() + (300 if ready else 5)
         while not stop and time.monotonic() < deadline:
             time.sleep(1)
 

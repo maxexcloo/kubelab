@@ -35,6 +35,7 @@ spec:
               kubernetes.io/metadata.name: studio
           podSelector:
             matchLabels:
+              app.kubernetes.io/controller: studio
               app.kubernetes.io/name: studio
         - namespaceSelector:
             matchLabels:
@@ -73,6 +74,7 @@ spec:
               kubernetes.io/metadata.name: studio
           podSelector:
             matchLabels:
+              app.kubernetes.io/controller: studio
               app.kubernetes.io/name: studio
       ports:
         - port: 4180

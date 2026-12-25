@@ -25,6 +25,73 @@ spec:
         - port: 8787
   podSelector:
     matchLabels:
+      app.kubernetes.io/controller: studio
       app.kubernetes.io/name: studio
   policyTypes:
     - Ingress
+---
+# Benchmark runners execute model-generated code; admit only Studio and reach only Radiance, DNS and public HTTPS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: studio-benchmarks
+spec:
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: TCP
+        - port: 53
+          protocol: UDP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: radiance
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: radiance
+              app.kubernetes.io/name: radiance
+      ports:
+        - port: 8000
+          protocol: TCP
+    # QualityBench downloads task datasets over HTTPS on first run.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+        - ipBlock:
+            cidr: ::/0
+            except:
+              - fc00::/7
+              - fe80::/10
+      ports:
+        - port: 443
+          protocol: TCP
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: studio
+              app.kubernetes.io/name: studio
+      ports:
+        - port: 8788
+        - port: 8789
+        - port: 8790
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: benchmarks
+      app.kubernetes.io/name: studio
+  policyTypes:
+    - Ingress
+    - Egress

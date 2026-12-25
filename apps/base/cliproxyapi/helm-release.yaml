@@ -77,7 +77,7 @@ spec:
         parentRefs:
           - name: private
             namespace: networking
-        # API clients supply their own keys. The proxy injects the management key for browser sessions.
+        # Only in-cluster services call the API; browser sessions go through oauth2-proxy.
         rules:
           - backendRefs:
               - identifier: main
@@ -86,23 +86,6 @@ spec:
               - path:
                   type: Exact
                   value: /healthz
-              - path:
-                  type: PathPrefix
-                  value: /openai/v1
-              - path:
-                  type: PathPrefix
-                  value: /v1
-              - path:
-                  type: PathPrefix
-                  value: /v1beta
-              - method: GET
-                path:
-                  type: Exact
-                  value: /v0/management/auth-files
-              - method: POST
-                path:
-                  type: Exact
-                  value: /v0/management/api-call
           - backendRefs:
               - identifier: main
                 port: 4180
