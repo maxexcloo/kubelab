@@ -859,6 +859,7 @@ spec:
           - id: sandbox
             name: Sandbox
             value: env.VIRTUAL_KEY_SANDBOX
+            mcp_configs: [*mcp-firecrawl, *mcp-tavily]
             provider_configs: *agent-providers
           - id: studio
             name: Studio
