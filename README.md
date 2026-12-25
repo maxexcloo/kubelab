@@ -54,7 +54,8 @@ application upgrades don't need it.
 
 ## Updates & Recovery
 
-Restore PostgreSQL through the CloudNativePG Barman plugin, and app state through
+Restore PostgreSQL through the CloudNativePG Barman plugin, app state on Saturn
+from ZFS snapshots of its local-path dataset, and app state on other nodes through
 Restic, into fresh volumes before switching the workload over. If Saturn is
 unavailable, recover the S3 backup dataset and any app datasets the workload
 needs from Pluto's ZFS replicas. Saturn's replication excludes the AI, games
