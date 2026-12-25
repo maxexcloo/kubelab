@@ -9,13 +9,17 @@ spec:
         data:
           studio.yaml: "{{ toYaml .Values.studio }}"
     controllers:
-      main:
-        # kubectl exec and logs reach Studio, not the sidecars listed before it.
-        pod:
-          annotations:
-            kubectl.kubernetes.io/default-container: studio
+      # Code-executing benchmarks run in their own pod, without Studio's network identity or /tmp.
+      benchmarks:
+        strategy: Recreate
+        defaultContainerOptions:
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
         containers:
-          # Studio runs each benchmark through a sidecar (bench.py).
           betterbench:
             command:
               - python3
@@ -42,6 +46,84 @@ spec:
               requests:
                 cpu: 20m
                 memory: 128Mi
+          microbenchmark:
+            command:
+              - python3
+              - /etc/bench/bench.py
+            env:
+              PORT: "8790"
+              SUITE: microbenchmark
+            image:
+              repository: ghcr.io/maxexcloo/microbenchmark
+              # Upstream publishes no version tags; Renovate follows latest by digest.
+              tag: latest@sha256:2773e18e6938cbb66a0168c92fe4f4dd62c997e70a31554422ccbfff72e244c1
+            probes:
+              liveness: &microbenchmarkHealth
+                enabled: true
+                path: /healthz
+                port: 8790
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+              readiness: *microbenchmarkHealth
+            resources:
+              limits:
+                memory: 4Gi
+              requests:
+                cpu: 50m
+                memory: 128Mi
+          qualitybench:
+            command:
+              - python3
+              - /etc/bench/bench.py
+            env:
+              HOME: /data/qualitybench
+              PORT: "8789"
+              QUALITYBENCH_HOME: /data/qualitybench
+              SUITE: qualitybench
+              XDG_CACHE_HOME: /data/qualitybench/cache
+            image:
+              repository: ghcr.io/maxexcloo/qualitybench
+              tag: v0.5.0-448
+            probes:
+              liveness: &qualitybenchHealth
+                enabled: true
+                path: /healthz
+                port: 8789
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+              readiness: *qualitybenchHealth
+            resources:
+              limits:
+                memory: 4Gi
+              requests:
+                cpu: 50m
+                memory: 256Mi
+        initContainers:
+          # kubelet would create the runners' subPath as root.
+          benchmarks:
+            command:
+              - mkdir
+              - -p
+              - /data/benchmarks/betterbench
+              - /data/benchmarks/qualitybench
+            image:
+              repository: ghcr.io/maxexcloo/betterbench
+              tag: v26.12.2.2-441
+      main:
+        pod:
+          # kubectl exec and logs reach Studio, not the ctrld sidecar listed before it.
+          annotations:
+            kubectl.kubernetes.io/default-container: studio
+          # ctrld answers first and sends all but Civitai's names to kube-dns (Homelab's service
+          # subnet), listed after it as the fallback.
+          dnsPolicy: None
+          dnsConfig:
+            nameservers:
+              - 127.0.0.1
+              - ${dns_service_ip}
+        containers:
           # Civitai refuses the cluster's egress (HTTP 451); ctrld resolves only Civitai's names
           # through Studio's Control D profile, which proxies them (apps/components/civitai-dns).
           ctrld:
@@ -94,78 +176,7 @@ spec:
               requests:
                 cpu: 50m
                 memory: 128Mi
-          microbenchmark:
-            command:
-              - python3
-              - /etc/bench/bench.py
-            env:
-              PORT: "8790"
-              SUITE: microbenchmark
-            image:
-              repository: ghcr.io/maxexcloo/microbenchmark
-              tag: sha-1265bb88e720b05d5eaad0ae6042915f7623c69d
-            probes:
-              liveness: &microbenchmarkHealth
-                enabled: true
-                path: /healthz
-                port: 8790
-                type: HTTP
-                spec:
-                  timeoutSeconds: 5
-              readiness: *microbenchmarkHealth
-            resources:
-              limits:
-                memory: 4Gi
-              requests:
-                cpu: 50m
-                memory: 128Mi
-          qualitybench:
-            command:
-              - python3
-              - /etc/bench/bench.py
-            env:
-              HOME: /data/qualitybench
-              PORT: "8789"
-              QUALITYBENCH_HOME: /data/qualitybench
-              SUITE: qualitybench
-              XDG_CACHE_HOME: /data/qualitybench/cache
-            image:
-              repository: ghcr.io/maxexcloo/qualitybench
-              tag: v0.5.0-448
-            probes:
-              liveness: &qualitybenchHealth
-                enabled: true
-                path: /healthz
-                port: 8789
-                type: HTTP
-                spec:
-                  timeoutSeconds: 5
-              readiness: *qualitybenchHealth
-            resources:
-              limits:
-                memory: 4Gi
-              requests:
-                cpu: 50m
-                memory: 256Mi
-        initContainers:
-          # kubelet would create the sidecars' subPath as root.
-          benchmarks:
-            command:
-              - mkdir
-              - -p
-              - /data/benchmarks/betterbench
-              - /data/benchmarks/qualitybench
-            image:
-              repository: ghcr.io/maxexcloo/betterbench
-              tag: v26.12.2.2-441
     defaultPodOptions:
-      # ctrld answers first and sends all but Civitai's names to kube-dns (Homelab's service
-      # subnet), listed after it as the fallback.
-      dnsPolicy: None
-      dnsConfig:
-        nameservers:
-          - 127.0.0.1
-          - ${dns_service_ip}
       # Studio drains jobs and event streams on SIGTERM; leave it room.
       terminationGracePeriodSeconds: 45
       securityContext:
@@ -177,7 +188,7 @@ spec:
         name: studio-bench
         type: configMap
         advancedMounts:
-          main:
+          benchmarks:
             betterbench: &bench
               - path: /etc/bench
                 readOnly: true
@@ -209,15 +220,18 @@ spec:
         existingClaim: retained-data
         type: persistentVolumeClaim
         advancedMounts:
-          main:
+          benchmarks:
             benchmarks:
               - path: /data
             betterbench: &benchmarks
               - path: /data
                 subPath: benchmarks
+            qualitybench: *benchmarks
+          main:
             main:
               - path: /data
-            qualitybench: *benchmarks
+      temporary:
+        sizeLimit: 2Gi
     route:
       private:
         hostnames:
@@ -267,6 +281,15 @@ spec:
                     - name: Strict-Transport-Security
                       value: max-age=31536000
     service:
+      benchmarks:
+        controller: benchmarks
+        ports:
+          betterbench:
+            port: 8788
+          microbenchmark:
+            port: 8790
+          qualitybench:
+            port: 8789
       main:
         ports:
           http:
@@ -286,11 +309,11 @@ spec:
       agent:
         api-key-env: STUDIO_AGENT_KEY
         url: http://radiance-agent.radiance.svc.cluster.local:8790
-      # The sidecars in this pod.
+      # Isolated benchmark runners in the studio-benchmarks pod.
       benchmarks:
-        betterbench: http://127.0.0.1:8788
-        microbenchmark: http://127.0.0.1:8790
-        qualitybench: http://127.0.0.1:8789
+        betterbench: http://studio-benchmarks.studio.svc.cluster.local:8788
+        microbenchmark: http://studio-benchmarks.studio.svc.cluster.local:8790
+        qualitybench: http://studio-benchmarks.studio.svc.cluster.local:8789
       data-dir: /data
       plugins:
         civitai:
