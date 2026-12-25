@@ -73,9 +73,11 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://atvloadly.${cluster_name}.excloo.dev
           gethomepage.dev/icon: si-appletv-#ffffff
-          gethomepage.dev/name: ATVLoadly
+          gethomepage.dev/name: &title ATVLoadly
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /ping
+          onepassword.excloo.dev/category: SERVER
+          onepassword.excloo.dev/item: *title
         hostnames:
           - atvloadly.${cluster_name}.excloo.dev
         labels:

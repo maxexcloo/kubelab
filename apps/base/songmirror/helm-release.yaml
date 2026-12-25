@@ -73,6 +73,7 @@ spec:
           gethomepage.dev/name: &title SongMirror
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /ping
+          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - songmirror.${public_domain}

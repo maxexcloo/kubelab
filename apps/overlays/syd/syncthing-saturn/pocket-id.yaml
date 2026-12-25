@@ -12,4 +12,4 @@ spec:
     name: Syncthing (${cluster_name}-saturn)
     notes: File Synchronisation
     pkceEnabled: true
-  item: Syncthing (${cluster_name}-saturn)
+  item: Syncthing (Saturn)

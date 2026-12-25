@@ -58,9 +58,9 @@ spec:
       private:
         annotations:
           gethomepage.dev/href: https://syncthing-saturn.${cluster_name}.excloo.dev
-          gethomepage.dev/name: &title Syncthing (${cluster_name}-saturn)
+          gethomepage.dev/name: Syncthing (${cluster_name}-saturn)
           gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_SYNCTHING_SATURN_API_KEY}}" }}'
           gethomepage.dev/widget.url: https://syncthing-saturn.${cluster_name}.excloo.dev
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: Syncthing (Saturn)
         hostnames:
           - syncthing-saturn.${cluster_name}.excloo.dev

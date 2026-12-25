@@ -12,6 +12,7 @@ metadata:
     gethomepage.dev/name: &title Sure
     monitoring.excloo.dev/enabled: "true"
     monitoring.excloo.dev/path: /up
+    onepassword.excloo.dev/category: SERVER
     onepassword.excloo.dev/item: *title
   labels:
     app.kubernetes.io/name: sure

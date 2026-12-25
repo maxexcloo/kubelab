@@ -249,6 +249,7 @@ spec:
           gethomepage.dev/icon: https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg
           gethomepage.dev/name: &title Radiance
           monitoring.excloo.dev/path: /ping
+          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - radiance.${cluster_name}.excloo.dev
