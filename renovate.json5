@@ -55,7 +55,7 @@
       automerge: false,
       description: "Merge Radiance updates by hand in an idle fleet gap; a restart mid-generation fails it",
       groupName: "Radiance",
-      matchPackageNames: ["docker.io/stilldeadcode/radiance", "ghcr.io/maxexcloo/radiance-mx"],
+      matchPackageNames: ["ghcr.io/maxexcloo/radiance-mx"],
     },
     {
       automerge: false,

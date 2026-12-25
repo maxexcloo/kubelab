@@ -51,6 +51,7 @@ spec:
             value: --require /patches/admin-mcp.cjs --require /patches/local-context.cjs --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
         existingSecretName: librechat
     image:
+      # renovate: datasource=docker depName=registry.librechat.ai/librechat-ai/librechat
       tag: v0.8.9
     ingress:
       enabled: false
@@ -110,6 +111,7 @@ spec:
         MEILI_UPGRADE_DB: "true"
       fullnameOverride: meilisearch
       image:
+        # renovate: datasource=docker depName=docker.io/getmeili/meilisearch
         tag: v1.55.0
       # The subchart exposes probe periods and startup failures, but no timeouts.
       livenessProbe:

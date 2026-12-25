@@ -49,6 +49,7 @@ spec:
         type: image
         image:
           repository: docker.io/denoland/deno
+          # renovate: datasource=docker depName=docker.io/denoland/deno extractVersion=^bin-(?<version>.+)$
           tag: bin-2.9.8
         advancedMounts:
           main:
