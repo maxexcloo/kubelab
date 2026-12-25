@@ -26,6 +26,7 @@
       matchPackageNames: [
         "ghcr.io/maxexcloo/atvloadly",
         "ghcr.io/maxexcloo/betterbench",
+        "ghcr.io/maxexcloo/home-dashboard",
         "ghcr.io/maxexcloo/larapaper",
         "ghcr.io/maxexcloo/qualitybench",
         "ghcr.io/maxexcloo/trcc",

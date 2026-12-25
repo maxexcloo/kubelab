@@ -1,0 +1,67 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              TZ: ${time_zone}
+            image:
+              repository: ghcr.io/maxexcloo/home-dashboard
+              tag: 2026.12.25-4
+            probes:
+              liveness: &health
+                path: /version
+              readiness: *health
+              startup: *health
+            resources:
+              limits:
+                memory: 128Mi
+              requests:
+                cpu: 10m
+                memory: 32Mi
+    persistence:
+      configuration:
+        name: home-dashboard
+        type: secret
+        advancedMounts:
+          main:
+            main:
+              - path: /app/config.js
+                readOnly: true
+                subPath: config.js
+              - path: /app/secrets.js
+                readOnly: true
+                subPath: secrets.js
+    route:
+      private:
+        annotations:
+          gethomepage.dev/description: Home Assistant Wall Dashboard
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Applications
+          gethomepage.dev/href: https://home-dashboard.${cluster_name}.excloo.dev
+          gethomepage.dev/icon: sh-home-assistant
+          gethomepage.dev/name: &title Home Dashboard
+          monitoring.excloo.dev/enabled: "true"
+          onepassword.excloo.dev/category: SERVER
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - home-dashboard.${cluster_name}.excloo.dev
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+        rules:
+          - backendRefs:
+              - name: "{{ .Release.Name }}"
+                port: 8080
+    service:
+      main:
+        ports:
+          http:
+            port: 8080

@@ -12,6 +12,7 @@ resources:
   - ../../base/cliproxyapi
   - ../../base/home-assistant
   - ../../base/home-assistant-mcp
+  - ../../base/home-dashboard
   - ../../base/homepage
   - ../../base/immich
   - ../../base/immich-mcp
