@@ -84,9 +84,6 @@ spec:
                 port: 8317
             matches:
               - path:
-                  type: PathPrefix
-                  value: /backend-api/codex
-              - path:
                   type: Exact
                   value: /healthz
               - path:
