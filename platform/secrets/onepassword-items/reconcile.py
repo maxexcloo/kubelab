@@ -15,6 +15,7 @@ SECRET_WORDS = {"key", "password", "secret", "token"}
 # Sections by the first word of a field's label; anything else is Application.
 SECTIONS = {
     "database": "Database",
+    "oauth2": "Authentication",
     "oidc": "Authentication",
     "provider": "Providers",
     "virtual": "Virtual Keys",
