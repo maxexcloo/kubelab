@@ -15,11 +15,14 @@ metadata:
 spec:
   hostname: studio.${public_domain}
   name: "Studio: MCP"
-  # MCP takes a personal bearer token, and result links are signed. OAuth discovery reaches
-  # Studio's plain 404 rather than the login page.
-  # Studio's share links carry their own signed token.
+  # MCP takes a personal bearer token, and share pages carry their own signed token (along with
+  # the static assets shared chat pages load). OAuth discovery reaches Studio's plain 404 rather
+  # than the login page.
   paths:
     - .well-known/oauth-authorization-server
     - .well-known/oauth-protected-resource
     - api/shares
+    - assets
+    - icon.svg
     - mcp
+    - share
