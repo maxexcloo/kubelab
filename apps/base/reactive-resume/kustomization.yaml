@@ -17,12 +17,7 @@ components:
   - ../../components/database-colocation
   - ../../components/database-readiness
   - ../../../platform/backups/credentials
-  - ../../../platform/backups/files
 patches:
   - path: helm-release.yaml
     target:
       kind: HelmRelease
-  - path: backup.yaml
-    target:
-      kind: CronJob
-      name: state-backup
