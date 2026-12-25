@@ -45,9 +45,13 @@ spec:
                 type: Unconfined
           oauth2-proxy:
             env:
+              HOST_IP:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.hostIP
               OAUTH2_PROXY_REDIRECT_URL: https://atvloadly.${cluster_name}.excloo.dev/oauth2/callback
-              # Syncthing's proxy holds 4180 on the same host network.
-              SERVER_BIND_ADDRESS: 0.0.0.0:4181
+              # Bind only to the node's Tailscale address; Syncthing's proxy holds 4180 on the same host network.
+              SERVER_BIND_ADDRESS: $(HOST_IP):4181
               UPSTREAM_URI: http://127.0.0.1:5533
             probes:
               liveness: &proxy-health

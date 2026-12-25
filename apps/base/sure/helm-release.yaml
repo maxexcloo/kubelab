@@ -8,6 +8,7 @@ spec:
   chart:
     spec:
       chart: sure
+      interval: 24h
       sourceRef:
         kind: HelmRepository
         name: sure
@@ -36,7 +37,7 @@ spec:
         AUTH_LOCAL_LOGIN_ENABLED: "false"
         DB_HOST: sure-database-rw
         MCP_USER_EMAIL: ${owner_email}
-        OIDC_BUTTON_LABEL: Sign In With Pocket ID
+        OIDC_BUTTON_LABEL: Excloo ID
         OIDC_ISSUER: https://${identity_host}
         OIDC_REDIRECT_URI: https://budget.${public_domain}/auth/openid_connect/callback
         OPENAI_MODEL: cloud/auto
@@ -84,6 +85,7 @@ spec:
     redisSimple:
       enabled: true
       image:
+        repository: docker.io/redis
         tag: 7.2.14-alpine
       persistence:
         enabled: true
@@ -106,6 +108,9 @@ spec:
       resources: &resources
         limits:
           memory: 1Gi
+        requests:
+          cpu: 50m
+          memory: 256Mi
     worker:
       affinity: *databaseAffinity
       extraVolumeMounts: *storageMounts
