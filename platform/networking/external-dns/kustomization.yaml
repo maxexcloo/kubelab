@@ -4,6 +4,7 @@ resources:
   - external-secrets.yaml
   - helm-release.yaml
   - namespace.yaml
+  - network-policy.yaml
   - vm-service-scrape.yaml
 components:
   - ../../components/external-dns
