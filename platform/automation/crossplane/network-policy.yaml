@@ -1,0 +1,63 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: crossplane-system
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crossplane-webhooks
+  namespace: crossplane-system
+spec:
+  endpointSelector:
+    matchLabels:
+      app: crossplane
+  ingress:
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crossplane-provider-http
+  namespace: crossplane-system
+spec:
+  endpointSelector:
+    matchLabels:
+      pkg.crossplane.io/provider: crossplane-contrib-provider-http
+  ingress:
+    - fromEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: crossplane-functions
+  namespace: crossplane-system
+spec:
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: crossplane
+      ports:
+        - port: 9443
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      pkg.crossplane.io/function: crossplane-contrib-function-patch-and-transform
+  policyTypes:
+    - Ingress

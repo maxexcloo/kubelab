@@ -381,6 +381,7 @@ class ReconcilerTests(unittest.TestCase):
                 {"id": "c", "label": "app-one", "section": {"id": "custom"}},
                 {"id": "d", "label": "cookie-secret"},
                 {"id": "e", "label": "oidc-client-id"},
+                {"id": "f", "label": "oauth2-proxy-cookie-secret"},
                 {"id": "notesPlain", "label": "notesPlain"},
                 {"id": "username", "label": "username", "value": "keep"},
             ],
@@ -396,9 +397,10 @@ class ReconcilerTests(unittest.TestCase):
         application = {"id": "application", "label": "Application"}
         self.assertEqual(fields["app-two"]["section"], application)
         self.assertEqual(fields["cookie-secret"]["section"], application)
+        authentication = {"id": "authentication", "label": "Authentication"}
+        self.assertEqual(fields["oidc-client-id"]["section"], authentication)
         self.assertEqual(
-            fields["oidc-client-id"]["section"],
-            {"id": "authentication", "label": "Authentication"},
+            fields["oauth2-proxy-cookie-secret"]["section"], authentication
         )
         self.assertNotIn("section", fields["notesPlain"])
         self.assertNotIn("section", fields["username"])
