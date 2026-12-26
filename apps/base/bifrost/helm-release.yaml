@@ -915,7 +915,7 @@ spec:
             isCodeModeClient: true
             authType: none
             httpConfig:
-              url: http://home-assistant-mcp.home-assistant-mcp.svc.cluster.local:8086/mcp
+              url: env.HOME_ASSISTANT_MCP_URL
             connectionType: http
             endpointSlug: home-assistant
             toolsToExecute: ["*"]
