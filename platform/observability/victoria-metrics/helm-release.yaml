@@ -139,6 +139,32 @@ spec:
                 expr: sum by (cluster) (increase(alertmanager_notifications_failed_total{integration="pushover"}[30m])) > 1
                 annotations:
                   summary: Pushover is not delivering alerts, so check Alertmanager for any that were missed
+      radiance:
+        groups:
+          # Turnstone Cluster's names (https://github.com/geerlingguy/turnstone-cluster), read from
+          # Radiance's own metrics.
+          - name: radiance
+            rules:
+              - record: llm:decode:tokens_per_second
+                expr: sum by (cluster) (radiance:decode_tokens_per_second)
+              - record: llm:kv_cache_used:percent
+                expr: 100 * max by (cluster) (vllm:kv_cache_usage_perc)
+              - record: llm:prefill:tokens_per_second
+                expr: sum by (cluster) (radiance:prefill_tokens_per_second)
+              - record: llm:requests_running
+                expr: sum by (cluster) (vllm:num_requests_running)
+              - record: llm:requests_waiting
+                expr: sum by (cluster) (vllm:num_requests_waiting)
+              - alert: RadianceModelLoadFailing
+                expr: sum by (cluster, model) (increase(radiance_fleet_load_failures_total[15m])) > 3
+                for: 15m
+                annotations:
+                  summary: Radiance keeps failing to load {{ $labels.model }}
+              - alert: RadianceRequestsStalled
+                expr: max by (cluster) (radiance:sched_oldest_wait_seconds) > 300
+                for: 5m
+                annotations:
+                  summary: A Radiance request has waited more than 5 minutes to start
       targets:
         groups:
           - name: targets
