@@ -18,7 +18,7 @@ spec:
               TZ: ${time_zone}
             image:
               repository: ghcr.io/maxexcloo/atvloadly
-              tag: v0.9.5-497
+              tag: v0.9.5-501
             # The kubelet shares the host network, so it probes loopback directly.
             probes:
               liveness: &health
