@@ -16,6 +16,7 @@ spec:
               UNIFI_MCP_PORT: "3000"
               UNIFI_NETWORK_HOST: ${unifi_host}
               UNIFI_NETWORK_VERIFY_SSL: "true"
+              UNIFI_POLICY_NETWORK_DELETE: "false"
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}"
