@@ -468,7 +468,8 @@ def comparable(item):
     result["fields"] = sorted(
         result.get("fields") or [], key=lambda field: field.get("id") == "notesPlain"
     )
-    result["sections"] = result.get("sections") or []
+    # Connect lists sections alphabetically; the order of their fields shows the real one.
+    result["sections"] = sorted(result.get("sections") or [], key=section_order)
     result["urls"] = result.get("urls") or []
     return result
 
