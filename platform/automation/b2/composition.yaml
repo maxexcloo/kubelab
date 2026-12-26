@@ -119,6 +119,8 @@ spec:
                     }
 
                     lifecycle {
+                      # The account credential can't read file lock settings, so they always look changed.
+                      ignore_changes  = [file_lock_configuration]
                       prevent_destroy = true
                     }
                   }

@@ -19,7 +19,6 @@ spec:
           template: |
             {{- $metadata := .observed.composite.resource.metadata }}
             {{- $spec := .observed.composite.resource.spec }}
-            {{- $outputs := dig "status" "atProvider" "outputs" dict (getComposedResource . "workspace" | default dict) }}
             apiVersion: opentofu.m.upbound.io/v1beta1
             kind: Workspace
             metadata:
@@ -40,50 +39,21 @@ spec:
                 module: |
                   variable "name" { type = string }
 
-                  data "http" "keys" {
-                    request_headers = { Authorization = format("Bearer %s", file("api-key")) }
-                    url             = "https://api.resend.com/api-keys"
-
-                    # Only a complete, successful list can establish that a key is absent.
-                    lifecycle {
-                      postcondition {
-                        condition     = self.status_code == 200 && try(jsondecode(self.response_body).has_more == false, false)
-                        error_message = "Resend did not list every API key."
-                      }
-                    }
-                  }
-
-                  import {
-                    for_each = toset([for key in jsondecode(data.http.keys.response_body).data : key.id if key.name == var.name])
-                    id       = each.key
-                    to       = resend_api_key.main
-                  }
-
+                  # Resend keys can't be adopted: importing one makes the provider replace it.
                   resource "resend_api_key" "main" {
                     name       = var.name
                     permission = "sending_access"
-
-                    # Resend doesn't return an adopted key's permission, and changing it would replace the key.
-                    lifecycle {
-                      ignore_changes = [permission]
-                    }
                   }
 
                   output "api-key" {
                     sensitive = true
                     value     = resend_api_key.main.token
                   }
-
-                  output "api_key_known" {
-                    value = nonsensitive(resend_api_key.main.token != null)
-                  }
               providerConfigRef:
                 kind: ClusterProviderConfig
                 name: resend
               writeConnectionSecretToRef:
                 name: {{ $metadata.name }}-key
-            {{- /* An adopted credential can't be read back; 1Password keeps the value it already has. */}}
-            {{- if $outputs.api_key_known }}
             ---
             apiVersion: external-secrets.io/v1alpha1
             kind: PushSecret
@@ -110,7 +80,6 @@ spec:
               selector:
                 secret:
                   name: {{ $metadata.name }}-key
-            {{- end }}
     - step: ready
       functionRef:
         name: crossplane-contrib-function-auto-ready
