@@ -61,9 +61,6 @@ class HomepageDashboardFixture:
         self.addCleanup(self.temporary.cleanup)
         self.directory = Path(self.temporary.name)
         self.output = self.directory / "output"
-        self.published = self.directory / "published"
-        self.remote = self.directory / "remote"
-        self.remote.mkdir()
         self.placements = self.directory / "placements.json"
         self.placements.write_text("{}")
         self.queries = self.directory / "queries.jsonl"
@@ -134,10 +131,6 @@ class HomepageDashboardFixture:
     def write_routes(self, routes):
         self.routes.write_text(json.dumps({"items": routes}))
 
-    def serve_remote_routes(self, cluster, routes):
-        name = f"homepage.{cluster}.excloo.dev_dashboard_routes.json"
-        (self.remote / name).write_text(routes)
-
     def render(self, **environment):
         return subprocess.run(
             [
@@ -145,16 +138,12 @@ class HomepageDashboardFixture:
                 str(APP / "render_dashboard.py"),
                 str(APP),
                 str(self.output),
-                str(self.published),
             ],
             env=os.environ
             | {
                 "HOMELAB_DIRECTORY": str(HOMELAB),
                 "HOMELAB_INFRASTRUCTURE_FILE": str(INFRASTRUCTURE),
                 "HOMEPAGE_CLUSTER": "mbk",
-                "HOMEPAGE_REMOTE_ROUTES_URL": (
-                    f"{self.remote.as_uri()}/homepage.{{cluster}}.excloo.dev_dashboard_routes.json"
-                ),
                 "KUBERNETES_API_URL": self.api_url,
             }
             | environment,

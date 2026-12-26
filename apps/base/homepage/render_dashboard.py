@@ -20,9 +20,6 @@ ENDPOINT_RE = re.compile(
 )
 KUBERNETES_HOST = "https://kubernetes.default.svc.cluster.local"
 KUBERNETES_SERVICE_ACCOUNT = "/var/run/secrets/kubernetes.io/serviceaccount"
-REMOTE_ROUTES_URL_TEMPLATE = (
-    "https://homepage.{cluster}.excloo.dev/dashboard/routes.json"
-)
 
 
 def to_json(value):
@@ -341,17 +338,15 @@ def build_provider_widgets(inventory):
     return [{"Providers": cards}]
 
 
-def build_dashboard_services(routes, external_services, inventory, local_cluster):
+def build_dashboard_services(routes, external_services, inventory, cluster):
     """Combine Kubernetes routes and external services into tabbed Homepage groups."""
     machines = inventory.get("machines") or {}
     host_names = {
         m["location"]: m["name"] for m in machines.values() if m.get("type") is not None
     }
-    cluster_names = {r["cluster"] for r in routes}
 
     applications = []
     for route in routes:
-        cluster = route["cluster"]
         cluster_groups = route.get("clusterGroups") or []
         views = [(False, route["annotations"])] + [
             (True, {**route["annotations"], "gethomepage.dev/group": group})
@@ -366,27 +361,15 @@ def build_dashboard_services(routes, external_services, inventory, local_cluster
             raw.pop("enabled", None)
             raw.pop("instance", None)
             raw["tab"] = "Clusters" if cluster_view else "Home"
-            if cluster == local_cluster:
-                raw["app"] = (
-                    raw.get("app")
-                    or (route.get("labels") or {}).get("app.kubernetes.io/name")
-                    or route["name"]
-                )
-                raw["namespace"] = route["namespace"]
-                if raw.get("pod-selector") is not None:
-                    raw["podSelector"] = raw["pod-selector"]
-                raw.pop("siteMonitor", None)
-            else:
-                raw.pop("app", None)
-                raw.pop("showStats", None)
-                raw["siteMonitor"] = (
-                    raw.get("siteMonitor")
-                    or route["annotations"].get("monitoring.excloo.dev/url")
-                    or raw.get("href")
-                )
-                mon_path = route["annotations"].get("monitoring.excloo.dev/path")
-                if mon_path is not None:
-                    raw["siteMonitor"] = f"https://{route['hostnames'][0]}{mon_path}"
+            raw["app"] = (
+                raw.get("app")
+                or (route.get("labels") or {}).get("app.kubernetes.io/name")
+                or route["name"]
+            )
+            raw["namespace"] = route["namespace"]
+            if raw.get("pod-selector") is not None:
+                raw["podSelector"] = raw["pod-selector"]
+            raw.pop("siteMonitor", None)
             raw.pop("pod-selector", None)
             description = raw.get("description") or ""
             if not cluster_view:
@@ -448,7 +431,7 @@ def build_dashboard_services(routes, external_services, inventory, local_cluster
                     raw_location = " • ".join(desc_parts[1:])
                     tab = (
                         "Clusters"
-                        if group_name in cluster_names
+                        if group_name == cluster
                         else "Servers"
                         if group_name in host_names
                         else "Home"
@@ -588,7 +571,7 @@ def kubernetes_request(path):
         raise RuntimeError(f"GET {path} failed: {error.reason}") from error
 
 
-def fetch_local_routes(cluster):
+def fetch_routes(cluster):
     """Query enabled HTTPRoutes and resolve their live pod node placements."""
     items = kubernetes_request("/apis/gateway.networking.k8s.io/v1/httproutes").get(
         "items", []
@@ -599,14 +582,9 @@ def fetch_local_routes(cluster):
         anns = metadata.get("annotations") or {}
         if anns.get("gethomepage.dev/enabled") != "true":
             continue
-        filtered = {
-            k: v
-            for k, v in anns.items()
-            if k.startswith(("gethomepage.dev/", "monitoring.excloo.dev/"))
-        }
+        filtered = {k: v for k, v in anns.items() if k.startswith("gethomepage.dev/")}
         route = {
             "annotations": filtered,
-            "hostnames": (item.get("spec") or {}).get("hostnames") or [],
             "labels": metadata.get("labels") or {},
             "name": metadata["name"],
             "namespace": metadata["namespace"],
@@ -650,24 +628,6 @@ def fetch_local_routes(cluster):
     return routes
 
 
-def fetch_remote_routes(cluster):
-    """Fetch published routes from a peer cluster, returning None if unavailable."""
-    template = os.environ.get("HOMEPAGE_REMOTE_ROUTES_URL", REMOTE_ROUTES_URL_TEMPLATE)
-    url = template.format(cluster=cluster)
-    try:
-        with urllib.request.urlopen(url, timeout=10) as response:
-            data = json.loads(response.read().decode("utf-8"))
-        if isinstance(data, list) and data:
-            return data
-    except (OSError, ValueError, urllib.error.URLError):
-        pass
-    print(
-        f"Skipping cluster {cluster}: its Homepage routes are unavailable",
-        file=sys.stderr,
-    )
-    return None
-
-
 def publish_file(target_dir, filename, content_bytes):
     target = Path(target_dir) / filename
     if target.exists() and target.read_bytes() == content_bytes:
@@ -691,27 +651,19 @@ def require_env(name):
     return value
 
 
-def render_dashboard(source_dir, output_dir, publish_dir):
+def render_dashboard(source_dir, output_dir):
     homelab_dir = require_env("HOMELAB_DIRECTORY")
     cluster = require_env("HOMEPAGE_CLUSTER")
     infra_file = require_env("HOMELAB_INFRASTRUCTURE_FILE")
 
     inventory = json.loads((Path(homelab_dir) / "inventory.json").read_text("utf-8"))
     infra = json.loads(Path(infra_file).read_text("utf-8"))
-    local_routes = fetch_local_routes(cluster)
+    routes = fetch_routes(cluster)
 
-    all_routes = [{**copy.deepcopy(r), "cluster": cluster} for r in local_routes]
-    for peer in sorted(inventory.get("clusters") or {}):
-        if peer == cluster:
-            continue
-        remote = fetch_remote_routes(peer)
-        if remote is not None:
-            all_routes.extend({**r, "cluster": peer} for r in remote)
-
-    beszel_routes = [r for r in all_routes if r.get("namespace") == "beszel"]
+    beszel_routes = [r for r in routes if r.get("namespace") == "beszel"]
     external_services = build_machine_services(inventory, infra, beszel_routes)
     services = build_dashboard_services(
-        all_routes, external_services, inventory, cluster
+        routes, external_services, inventory, cluster
     ) + build_provider_widgets(inventory)
 
     source = Path(source_dir)
@@ -739,13 +691,9 @@ def render_dashboard(source_dir, output_dir, publish_dir):
         "services.yaml": to_json(services).encode("utf-8"),
         "settings.yaml": to_json(settings).encode("utf-8"),
     }
-    routes_json = (json.dumps(local_routes, ensure_ascii=False) + "\n").encode("utf-8")
 
     Path(output_dir).mkdir(parents=True, exist_ok=True)
-    Path(publish_dir).mkdir(parents=True, exist_ok=True)
-    # Homepage serves only public files present when it starts, so publish routes
-    # before settings (whose presence gates the startup probe).
-    publish_file(publish_dir, "routes.json", routes_json)
+    # Write settings last because its presence gates the startup probe.
     for filename, payload in staged_files.items():
         publish_file(output_dir, filename, payload)
 
@@ -761,7 +709,7 @@ def revalidate(url):
             time.sleep(1)
 
 
-def watch(source_dir, output_dir, publish_dir):
+def watch(source_dir, output_dir):
     revalidate_url = require_env("HOMEPAGE_REVALIDATE_URL")
     stop = False
 
@@ -775,7 +723,7 @@ def watch(source_dir, output_dir, publish_dir):
     ready = False
     while not stop:
         try:
-            render_dashboard(source_dir, output_dir, publish_dir)
+            render_dashboard(source_dir, output_dir)
         except (
             KeyError,
             OSError,
@@ -811,13 +759,13 @@ def main(argv):
         render_services_only(argv[2], argv[3])
         return
     if len(argv) >= 2 and argv[1] == "--watch":
-        if len(argv) != 5:
-            raise SystemExit("Usage: render_dashboard.py --watch source output publish")
-        watch(argv[2], argv[3], argv[4])
+        if len(argv) != 4:
+            raise SystemExit("Usage: render_dashboard.py --watch source output")
+        watch(argv[2], argv[3])
         return
-    if len(argv) != 4:
-        raise SystemExit("Usage: render_dashboard.py source output publish")
-    render_dashboard(argv[1], argv[2], argv[3])
+    if len(argv) != 3:
+        raise SystemExit("Usage: render_dashboard.py source output")
+    render_dashboard(argv[1], argv[2])
 
 
 if __name__ == "__main__":
