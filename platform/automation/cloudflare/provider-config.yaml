@@ -9,3 +9,34 @@ spec:
       key: authorization
       name: cloudflare-waf-credentials
       namespace: crossplane-system
+---
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: cloudflare-waf
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        in_cluster_config = true
+        namespace         = "crossplane-system"
+        secret_suffix     = "cloudflare-waf"
+      }
+      required_providers {
+        cloudflare = {
+          source  = "cloudflare/cloudflare"
+          # renovate: datasource=terraform-provider depName=cloudflare/cloudflare
+          version = "5.30.0"
+        }
+      }
+    }
+    provider "cloudflare" {
+      api_token = file("api-token")
+    }
+  credentials:
+    - filename: api-token
+      source: Secret
+      secretRef:
+        key: password
+        name: cloudflare-waf-credentials
+        namespace: crossplane-system

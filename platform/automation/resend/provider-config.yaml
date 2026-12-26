@@ -9,3 +9,34 @@ spec:
       key: authorization
       name: resend-credentials
       namespace: crossplane-system
+---
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: resend
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        in_cluster_config = true
+        namespace         = "crossplane-system"
+        secret_suffix     = "resend"
+      }
+      required_providers {
+        resend = {
+          source  = "y0n0zawa/resend"
+          # renovate: datasource=terraform-provider depName=y0n0zawa/resend
+          version = "1.0.1"
+        }
+      }
+    }
+    provider "resend" {
+      api_key = file("api-key")
+    }
+  credentials:
+    - filename: api-key
+      source: Secret
+      secretRef:
+        key: password
+        name: resend-credentials
+        namespace: crossplane-system

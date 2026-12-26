@@ -17,3 +17,39 @@ metadata:
 spec:
   credentials:
     source: None
+---
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: control-d
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        in_cluster_config = true
+        namespace         = "crossplane-system"
+        secret_suffix     = "control-d"
+      }
+      required_providers {
+        controld = {
+          source  = "baptistecdr/controld"
+          # renovate: datasource=terraform-provider depName=baptistecdr/controld
+          version = "0.0.9"
+        }
+        http = {
+          source  = "hashicorp/http"
+          # renovate: datasource=terraform-provider depName=hashicorp/http
+          version = "3.6.3"
+        }
+      }
+    }
+    provider "controld" {
+      api_token = file("api-token")
+    }
+  credentials:
+    - filename: api-token
+      source: Secret
+      secretRef:
+        key: password
+        name: control-d-credentials
+        namespace: crossplane-system

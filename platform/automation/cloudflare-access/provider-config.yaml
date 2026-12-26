@@ -9,3 +9,40 @@ spec:
       key: authorization
       name: cloudflare-access
       namespace: crossplane-system
+---
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: cloudflare-access
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        in_cluster_config = true
+        namespace         = "crossplane-system"
+        secret_suffix     = "cloudflare-access"
+      }
+      required_providers {
+        cloudflare = {
+          source  = "cloudflare/cloudflare"
+          # renovate: datasource=terraform-provider depName=cloudflare/cloudflare
+          version = "5.30.0"
+        }
+      }
+    }
+    provider "cloudflare" {
+      api_token = file("api-token")
+    }
+  credentials:
+    - filename: api-token
+      source: Secret
+      secretRef:
+        key: password
+        name: cloudflare-access
+        namespace: crossplane-system
+    - filename: inventory.json
+      source: Secret
+      secretRef:
+        key: inventory
+        name: cloudflare-access
+        namespace: crossplane-system

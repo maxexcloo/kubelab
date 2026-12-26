@@ -1,0 +1,46 @@
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: provider-opentofu
+spec:
+  deploymentTemplate:
+    spec:
+      selector: {}
+      template:
+        spec:
+          containers:
+            - name: package-runtime
+              # Spec changes still reconcile immediately; external drift may wait half an hour.
+              args: [--max-reconcile-rate=4, --poll=30m]
+              resources:
+                limits:
+                  memory: 2Gi
+                requests:
+                  cpu: 50m
+                  memory: 512Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: tofu
+                  mountPath: /tofu
+                # OpenTofu fails when its plugin cache directory is missing.
+                - name: plugin-cache
+                  mountPath: /tofu/plugin-cache
+          nodeSelector:
+            node.excloo.dev/network: internal
+          volumes:
+            - name: plugin-cache
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+            - name: tofu
+              emptyDir: {}

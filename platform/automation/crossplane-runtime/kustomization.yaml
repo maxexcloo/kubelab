@@ -3,5 +3,7 @@ kind: Kustomization
 resources:
   - provider-http-runtime-config.yaml
   - provider-http.yaml
+  - provider-opentofu-runtime-config.yaml
+  - provider-opentofu.yaml
   - rbac.yaml
   - runtime-config.yaml

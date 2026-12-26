@@ -17,8 +17,13 @@ spec:
       version: 2.5.0
   values:
     function:
-      # renovate: datasource=docker depName=xpkg.crossplane.io/crossplane-contrib/function-patch-and-transform
-      packages: [xpkg.crossplane.io/crossplane-contrib/function-patch-and-transform:v0.11.4]
+      packages:
+        # renovate: datasource=docker depName=xpkg.crossplane.io/crossplane-contrib/function-auto-ready
+        - xpkg.crossplane.io/crossplane-contrib/function-auto-ready:v0.7.6
+        # renovate: datasource=docker depName=xpkg.crossplane.io/crossplane-contrib/function-go-templating
+        - xpkg.crossplane.io/crossplane-contrib/function-go-templating:v0.13.4
+        # renovate: datasource=docker depName=xpkg.crossplane.io/crossplane-contrib/function-patch-and-transform
+        - xpkg.crossplane.io/crossplane-contrib/function-patch-and-transform:v0.11.4
     nodeSelector:
       node.excloo.dev/network: internal
     rbacManager:

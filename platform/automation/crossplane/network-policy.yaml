@@ -57,7 +57,8 @@ spec:
         - port: 9443
           protocol: TCP
   podSelector:
-    matchLabels:
-      pkg.crossplane.io/function: crossplane-contrib-function-patch-and-transform
+    matchExpressions:
+      - key: pkg.crossplane.io/function
+        operator: Exists
   policyTypes:
     - Ingress
