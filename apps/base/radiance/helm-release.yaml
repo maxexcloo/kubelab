@@ -26,7 +26,7 @@ spec:
               R4D_ATTN_GQ_CHAIN: "1"
             image: &image
               repository: ghcr.io/maxexcloo/radiance-mx
-              tag: 2.13.0-mx.5
+              tag: 2.13.0-mx.6
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
