@@ -48,7 +48,7 @@ spec:
                 key: BIFROST_API_KEY
                 name: bifrost
           - name: NODE_OPTIONS
-            value: --require /patches/admin-mcp.cjs --require /patches/local-context.cjs --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs --require /patches/studio-frame.cjs
+            value: --require /patches/admin-mcp.cjs --require /patches/bifrost-context.cjs
         existingSecretName: librechat
     image:
       # renovate: datasource=docker depName=registry.librechat.ai/librechat-ai/librechat
@@ -65,7 +65,6 @@ spec:
         # Tailnet clients all arrive from one node address, so one person's ban would ban everyone.
         BAN_VIOLATIONS: "false"
         CSP_ENABLED: "true"
-        CSP_FRAME_ANCESTORS: "'self' https://studio.${public_domain} https://studio.${cluster_name}.excloo.dev"
         # LibreChat only reports violations unless told to enforce.
         CSP_REPORT_ONLY: "false"
         DOMAIN_CLIENT: https://chat.${public_domain}
@@ -90,8 +89,6 @@ spec:
         # cloudflared names the client, then Traefik appends cloudflared's address.
         TRUST_PROXY: "2"
         TZ: ${time_zone}
-        # X-Frame-Options cannot name Studio; CSP_FRAME_ANCESTORS limits framing instead.
-        X_FRAME_OPTIONS: "off"
       existingConfigYaml: librechat-config
       imageVolume:
         enabled: false

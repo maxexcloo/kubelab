@@ -31,7 +31,7 @@ jq -e \
       publicAccess: (.metadata.labels."gateway.excloo.dev/public-access" // "")
     }) | unique_by(.cluster, .name)) as $namespaces |
     ($resources | map(select(.kind == "PocketIDClient") | {
-      cluster, id: .spec.client.id, launchURL: .spec.client.launchURL,
+      cluster, launchURL: .spec.client.launchURL,
       source: ("PocketIDClient/" + .metadata.name)
     })) as $pocket_id |
     ($resources | map(select(.kind == "PrivateDNSRecord") | {

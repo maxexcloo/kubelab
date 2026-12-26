@@ -1,17 +1,22 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: larapaper
+namespace: kuroshiro
 resources:
-  - cloudflare-access.yaml
   - external-secrets.yaml
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
   - private-dns.yaml
   - storage.yaml
+  - vm-service-scrape.yaml
 components:
+  - ../../../platform/databases/postgres-minimal
   - ../../components/application
   - ../../components/default-deny
+  - ../../components/database-colocation
+  - ../../components/database-readiness
+  - ../../components/oauth2-proxy
+  - ../../../platform/backups/credentials
 patches:
   - path: helm-release.yaml
     target:

@@ -261,31 +261,101 @@ class BifrostRoutingTests(unittest.TestCase):
                 self.assertIn(prop, generated)
                 self.assertEqual(formats.get(prop), "bifrost")
 
-    def test_librechat_local_context_adapts_bifrost_models(self):
-        local = next(
-            endpoint
-            for endpoint in self.librechat["endpoints"]["custom"]
-            if endpoint["name"] == "Local"
-        )
-        self.assertNotIn("tokenConfig", local)
+    def test_librechat_bifrost_context_adapts_fetched_models(self):
+        for endpoint in self.librechat["endpoints"]["custom"]:
+            if endpoint["name"] in ("Cloud", "OpenRouter"):
+                self.assertIn("tokenConfig", endpoint)
+            else:
+                self.assertNotIn("tokenConfig", endpoint)
         script = """
 const assert = require("node:assert/strict");
-const { installLocalContext } = require("./apps/base/librechat/local-context.cjs");
+const { installBifrostContext } = require("./apps/base/librechat/bifrost-context.cjs");
 const FetchTokenConfig = { openrouter: "openrouter" };
+let augment;
+const api = {
+  createAppConfigService(deps) {
+    augment = deps.augmentConfig;
+    return {};
+  },
+};
 const axios = {
   async get(url, config) {
+    if (url.endsWith("/v1/models") && !url.endsWith("/openai/v1/models")) {
+      return {
+        data: {
+          data: [
+            {
+              id: "deepseek/deepseek-flash",
+              context_length: 1048576,
+              pricing: { prompt: "0.0000003", completion: "0.0000012" },
+            },
+          ],
+        },
+      };
+    }
+    const provider = config?.headers?.["x-bf-model-provider"];
+    if (provider === "local") {
+      return {
+        data: {
+          data: [
+            { id: "local/qwen4-35b-a3b", object: "model", context_window: 1048576 },
+          ],
+        },
+      };
+    }
+    if (provider === "deepseek") {
+      return {
+        data: {
+          data: [
+            { id: "deepseek/deepseek-flash", object: "model", context_window: 1048576 },
+          ],
+        },
+      };
+    }
+    if (provider === "deploy") {
+      return {
+        data: {
+          data: [{ id: "deploy/deepseek-ai/deepseek-v4.1-flash-1214", object: "model" }],
+        },
+      };
+    }
     return {
       data: {
-        data: [
-          { id: "local/qwen4-35b-a3b", object: "model", context_window: 1048576 },
-        ],
+        data: [{ id: "cloud/auto", object: "model", context_window: 1000000 }],
       },
     };
   },
 };
-installLocalContext({ axios, FetchTokenConfig });
+installBifrostContext({ axios, FetchTokenConfig, api });
+api.createAppConfigService({ augmentConfig: ({ appConfig }) => appConfig });
 (async () => {
+  await augment({
+    appConfig: {
+      endpoints: {
+        custom: [
+          {
+            name: "Cloud",
+            baseURL: "http://bifrost.bifrost.svc.cluster.local:8080/openai/v1",
+            models: { fetch: true },
+            tokenConfig: { "cloud/auto": { context: 131072, prompt: 0, completion: 0 } },
+          },
+          {
+            name: "Local",
+            baseURL: "http://bifrost.bifrost.svc.cluster.local:8080/openai/v1",
+            models: { fetch: true },
+          },
+          {
+            name: "OpenAI API",
+            baseURL: "http://bifrost.bifrost.svc.cluster.local:8080/openai/v1",
+            models: { fetch: true },
+          },
+        ],
+      },
+    },
+  });
+  assert.equal(FetchTokenConfig.cloud, undefined);
   assert.equal(FetchTokenConfig.local, "local");
+  assert.equal(FetchTokenConfig["openai api"], "openai api");
   const local = await axios.get("http://bifrost:8080/openai/v1/models", {
     headers: { "x-bf-model-provider": "local" },
   });
@@ -294,6 +364,25 @@ installLocalContext({ axios, FetchTokenConfig });
     object: "model",
     context_window: 1048576,
     context_length: 1048576,
+    pricing: { prompt: "0", completion: "0" },
+  });
+  const deepseek = await axios.get("http://bifrost:8080/openai/v1/models", {
+    headers: { Authorization: "Bearer vk", "x-bf-model-provider": "deepseek" },
+  });
+  assert.deepEqual(deepseek.data.data[0], {
+    id: "deepseek/deepseek-flash",
+    object: "model",
+    context_window: 1048576,
+    context_length: 1048576,
+    pricing: { prompt: "0.0000003", completion: "0.0000012" },
+  });
+  const deploy = await axios.get("http://bifrost:8080/openai/v1/models", {
+    headers: { Authorization: "Bearer vk", "x-bf-model-provider": "deploy" },
+  });
+  assert.deepEqual(deploy.data.data[0], {
+    id: "deploy/deepseek-ai/deepseek-v4.1-flash-1214",
+    object: "model",
+    context_length: 131072,
     pricing: { prompt: "0", completion: "0" },
   });
   const cloud = await axios.get("http://bifrost:8080/openai/v1/models", {

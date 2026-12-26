@@ -1,8 +1,6 @@
 version: 1.3.19
 cache: true
 interface:
-  # Studio passes its colour scheme to the Chat it frames.
-  colorModeFromUrl: true
   defaultPinnedTools:
     - artifacts
     - mcp
@@ -13,9 +11,6 @@ interface:
   # retention deadlines before returning to the temporary-only mode.
   generalChatRetention: 8760
   modelSelect: true
-  # Preserve the ordinary controls when a model spec is configured.
-  parameters: true
-  presets: true
   retainAgentFiles: true
   retentionMode: all
   # Scheduled chats run in this single replica; Redis holds the shared streams.
@@ -23,23 +18,11 @@ interface:
     create: true
     use: true
   temporaryChatRetention: 720
-# LibreChat owns context usage and exposes Copy Summary; Studio supplies result handovers.
 summarization:
   enabled: true
   trigger:
     type: token_ratio
     value: 0.9
-modelSpecs:
-  enforce: false
-  prioritize: false
-  list:
-    - name: studio
-      label: Studio
-      showInMenu: false
-      mcpServers:
-        - studio
-      preset:
-        endpoint: Cloud
 registration:
   socialLogins:
     - openid
@@ -70,10 +53,12 @@ endpoints:
   custom:
     # Each section lists the models Bifrost serves for its x-bf-model-provider. Cloud and Local
     # list the alias groups, and Grok uses CLIProxyAPI through Bifrost.
-    - &defaults
-      name: Cloud
+    - name: Cloud
       apiKey: ${BIFROST_API_KEY}
       baseURL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
+      # Cloud routes fall back to OpenRouter, whose models use varied stop tokens; dropping it avoids 422s.
+      dropParams:
+        - stop
       headers:
         x-bf-model-provider: cloud
       models:
@@ -82,16 +67,11 @@ endpoints:
         fetch: true
       # A live heading summarises long reasoning while it streams.
       reasoningLabel: true
-      # LibreChat builds no token config for cloud endpoints, so this sets their cap and prices.
       # cloud/ prices copy Bifrost's datasheet overrides in marginal USD per million tokens, which
       # tests/test_app_settings.py checks; cloud/ contexts cap chats at 128k, well below the 1M
-      # Bifrost reports. Local omits tokenConfig and reads Radiance's live max_model_len from
-      # Bifrost's /openai/v1/models response via local-context.cjs.
+      # Bifrost reports. Direct providers and Local omit tokenConfig and read live context and
+      # pricing from Bifrost via bifrost-context.cjs.
       tokenConfig:
-        /:
-          prompt: 0
-          completion: 0
-          context: 131072
         cloud/auto:
           prompt: 0
           completion: 0
@@ -161,49 +141,13 @@ endpoints:
       titleModel: current_model
       # A title started alongside the turn is cancelled when the turn stops or is replaced.
       titleTiming: final
-    # The provider sections share Cloud's settings.
-    - <<: *defaults
+    # Direct providers and Local omit static tokenConfig so bifrost-context.cjs fills live context and pricing.
+    - &provider
       name: Abliteration
-      headers:
-        x-bf-model-provider: abliteration
-    - <<: *defaults
-      name: AllModels
-      headers:
-        x-bf-model-provider: allmodels
-    - <<: *defaults
-      name: OpenAI API
-      headers:
-        x-bf-model-provider: openai
-    - <<: *defaults
-      name: Grok
-      headers:
-        x-bf-model-provider: cliproxy-grok
-    - <<: *defaults
-      name: OpenRouter
-      headers:
-        x-bf-model-provider: openrouter
-      # List only OpenRouter's auto model.
-      models:
-        default:
-          - openrouter/openrouter/auto
-        fetch: false
-      # OpenRouter models use varied stop tokens; dropping it avoids 422s.
-      dropParams:
-        - stop
-    - <<: *defaults
-      name: DeepSeek
-      headers:
-        x-bf-model-provider: deepseek
-    - <<: *defaults
-      name: Deploy
-      headers:
-        x-bf-model-provider: deploy
-    # Local omits static tokenConfig so local-context.cjs fills context windows from Bifrost.
-    - name: Local
       apiKey: ${BIFROST_API_KEY}
       baseURL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
       headers:
-        x-bf-model-provider: local
+        x-bf-model-provider: abliteration
       models:
         default:
           - "*"
@@ -212,18 +156,71 @@ endpoints:
       titleConvo: true
       titleModel: current_model
       titleTiming: final
-    - <<: *defaults
+    - <<: *provider
+      name: AllModels
+      headers:
+        x-bf-model-provider: allmodels
+    - <<: *provider
+      name: OpenAI API
+      headers:
+        x-bf-model-provider: openai
+    - <<: *provider
+      name: Grok
+      headers:
+        x-bf-model-provider: cliproxy-grok
+    - <<: *provider
+      name: OpenRouter
+      headers:
+        x-bf-model-provider: openrouter
+      # List only OpenRouter's auto model; fetch is off, so set its baseline context here.
+      models:
+        default:
+          - openrouter/openrouter/auto
+        fetch: false
+      tokenConfig:
+        openrouter/openrouter/auto:
+          prompt: 0
+          completion: 0
+          context: 131072
+      # OpenRouter models use varied stop tokens; dropping it avoids 422s.
+      dropParams:
+        - stop
+    - <<: *provider
+      name: DeepSeek
+      headers:
+        x-bf-model-provider: deepseek
+    - <<: *provider
+      name: Deploy
+      headers:
+        x-bf-model-provider: deploy
+    - <<: *provider
+      name: Local
+      headers:
+        x-bf-model-provider: local
+    - <<: *provider
       name: OpenCode Go
       headers:
         x-bf-model-provider: opencode-go
-    - <<: *defaults
+    - <<: *provider
+      name: OpenCode Zen
+      headers:
+        x-bf-model-provider: opencode-zen
+    - <<: *provider
       name: Refuseless
       headers:
         x-bf-model-provider: refuseless
-    - <<: *defaults
+    - <<: *provider
       name: Relace
       headers:
         x-bf-model-provider: relace
+    - <<: *provider
+      name: Vercel
+      headers:
+        x-bf-model-provider: vercel
+    - <<: *provider
+      name: Vercel Token Pass
+      headers:
+        x-bf-model-provider: vercel-token-pass
 fileConfig:
   endpoints:
     agents:
@@ -343,21 +340,21 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{KARAKEEP_API_KEY}}"
-  larapaper:
+  kuroshiro:
     type: streamable-http
     chatMenu: false
-    description: Manage e-paper devices, playlists and screens in LaraPaper.
+    description: Create, edit and preview e-paper display plugins in Kuroshiro.
     requiresOAuth: false
     startup: false
-    title: LaraPaper
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/larapaper
+    title: Kuroshiro
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/kuroshiro
     customUserVars:
-      LARAPAPER_API_KEY:
-        description: Your personal Bifrost virtual key authorised for LaraPaper. Ordinary chat keys cannot access these tools.
+      KUROSHIRO_API_KEY:
+        description: Your personal Bifrost virtual key authorised for Kuroshiro. Ordinary chat keys cannot access these tools.
         sensitive: true
         title: Personal API Key
     headers:
-      x-bf-vk: "{{LARAPAPER_API_KEY}}"
+      x-bf-vk: "{{KUROSHIRO_API_KEY}}"
   reactive-resume:
     type: streamable-http
     description: Read and edit resumes, cover letters and job applications in Reactive Resume.

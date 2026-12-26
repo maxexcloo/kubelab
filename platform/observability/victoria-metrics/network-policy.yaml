@@ -105,6 +105,17 @@ spec:
           protocol: TCP
         - port: 8435
           protocol: TCP
+    # The dashboards' Services recipe.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kuroshiro
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kuroshiro
+      ports:
+        - port: 8080
+          protocol: TCP
   podSelector:
     matchLabels:
       app.kubernetes.io/name: vmalert
@@ -125,6 +136,17 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: vmalert
+      ports:
+        - port: 8428
+          protocol: TCP
+    # The dashboards' Services recipe.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kuroshiro
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kuroshiro
       ports:
         - port: 8428
           protocol: TCP

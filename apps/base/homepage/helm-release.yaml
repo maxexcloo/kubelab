@@ -50,6 +50,7 @@ spec:
                   - ALL
             env:
               HOMEPAGE_ALLOWED_HOSTS: home.${public_domain},homepage.${cluster_name}.excloo.dev
+              HOMEPAGE_FILE_TAILSCALE_API_TOKEN: /tailscale/token
             envFrom:
               - secretRef:
                   name: homepage
@@ -102,6 +103,7 @@ spec:
             restartPolicy: Always
             env:
               HOME: /tmp
+              TS_AUTH_ONCE: "true"
               # Keeps Tailscale's packets (MTU plus 80) within the pod interface's 1280.
               # Larger ones draw fragmentation-needed replies that lower peers' path MTU
               # to the node's public address and stall the node's own Tailscale link.
@@ -112,6 +114,8 @@ spec:
               TS_EXTRA_ARGS: --advertise-tags=tag:cluster-monitoring --netfilter-mode=off
               TS_HOSTNAME: homepage-${cluster_name}
               TS_KUBE_SECRET: ""
+              # Keeps the device's Tailnet Lock signature across pod replacements.
+              TS_STATE_DIR: /var/lib/tailscale
               TS_USERSPACE: "false"
             envFrom:
               - secretRef:
@@ -233,6 +237,21 @@ spec:
               - path: /publish
             homepage:
               - path: /app/public/dashboard
+                readOnly: true
+      tailscale-state:
+        existingClaim: tailscale-state
+        type: persistentVolumeClaim
+        advancedMounts:
+          homepage:
+            tailscale:
+              - path: /var/lib/tailscale
+      tailscale-token:
+        name: homepage-tailscale-token
+        type: secret
+        advancedMounts:
+          homepage:
+            homepage:
+              - path: /tailscale
                 readOnly: true
       temporary:
         type: emptyDir

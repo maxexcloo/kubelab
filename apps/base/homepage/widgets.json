@@ -1,8 +1,9 @@
 [
   {
     "unifi_console": {
-      "key": "{{HOMEPAGE_VAR_UNIFI_API_KEY}}",
-      "url": "homelab://mbk/sol/management"
+      "password": "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}",
+      "url": "homelab://mbk/sol/management",
+      "username": "{{HOMEPAGE_VAR_UNIFI_USERNAME}}"
     }
   },
   {

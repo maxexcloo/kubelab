@@ -1,9 +1,9 @@
 apiVersion: automation.excloo.dev/v1alpha1
 kind: PrivateDNSRecord
 metadata:
-  name: larapaper
+  name: kuroshiro
 spec:
   crossplane:
     compositionRef:
       name: private-dns-record-control-d-only
-  hostname: larapaper.${public_domain}
+  hostname: trmnl.${public_domain}

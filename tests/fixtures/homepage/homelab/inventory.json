@@ -164,8 +164,9 @@
       "port": 443,
       "scheme": "https",
       "widget": {
-        "key": "{{HOMEPAGE_VAR_UNIFI_API_KEY}}",
-        "type": "unifi"
+        "password": "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}",
+        "type": "unifi",
+        "username": "{{HOMEPAGE_VAR_UNIFI_USERNAME}}"
       },
       "machine": "sol",
       "url": "https://sol.mbk.example.net"

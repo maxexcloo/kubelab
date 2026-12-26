@@ -220,7 +220,7 @@ spec:
         logRetentionDays: 7
       # Publishes the cloud/ aliases and their metadata. base_model becomes
       # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
-      # price, or none for an OpenCode Go subscription. AllModels adds 5.5% to its cheapest host's price. Its limits are the smallest its fallbacks
+      # price, or none for a subscription. AllModels adds 5.5% to its cheapest host's price. Its limits are the smallest its fallbacks
       # report, so a fallback never truncates a chat the alias accepted. Likewise an alias reads
       # images only when its target and every fallback do.
       datasheetOverrides:
@@ -265,7 +265,7 @@ spec:
             base_model: cloud-glm-flash
             architecture: *reads-images
             context_length: 1000000
-            max_output_tokens: 131072
+            max_output_tokens: 131000
             input_cost_per_token: 0.0
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
@@ -296,8 +296,8 @@ spec:
           pricing_patch:
             base_model: cloud-kimi
             architecture: *reads-images
-            context_length: 1048576
-            max_output_tokens: 943718
+            context_length: 1000000
+            max_output_tokens: 262144
             input_cost_per_token: 0.0
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
@@ -307,7 +307,7 @@ spec:
             base_model: cloud-kimi-flash
             architecture: *reads-images
             context_length: 1048576
-            max_output_tokens: 1048576
+            max_output_tokens: 943718
             input_cost_per_token: 0.0
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
@@ -422,6 +422,8 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'deepseek-flash'"
             enabled: true
             fallbacks:
+              - model: deepseek-v4.1-flash
+                provider: opencode-go
               - model: deepseek-ai/deepseek-v4.1-flash-1214
                 provider: deploy
               - model: deepseek-ai/DeepSeek-V4.1-Flash-1214
@@ -433,8 +435,8 @@ spec:
             priority: 2
             scope: global
             targets:
-              - provider: opencode-go
-                model: deepseek-v4.1-flash
+              - provider: vercel-token-pass
+                model: deepseek/deepseek-v4.1-flash-1214
                 weight: 1.0
           - id: cloud-deepseek-flash-uncensored
             name: Cloud DeepSeek Flash Uncensored
@@ -456,19 +458,23 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'glm'"
             enabled: true
             fallbacks:
+              - model: glm-5.4
+                provider: opencode-go
               - model: z-ai/glm-5.4
                 provider: openrouter
             priority: 4
             scope: global
             targets:
-              - provider: opencode-go
-                model: glm-5.4
+              - provider: vercel-token-pass
+                model: zai/glm-5.4
                 weight: 1.0
           - id: cloud-glm-flash
             name: Cloud GLM Flash
             cel_expression: "provider == 'cloud' && model == 'glm-flash'"
             enabled: true
             fallbacks:
+              - model: glm-5.3-flash
+                provider: opencode-go
               - model: zai-org/glm-5.3-flash
                 provider: deploy
               - model: z-ai/glm-5.3-flash
@@ -476,8 +482,8 @@ spec:
             priority: 5
             scope: global
             targets:
-              - provider: opencode-go
-                model: glm-5.3-flash
+              - provider: vercel-token-pass
+                model: zai/glm-5.3-flash
                 weight: 1.0
           - id: cloud-glm-flash-uncensored
             name: Cloud GLM Flash Uncensored
@@ -512,6 +518,8 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'kimi'"
             enabled: true
             fallbacks:
+              - model: kimi-k3.1-pro
+                provider: opencode-go
               - model: moonshotai/kimi-k3.1-pro
                 provider: relace
               - model: moonshotai/kimi-k3.1-pro
@@ -519,13 +527,16 @@ spec:
             priority: 8
             scope: global
             targets:
-              - provider: opencode-go
-                model: kimi-k3.1-pro
+              - provider: vercel-token-pass
+                model: moonshotai/kimi-k3.1-pro
                 weight: 1.0
           - id: cloud-kimi-flash
             name: Cloud Kimi Flash
             cel_expression: "provider == 'cloud' && model == 'kimi-flash'"
             enabled: true
+            fallbacks:
+              - model: moonshotai/kimi-k3.2-flash
+                provider: openrouter
             priority: 9
             scope: global
             targets:
@@ -650,14 +661,11 @@ spec:
               - &mcp-karakeep
                 mcp_client_name: karakeep
                 tools_to_execute: ["*"]
-              - &mcp-larapaper
-                mcp_client_name: larapaper
+              - &mcp-kuroshiro
+                mcp_client_name: kuroshiro
                 tools_to_execute: ["*"]
               - &mcp-reactive-resume
                 mcp_client_name: reactive_resume
-                tools_to_execute: ["*"]
-              - &mcp-sure
-                mcp_client_name: sure
                 tools_to_execute: ["*"]
               - &mcp-tavily
                 mcp_client_name: tavily
@@ -692,6 +700,13 @@ spec:
               - provider: relace
                 allowed_models: [deepseek-ai/DeepSeek-V4.1-Flash-1214]
                 key_ids: ["*"]
+              - provider: vercel-token-pass
+                allowed_models: [deepseek/deepseek-v4.1-flash-1214]
+                key_ids: ["*"]
+          - id: kuroshiro
+            name: Kuroshiro
+            value: env.VIRTUAL_KEY_KUROSHIRO
+            provider_configs: *cloud-auto
           # LibreChat offers a section per provider.
           - id: librechat
             name: LibreChat
@@ -737,6 +752,10 @@ spec:
                 provider: opencode-go
                 allowed_models: ["*"]
                 key_ids: ["*"]
+              - &opencode-zen
+                provider: opencode-zen
+                allowed_models: ["*"]
+                key_ids: ["*"]
               - &openrouter-chat
                 provider: openrouter
                 key_ids: ["*"]
@@ -746,6 +765,7 @@ spec:
                     minimax/minimax-m3.1-flash,
                     minimax/minimax-m4,
                     moonshotai/kimi-k3.1-pro,
+                    moonshotai/kimi-k3.2-flash,
                     openrouter/auto,
                     qwen/qwen4-max,
                     xiaomi/mimo-v2.6-flash,
@@ -759,6 +779,14 @@ spec:
                 key_ids: ["*"]
               - &relace
                 provider: relace
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &vercel
+                provider: vercel
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &vercel-token-pass
+                provider: vercel-token-pass
                 allowed_models: ["*"]
                 key_ids: ["*"]
           - id: opencode
@@ -809,6 +837,7 @@ spec:
                     minimax/minimax-m3.1-flash,
                     minimax/minimax-m4,
                     moonshotai/kimi-k3.1-pro,
+                    moonshotai/kimi-k3.2-flash,
                     qwen/qwen4-max,
                     xiaomi/mimo-v2.6-flash,
                     xiaomi/mimo-v2.6-pro,
@@ -828,6 +857,15 @@ spec:
               - provider: relace
                 allowed_models: [deepseek-ai/DeepSeek-V4.1-Flash-1214, moonshotai/kimi-k3.1-pro]
                 key_ids: ["*"]
+              - provider: vercel-token-pass
+                allowed_models:
+                  [
+                    deepseek/deepseek-v4.1-flash-1214,
+                    moonshotai/kimi-k3.1-pro,
+                    zai/glm-5.3-flash,
+                    zai/glm-5.4,
+                  ]
+                key_ids: ["*"]
           # The owner's personal key for LibreChat's restricted MCP servers.
           - id: owner
             name: Owner
@@ -841,9 +879,11 @@ spec:
               - *mcp-home-assistant
               - *mcp-immich
               - *mcp-karakeep
-              - *mcp-larapaper
+              - *mcp-kuroshiro
               - *mcp-reactive-resume
-              - *mcp-sure
+              - &mcp-sure
+                mcp_client_name: sure
+                tools_to_execute: ["*"]
               - *mcp-tavily
               - *mcp-unifi-network
           - id: papra
@@ -859,7 +899,7 @@ spec:
             name: Reactive Resume
             value: env.VIRTUAL_KEY_REACTIVE_RESUME
             provider_configs: *cloud-auto
-          # Unattended agents get models only, without MCP servers.
+          # Unattended agents get models, web search and page fetching only.
           - id: sandbox
             name: Sandbox
             value: env.VIRTUAL_KEY_SANDBOX
@@ -880,15 +920,19 @@ spec:
               - *local
               - *openai
               - *opencode-go
+              - *opencode-zen
               - *openrouter-chat
               - *refuseless
               - *relace
+              - *vercel
+              - *vercel-token-pass
           - id: sure
             name: Sure
             value: env.VIRTUAL_KEY_SURE
             provider_configs: *cloud-auto
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
-      # only this pod through their network policies.
+      # only this pod through their network policies, except Home Assistant, which
+      # uses a secret URL path.
       mcp:
         enabled: true
         # Code Mode exposes each agent server through four discovery and execution
@@ -929,7 +973,7 @@ spec:
             isCodeModeClient: true
             authType: none
             httpConfig:
-              url: http://home-assistant-mcp.home-assistant-mcp.svc.cluster.local:8086/mcp
+              url: env.HOME_ASSISTANT_MCP_URL
             connectionType: http
             endpointSlug: home-assistant
             toolsToExecute: ["*"]
@@ -949,15 +993,13 @@ spec:
             connectionType: http
             endpointSlug: karakeep
             toolsToExecute: ["*"]
-          - name: larapaper
+          - name: kuroshiro
             isCodeModeClient: true
-            authType: headers
+            authType: none
             httpConfig:
-              url: http://larapaper.larapaper.svc.cluster.local:8080/mcp
+              url: http://kuroshiro.kuroshiro.svc.cluster.local:3000/mcp
             connectionType: http
-            endpointSlug: larapaper
-            headers:
-              Authorization: env.LARAPAPER_MCP_AUTHORIZATION
+            endpointSlug: kuroshiro
             toolsToExecute: ["*"]
           - name: reactive_resume
             isCodeModeClient: true
@@ -1058,7 +1100,7 @@ spec:
                 - mimo
                 - mimo-flash
                 - qwen
-              value: env.AI_API_KEY
+              value: env.RADIANCE_API_KEY
           network_config:
             allow_private_network: true
             base_url: http://127.0.0.1:8090/cloud
@@ -1085,7 +1127,7 @@ spec:
           keys:
             - name: local
               models: ["*"]
-              value: env.AI_API_KEY
+              value: env.RADIANCE_API_KEY
           network_config: &radiance-network
             allow_private_network: true
             base_url: http://radiance.radiance.svc.cluster.local:8000
@@ -1103,7 +1145,7 @@ spec:
           keys:
             - name: local-images
               models: ["*"]
-              value: env.AI_API_KEY
+              value: env.RADIANCE_API_KEY
           network_config: *radiance-network
           # The typed edit drops Radiance's scale and outscale fields and the reply's scale, so
           # upscalers call /openai_passthrough/v1/images/edits with x-model-provider: local-images.
@@ -1118,12 +1160,14 @@ spec:
               value: env.OPENAI_API_KEY
         opencode-go:
           keys:
-            - name: opencode-go-1
+            - name: opencode-go
               models: ["*"]
-              value: env.OPENCODE_API_KEY_1
-            - name: opencode-go-2
+              value: env.OPENCODE_API_KEY
+        opencode-zen:
+          keys:
+            - name: opencode-zen
               models: ["*"]
-              value: env.OPENCODE_API_KEY_2
+              value: env.OPENCODE_API_KEY
         openrouter:
           keys:
             - name: openrouter
@@ -1147,6 +1191,33 @@ spec:
               value: env.RELACE_API_KEY
           network_config:
             base_url: https://models.relace.ai
+        vercel:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: vercel
+              models: ["*"]
+              value: env.VERCEL_API_KEY
+          network_config:
+            base_url: https://ai-gateway.vercel.sh
+        vercel-token-pass:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: vercel-token-pass
+              models:
+                - amazon/ergo-1.0
+                - deepseek/deepseek-v4.1-flash
+                - deepseek/deepseek-v4.1-flash-1017
+                - deepseek/deepseek-v4.1-flash-1214
+                - moonshotai/kimi-k3
+                - moonshotai/kimi-k3.1-pro
+                - zai/glm-5.3
+                - zai/glm-5.3-flash
+                - zai/glm-5.4
+              value: env.VERCEL_TOKEN_PASS_API_KEY
+          network_config:
+            base_url: https://ai-gateway.vercel.sh
     storage:
       persistence:
         existingClaim: data

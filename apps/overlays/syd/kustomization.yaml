@@ -11,14 +11,13 @@ resources:
   - ../../base/bookorbit
   - ../../base/cliproxyapi
   - ../../base/home-assistant
-  - ../../base/home-assistant-mcp
   - ../../base/home-dashboard
   - ../../base/homepage
   - ../../base/immich
   - ../../base/immich-mcp
   - ../../base/karakeep
   - ../../base/karakeep-mcp
-  - ../../base/larapaper
+  - ../../base/kuroshiro
   - ../../base/librechat
   - ../../base/miniflux
   - ../../base/openspeedtest

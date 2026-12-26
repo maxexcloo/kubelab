@@ -27,7 +27,6 @@
         "ghcr.io/maxexcloo/atvloadly",
         "ghcr.io/maxexcloo/betterbench",
         "ghcr.io/maxexcloo/home-dashboard",
-        "ghcr.io/maxexcloo/larapaper",
         "ghcr.io/maxexcloo/qualitybench",
         "ghcr.io/maxexcloo/trcc",
       ],
@@ -69,7 +68,9 @@
       matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-agent"],
     },
     {
-      description: "VectorChord images are built per PostgreSQL major, which follows the CloudNativePG cluster",
+      automerge: false,
+      description: "VectorChord images are built per PostgreSQL major, which follows the CloudNativePG cluster; merge by hand with the extension version in apps/base/immich/database-extension.yaml",
+      groupName: "VectorChord",
       matchPackageNames: ["ghcr.io/pgsty/cnpg/vchord"],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-19$",
     },

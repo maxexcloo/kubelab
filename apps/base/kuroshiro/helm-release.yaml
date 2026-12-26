@@ -1,0 +1,155 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              KUROSHIRO_API_URL: https://trmnl.${public_domain}
+              KUROSHIRO_ASSISTANT_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
+              KUROSHIRO_ASSISTANT_MODEL: cloud/auto
+              KUROSHIRO_DB_DB: kuroshiro
+              KUROSHIRO_DB_HOST: kuroshiro-database-rw
+              KUROSHIRO_DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    key: password
+                    name: kuroshiro-database
+              KUROSHIRO_DB_USER:
+                valueFrom:
+                  secretKeyRef:
+                    key: username
+                    name: kuroshiro-database
+              KUROSHIRO_MCP_ENABLED: "true"
+              # Kuroshiro has no TLS setting; its PostgreSQL client reads this one.
+              PGSSLMODE: no-verify
+              TZ: ${time_zone}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/usetrmnl/kuroshiro
+              tag: 0.27.1
+            probes:
+              liveness: null
+              readiness: &health
+                port: 3000
+              startup: *health
+            resources:
+              limits:
+                memory: 2Gi
+              requests:
+                cpu: 50m
+                memory: 512Mi
+            # Startup refuses to run unless all of /app/public is writable.
+            securityContext:
+              readOnlyRootFilesystem: false
+          oauth2-proxy:
+            env:
+              OAUTH2_PROXY_REDIRECT_URL: https://trmnl.${public_domain}/oauth2/callback
+              # TRMNL devices authenticate with their MAC address and access token.
+              # Home Assistant reads the device list, which holds no keys, on the private route.
+              OAUTH2_PROXY_SKIP_AUTH_ROUTES: GET=^/api/devices$,^/api/(current_screen|display|log|setup)/?$,^/firmware/,^/screens/
+              UPSTREAM_URI: http://127.0.0.1:3000
+    defaultPodOptions:
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+    persistence:
+      firmware:
+        existingClaim: firmware
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /app/public/firmware
+      screens:
+        existingClaim: screens
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /app/public/screens/devices
+    route:
+      # The panels store this address, which only their Wi-Fi setup can change.
+      panels:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
+        hostnames:
+          - larapaper.${public_domain}
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
+        parentRefs:
+          - name: public-tunnel
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: 4180
+            matches:
+              - path:
+                  type: Exact
+                  value: /api/display
+              - path:
+                  type: Exact
+                  value: /api/log
+      private:
+        annotations:
+          gethomepage.dev/description: TRMNL Server
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Applications
+          gethomepage.dev/href: https://trmnl.${public_domain}
+          gethomepage.dev/icon: sh-trmnl
+          gethomepage.dev/name: &title Kuroshiro
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/url: https://kuroshiro.${cluster_name}.excloo.dev/ping
+          onepassword.excloo.dev/category: SERVER
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - trmnl.${public_domain}
+          - kuroshiro.${cluster_name}.excloo.dev
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+      # Publicly, only the device paths exist; the private route keeps the
+      # interface on the same hostname.
+      # /api/setup gives a panel's key to anyone who sends its MAC address, so add it
+      # back only while setting up a new or reset panel.
+      public:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
+        hostnames:
+          - trmnl.${public_domain}
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
+        parentRefs:
+          - name: public-tunnel
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: 4180
+            matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/api/(current_screen|display|log)/?$
+              - path:
+                  type: PathPrefix
+                  value: /firmware
+              - path:
+                  type: PathPrefix
+                  value: /screens
+    service:
+      main:
+        ports:
+          metrics:
+            port: 3000
