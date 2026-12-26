@@ -1,0 +1,90 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              KUROSHIRO_API_URL: https://kuroshiro.${cluster_name}.excloo.dev
+              KUROSHIRO_DB_DB: kuroshiro
+              KUROSHIRO_DB_HOST: kuroshiro-database-rw
+              KUROSHIRO_DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    key: password
+                    name: kuroshiro-database
+              KUROSHIRO_DB_USER:
+                valueFrom:
+                  secretKeyRef:
+                    key: username
+                    name: kuroshiro-database
+              # Kuroshiro has no TLS setting; its PostgreSQL client reads this one.
+              PGSSLMODE: no-verify
+              TZ: ${time_zone}
+            image:
+              repository: ghcr.io/usetrmnl/kuroshiro
+              tag: 0.27.1
+            probes:
+              liveness: null
+              readiness: &health
+                port: 3000
+              startup: *health
+            resources:
+              limits:
+                memory: 2Gi
+              requests:
+                cpu: 50m
+                memory: 512Mi
+            # Startup refuses to run unless all of /app/public is writable.
+            securityContext:
+              readOnlyRootFilesystem: false
+          oauth2-proxy:
+            env:
+              OAUTH2_PROXY_REDIRECT_URL: https://kuroshiro.${cluster_name}.excloo.dev/oauth2/callback
+              # TRMNL devices authenticate with their MAC address and access token.
+              OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/(current_screen|display|log|setup)/?$,^/firmware/,^/screens/
+              UPSTREAM_URI: http://127.0.0.1:3000
+    defaultPodOptions:
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+    persistence:
+      firmware:
+        existingClaim: firmware
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /app/public/firmware
+      screens:
+        existingClaim: screens
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /app/public/screens/devices
+    route:
+      private:
+        annotations:
+          gethomepage.dev/description: TRMNL Server Trial
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Applications
+          gethomepage.dev/href: https://kuroshiro.${cluster_name}.excloo.dev
+          gethomepage.dev/icon: sh-trmnl
+          gethomepage.dev/name: &title Kuroshiro
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/path: /ping
+          onepassword.excloo.dev/category: SERVER
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - kuroshiro.${cluster_name}.excloo.dev
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking

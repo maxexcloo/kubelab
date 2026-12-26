@@ -18,6 +18,7 @@ resources:
   - ../../base/immich-mcp
   - ../../base/karakeep
   - ../../base/karakeep-mcp
+  - ../../base/kuroshiro
   - ../../base/larapaper
   - ../../base/librechat
   - ../../base/miniflux
