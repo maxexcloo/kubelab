@@ -65,8 +65,10 @@ class FakeConnect:
             if self.on_post:
                 self.on_post(self.items)
             item_id = "created"
-        # Connect returns notes ahead of sectioned fields and omits empty values.
+        # Connect returns notes ahead of sectioned fields, lists sections by label
+        # and omits empty values.
         stored = copy.deepcopy(body) | {"id": item_id}
+        stored.get("sections", []).sort(key=lambda section: section["label"])
         stored["fields"].sort(
             key=lambda field: (bool(field.get("section")), field["id"] != "notesPlain")
         )
