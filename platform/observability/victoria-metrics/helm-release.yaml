@@ -131,6 +131,14 @@ spec:
                 for: 15m
                 annotations:
                   summary: WAL is waiting to be archived for {{ $labels.cnpg_cluster }}
+      kuroshiro:
+        groups:
+          - name: kuroshiro
+            rules:
+              - alert: KuroshiroAlertActive
+                expr: max by (cluster, kind) (kuroshiro_alerts_active) > 0
+                annotations:
+                  summary: Kuroshiro has an open {{ $labels.kind }} alert, listed at https://trmnl.${public_domain}/alerts
       notifications:
         groups:
           - name: notifications
