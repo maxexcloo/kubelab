@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-inventory
+  namespace: homepage
+binaryData:
+  inventory.json: ${homelab_inventory}
