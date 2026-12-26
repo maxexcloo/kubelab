@@ -5,6 +5,13 @@ metadata:
 spec:
   ingress:
     - from:
+        # Home Dashboard fetches favourite photos.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: home-dashboard
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: home-dashboard
         # The Immich MCP server calls the API.
         - namespaceSelector:
             matchLabels:
