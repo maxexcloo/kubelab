@@ -9,6 +9,7 @@ resources:
   - private-dns.yaml
   - rbac.yaml
   - reconciliation.yaml
+  - storage.yaml
 components:
   - ../../../platform/components/app-template
   - ../../components/default-deny
