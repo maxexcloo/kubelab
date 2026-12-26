@@ -43,7 +43,7 @@ jobs:
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
           project-tools: true
-          tools: arbitre gh hk jq node npm:renovate oxfmt python ruff shellcheck yq
+          tools: arbitre gh hk jq node oxfmt python ruff shellcheck yq
       - if: steps.studio.outputs.tags_only != 'true'
         name: Run Checks
         run: mise run check
