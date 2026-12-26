@@ -21,6 +21,6 @@ configMapGenerator:
   - name: librechat-patches
     files:
       - admin-mcp.cjs
-      - local-context.cjs
+      - bifrost-context.cjs
 components:
   - ../../components/default-deny

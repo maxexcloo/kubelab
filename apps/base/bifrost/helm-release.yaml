@@ -307,7 +307,7 @@ spec:
             base_model: cloud-kimi-flash
             architecture: *reads-images
             context_length: 1048576
-            max_output_tokens: 1048576
+            max_output_tokens: 943718
             input_cost_per_token: 0.0
             output_cost_per_token: 0.0
             cache_read_input_token_cost: 0.0
@@ -534,6 +534,9 @@ spec:
             name: Cloud Kimi Flash
             cel_expression: "provider == 'cloud' && model == 'kimi-flash'"
             enabled: true
+            fallbacks:
+              - model: moonshotai/kimi-k3.2-flash
+                provider: openrouter
             priority: 9
             scope: global
             targets:
@@ -746,6 +749,10 @@ spec:
                 provider: opencode-go
                 allowed_models: ["*"]
                 key_ids: ["*"]
+              - &opencode-zen
+                provider: opencode-zen
+                allowed_models: ["*"]
+                key_ids: ["*"]
               - &openrouter-chat
                 provider: openrouter
                 key_ids: ["*"]
@@ -755,6 +762,7 @@ spec:
                     minimax/minimax-m3.1-flash,
                     minimax/minimax-m4,
                     moonshotai/kimi-k3.1-pro,
+                    moonshotai/kimi-k3.2-flash,
                     openrouter/auto,
                     qwen/qwen4-max,
                     xiaomi/mimo-v2.6-flash,
@@ -826,6 +834,7 @@ spec:
                     minimax/minimax-m3.1-flash,
                     minimax/minimax-m4,
                     moonshotai/kimi-k3.1-pro,
+                    moonshotai/kimi-k3.2-flash,
                     qwen/qwen4-max,
                     xiaomi/mimo-v2.6-flash,
                     xiaomi/mimo-v2.6-pro,
@@ -907,6 +916,7 @@ spec:
               - *local
               - *openai
               - *opencode-go
+              - *opencode-zen
               - *openrouter-chat
               - *refuseless
               - *relace
@@ -1137,6 +1147,11 @@ spec:
         opencode-go:
           keys:
             - name: opencode-go
+              models: ["*"]
+              value: env.OPENCODE_API_KEY
+        opencode-zen:
+          keys:
+            - name: opencode-zen
               models: ["*"]
               value: env.OPENCODE_API_KEY
         openrouter:

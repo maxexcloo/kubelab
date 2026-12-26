@@ -53,10 +53,12 @@ endpoints:
   custom:
     # Each section lists the models Bifrost serves for its x-bf-model-provider. Cloud and Local
     # list the alias groups, and Grok uses CLIProxyAPI through Bifrost.
-    - &defaults
-      name: Cloud
+    - name: Cloud
       apiKey: ${BIFROST_API_KEY}
       baseURL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
+      # Cloud routes fall back to OpenRouter, whose models use varied stop tokens; dropping it avoids 422s.
+      dropParams:
+        - stop
       headers:
         x-bf-model-provider: cloud
       models:
@@ -65,16 +67,11 @@ endpoints:
         fetch: true
       # A live heading summarises long reasoning while it streams.
       reasoningLabel: true
-      # LibreChat builds no token config for cloud endpoints, so this sets their cap and prices.
       # cloud/ prices copy Bifrost's datasheet overrides in marginal USD per million tokens, which
       # tests/test_app_settings.py checks; cloud/ contexts cap chats at 128k, well below the 1M
-      # Bifrost reports. Local omits tokenConfig and reads Radiance's live max_model_len from
-      # Bifrost's /openai/v1/models response via local-context.cjs.
+      # Bifrost reports. Direct providers and Local omit tokenConfig and read live context and
+      # pricing from Bifrost via bifrost-context.cjs.
       tokenConfig:
-        /:
-          prompt: 0
-          completion: 0
-          context: 131072
         cloud/auto:
           prompt: 0
           completion: 0
@@ -144,49 +141,13 @@ endpoints:
       titleModel: current_model
       # A title started alongside the turn is cancelled when the turn stops or is replaced.
       titleTiming: final
-    # The provider sections share Cloud's settings.
-    - <<: *defaults
+    # Direct providers and Local omit static tokenConfig so bifrost-context.cjs fills live context and pricing.
+    - &provider
       name: Abliteration
-      headers:
-        x-bf-model-provider: abliteration
-    - <<: *defaults
-      name: AllModels
-      headers:
-        x-bf-model-provider: allmodels
-    - <<: *defaults
-      name: OpenAI API
-      headers:
-        x-bf-model-provider: openai
-    - <<: *defaults
-      name: Grok
-      headers:
-        x-bf-model-provider: cliproxy-grok
-    - <<: *defaults
-      name: OpenRouter
-      headers:
-        x-bf-model-provider: openrouter
-      # List only OpenRouter's auto model.
-      models:
-        default:
-          - openrouter/openrouter/auto
-        fetch: false
-      # OpenRouter models use varied stop tokens; dropping it avoids 422s.
-      dropParams:
-        - stop
-    - <<: *defaults
-      name: DeepSeek
-      headers:
-        x-bf-model-provider: deepseek
-    - <<: *defaults
-      name: Deploy
-      headers:
-        x-bf-model-provider: deploy
-    # Local omits static tokenConfig so local-context.cjs fills context windows from Bifrost.
-    - name: Local
       apiKey: ${BIFROST_API_KEY}
       baseURL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
       headers:
-        x-bf-model-provider: local
+        x-bf-model-provider: abliteration
       models:
         default:
           - "*"
@@ -195,23 +156,68 @@ endpoints:
       titleConvo: true
       titleModel: current_model
       titleTiming: final
-    - <<: *defaults
+    - <<: *provider
+      name: AllModels
+      headers:
+        x-bf-model-provider: allmodels
+    - <<: *provider
+      name: OpenAI API
+      headers:
+        x-bf-model-provider: openai
+    - <<: *provider
+      name: Grok
+      headers:
+        x-bf-model-provider: cliproxy-grok
+    - <<: *provider
+      name: OpenRouter
+      headers:
+        x-bf-model-provider: openrouter
+      # List only OpenRouter's auto model; fetch is off, so set its baseline context here.
+      models:
+        default:
+          - openrouter/openrouter/auto
+        fetch: false
+      tokenConfig:
+        openrouter/openrouter/auto:
+          prompt: 0
+          completion: 0
+          context: 131072
+      # OpenRouter models use varied stop tokens; dropping it avoids 422s.
+      dropParams:
+        - stop
+    - <<: *provider
+      name: DeepSeek
+      headers:
+        x-bf-model-provider: deepseek
+    - <<: *provider
+      name: Deploy
+      headers:
+        x-bf-model-provider: deploy
+    - <<: *provider
+      name: Local
+      headers:
+        x-bf-model-provider: local
+    - <<: *provider
       name: OpenCode Go
       headers:
         x-bf-model-provider: opencode-go
-    - <<: *defaults
+    - <<: *provider
+      name: OpenCode Zen
+      headers:
+        x-bf-model-provider: opencode-zen
+    - <<: *provider
       name: Refuseless
       headers:
         x-bf-model-provider: refuseless
-    - <<: *defaults
+    - <<: *provider
       name: Relace
       headers:
         x-bf-model-provider: relace
-    - <<: *defaults
+    - <<: *provider
       name: Vercel
       headers:
         x-bf-model-provider: vercel
-    - <<: *defaults
+    - <<: *provider
       name: Vercel Token Pass
       headers:
         x-bf-model-provider: vercel-token-pass
