@@ -9,7 +9,7 @@ spec:
         containers:
           main:
             env:
-              KUROSHIRO_API_URL: https://kuroshiro.${cluster_name}.excloo.dev
+              KUROSHIRO_API_URL: https://trmnl.${public_domain}
               KUROSHIRO_DB_DB: kuroshiro
               KUROSHIRO_DB_HOST: kuroshiro-database-rw
               KUROSHIRO_DB_PASSWORD:
@@ -44,7 +44,7 @@ spec:
               readOnlyRootFilesystem: false
           oauth2-proxy:
             env:
-              OAUTH2_PROXY_REDIRECT_URL: https://kuroshiro.${cluster_name}.excloo.dev/oauth2/callback
+              OAUTH2_PROXY_REDIRECT_URL: https://trmnl.${public_domain}/oauth2/callback
               # TRMNL devices authenticate with their MAC address and access token.
               OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/(current_screen|display|log|setup)/?$,^/firmware/,^/screens/
               UPSTREAM_URI: http://127.0.0.1:3000
@@ -74,7 +74,7 @@ spec:
           gethomepage.dev/description: TRMNL Server Trial
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://kuroshiro.${cluster_name}.excloo.dev
+          gethomepage.dev/href: https://trmnl.${public_domain}
           gethomepage.dev/icon: sh-trmnl
           gethomepage.dev/name: &title Kuroshiro
           monitoring.excloo.dev/enabled: "true"
@@ -82,9 +82,37 @@ spec:
           onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
+          - trmnl.${public_domain}
           - kuroshiro.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:
           - name: private
             namespace: networking
+      # Publicly, only the device paths exist; the private route keeps the
+      # interface on the same hostname.
+      public:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
+        hostnames:
+          - trmnl.${public_domain}
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
+        parentRefs:
+          - name: public-tunnel
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: 4180
+            matches:
+              - path:
+                  type: RegularExpression
+                  value: ^/api/(current_screen|display|log|setup)/?$
+              - path:
+                  type: PathPrefix
+                  value: /firmware
+              - path:
+                  type: PathPrefix
+                  value: /screens
