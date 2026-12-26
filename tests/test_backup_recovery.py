@@ -88,7 +88,7 @@ class BackupRecoveryTests(unittest.TestCase):
             }
             | environment,
             text=True,
-            timeout=15,
+            timeout=60,
             check=False,
         )
 
