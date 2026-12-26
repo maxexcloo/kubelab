@@ -1,0 +1,15 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: kuroshiro
+spec:
+  client:
+    callbackURLs:
+      - https://kuroshiro.${cluster_name}.excloo.dev/oauth2/callback
+    icon: sh-trmnl
+    id: kuroshiro
+    launchURL: https://kuroshiro.${cluster_name}.excloo.dev
+    name: Kuroshiro
+    notes: TRMNL Server Trial
+    pkceEnabled: true
+  item: Kuroshiro
