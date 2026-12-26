@@ -1060,7 +1060,7 @@ spec:
                 - mimo
                 - mimo-flash
                 - qwen
-              value: env.AI_API_KEY
+              value: env.RADIANCE_API_KEY
           network_config:
             allow_private_network: true
             base_url: http://127.0.0.1:8090/cloud
@@ -1087,7 +1087,7 @@ spec:
           keys:
             - name: local
               models: ["*"]
-              value: env.AI_API_KEY
+              value: env.RADIANCE_API_KEY
           network_config: &radiance-network
             allow_private_network: true
             base_url: http://radiance.radiance.svc.cluster.local:8000
@@ -1105,7 +1105,7 @@ spec:
           keys:
             - name: local-images
               models: ["*"]
-              value: env.AI_API_KEY
+              value: env.RADIANCE_API_KEY
           network_config: *radiance-network
           # The typed edit drops Radiance's scale and outscale fields and the reply's scale, so
           # upscalers call /openai_passthrough/v1/images/edits with x-model-provider: local-images.
@@ -1120,12 +1120,9 @@ spec:
               value: env.OPENAI_API_KEY
         opencode-go:
           keys:
-            - name: opencode-go-1
+            - name: opencode-go
               models: ["*"]
-              value: env.OPENCODE_API_KEY_1
-            - name: opencode-go-2
-              models: ["*"]
-              value: env.OPENCODE_API_KEY_2
+              value: env.OPENCODE_API_KEY
         openrouter:
           keys:
             - name: openrouter
