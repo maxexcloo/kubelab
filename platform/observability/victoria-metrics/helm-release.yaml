@@ -185,33 +185,8 @@ spec:
     grafana:
       enabled: false
     kube-state-metrics:
-      collectors:
-        [
-          cronjobs,
-          daemonsets,
-          deployments,
-          endpointslices,
-          horizontalpodautoscalers,
-          ingresses,
-          jobs,
-          leases,
-          limitranges,
-          namespaces,
-          networkpolicies,
-          nodes,
-          persistentvolumeclaims,
-          persistentvolumes,
-          poddisruptionbudgets,
-          pods,
-          replicasets,
-          replicationcontrollers,
-          resourcequotas,
-          services,
-          statefulsets,
-          storageclasses,
-          validatingwebhookconfigurations,
-          volumeattachments,
-        ]
+      # Only the kinds that alerts and the dashboards' Services recipe query.
+      collectors: [cronjobs, deployments, nodes, pods]
       enabled: true
       metricAnnotationsAllowList:
         - deployments=[backup.excloo.dev/resume-state]
@@ -220,7 +195,7 @@ spec:
           memory: 256Mi
         requests:
           cpu: 20m
-          memory: 128Mi
+          memory: 64Mi
       nodeSelector:
         node.excloo.dev/network: internal
     kubeApiServer:
@@ -250,6 +225,8 @@ spec:
       enabled: false
     kubelet:
       vmScrapes:
+        probes:
+          enabled: false
         # cAdvisor already supplies container CPU and memory metrics.
         resources:
           enabled: false
@@ -301,7 +278,7 @@ spec:
             memory: 256Mi
           requests:
             cpu: 20m
-            memory: 64Mi
+            memory: 32Mi
     vmsingle:
       enabled: true
       spec:
