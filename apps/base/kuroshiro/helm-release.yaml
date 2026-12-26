@@ -70,8 +70,7 @@ spec:
             main:
               - path: /app/public/screens/devices
     route:
-      # The panels still store LaraPaper's address, so their requests there come
-      # here. Exact paths outrank LaraPaper's own route.
+      # The panels store this address, which only their Wi-Fi setup can change.
       panels:
         annotations:
           external-dns.kubernetes.io/cloudflare-proxied: "true"
@@ -99,7 +98,7 @@ spec:
                   value: /api/setup
       private:
         annotations:
-          gethomepage.dev/description: TRMNL Server Trial
+          gethomepage.dev/description: TRMNL Server
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://trmnl.${public_domain}

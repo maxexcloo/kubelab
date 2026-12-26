@@ -1,6 +1,5 @@
 """Tests for the 1Password item reconciler."""
 
-import base64
 import contextlib
 import copy
 import importlib.util
@@ -310,25 +309,12 @@ class ReconcilerTests(unittest.TestCase):
         )
         self.assertEqual(RECONCILER.comparable(again), RECONCILER.comparable(stored))
 
-    def test_laravel_key_is_generated_once_with_the_required_encoding(self):
+    def test_unsupported_field_formats_are_rejected(self):
         desired = item_configuration(
-            fields={"app-key"},
-            formats={"app-key": "laravel"},
-            generate={"app-key"},
+            fields={"app-key"}, formats={"app-key": "unsupported"}
         )
-        current = RECONCILER.normalise_item({}, "LaraPaper", desired, "vault")
-        key = current["fields"][0]["value"]
-        self.assertTrue(key.startswith("base64:"))
-        self.assertEqual(
-            len(base64.b64decode(key.removeprefix("base64:"), validate=True)), 32
-        )
-        repeated = RECONCILER.normalise_item(
-            copy.deepcopy(current), "LaraPaper", desired, "vault"
-        )
-        self.assertEqual(repeated, current)
-        desired["formats"]["app-key"] = "unsupported"
         with self.assertRaisesRegex(RuntimeError, "unsupported field formats"):
-            RECONCILER.normalise_item({}, "LaraPaper", desired, "vault")
+            RECONCILER.normalise_item({}, "Application", desired, "vault")
 
     def test_bifrost_virtual_key_is_generated_once_with_its_prefix(self):
         desired = item_configuration(
