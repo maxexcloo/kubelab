@@ -78,7 +78,7 @@ spec:
           gethomepage.dev/icon: sh-trmnl
           gethomepage.dev/name: &title Kuroshiro
           monitoring.excloo.dev/enabled: "true"
-          monitoring.excloo.dev/path: /ping
+          monitoring.excloo.dev/url: https://kuroshiro.${cluster_name}.excloo.dev/ping
           onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
