@@ -8,6 +8,8 @@ spec:
   values:
     controllers:
       homepage:
+        # Never run two tailscaled instances against the same state volume.
+        strategy: Recreate
         containers:
           homepage:
             image:
