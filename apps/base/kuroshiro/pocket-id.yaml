@@ -10,6 +10,6 @@ spec:
     id: kuroshiro
     launchURL: https://trmnl.${public_domain}
     name: Kuroshiro
-    notes: TRMNL Server Trial
+    notes: TRMNL Server
     pkceEnabled: true
   item: Kuroshiro

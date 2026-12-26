@@ -877,8 +877,7 @@ spec:
               - *mcp-karakeep
               - *mcp-kuroshiro
               - *mcp-reactive-resume
-              - &mcp-sure
-                mcp_client_name: sure
+              - mcp_client_name: sure
                 tools_to_execute: ["*"]
               - *mcp-tavily
               - *mcp-unifi-network
