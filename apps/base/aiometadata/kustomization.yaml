@@ -4,13 +4,11 @@ namespace: aiometadata
 resources:
   - external-secrets.yaml
   - namespace.yaml
-  - network-policy.yaml
   - pocket-id.yaml
   - private-dns.yaml
   - storage.yaml
 components:
   - ../../components/application
-  - ../../components/default-deny
   - ../../../platform/backups/credentials
   - ../../../platform/backups/files
 patches:
