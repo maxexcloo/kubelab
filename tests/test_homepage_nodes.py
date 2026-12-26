@@ -50,7 +50,7 @@ class HomepageNodesTests(HomepageDashboardFixture, unittest.TestCase):
                     "name": "Tailscale",
                     "widget": {
                         "type": "tailscale",
-                        "key": "{{HOMEPAGE_VAR_TAILSCALE_API_TOKEN}}",
+                        "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
                     },
                 },
             }
@@ -137,7 +137,7 @@ class HomepageNodesTests(HomepageDashboardFixture, unittest.TestCase):
             groups["mbk"]["Cloudflare"]["widget"]["tunnelid"], "cluster-tunnel"
         )
         self.assertEqual(
-            node["Tailscale"]["widget"]["key"], "{{HOMEPAGE_VAR_TAILSCALE_API_TOKEN}}"
+            node["Tailscale"]["widget"]["key"], "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}"
         )
         self.assertEqual(
             storage["Tailscale"]["href"],
