@@ -50,7 +50,7 @@ spec:
 
                   data "http" "authorisation" {
                     request_headers = {
-                      Authorization = format("Basic %s", base64encode(format("%s:%s", file("application-key-id"), file("application-key"))))
+                      Authorization = sensitive(format("Basic %s", base64encode(format("%s:%s", file("application-key-id"), file("application-key")))))
                     }
                     url = "https://api.backblazeb2.com/b2api/v4/b2_authorize_account"
 
@@ -70,7 +70,7 @@ spec:
 
                     method          = "POST"
                     request_body    = jsonencode(each.value)
-                    request_headers = { Authorization = local.account.authorizationToken }
+                    request_headers = { Authorization = sensitive(local.account.authorizationToken) }
                     url             = format("%s/b2api/v4/%s", local.account.apiInfo.storageApi.apiUrl, each.key)
 
                     # Only a complete, successful list can establish that a bucket or key is absent.

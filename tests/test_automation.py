@@ -157,6 +157,60 @@ class ModuleTests(unittest.TestCase):
                 )
                 self.assertEqual(json.loads(json.loads(result.stdout)), expected)
 
+    def test_storage_retention_hides_uploads_the_day_before_deletion(self):
+        account = {
+            "accountId": "account",
+            "apiInfo": {
+                "storageApi": {
+                    "apiUrl": "https://api.example",
+                    "s3ApiUrl": "https://s3.example",
+                }
+            },
+            "authorizationToken": "token",
+        }
+
+        def response(target, body):
+            return f"""
+              override_data {{
+                target = data.http.{target}
+                values = {{ status_code = 200, response_body = {json.dumps(json.dumps(body))} }}
+              }}
+            """
+
+        self.plan(
+            "b2-object-storage",
+            "b2",
+            f"""
+            mock_provider "b2" {{}}
+            mock_provider "http" {{
+              {response("authorisation", account)}
+              {response('existing["b2_list_buckets"]', {"buckets": []})}
+              {response('existing["b2_list_keys"]', {"keys": [], "nextApplicationKeyId": None})}
+            }}
+            variables {{
+              bucket_name    = "bucket"
+              key_name       = "key"
+              retention_days = null
+            }}
+            run "kept" {{
+              command = plan
+              assert {{
+                condition     = b2_bucket.main.lifecycle_rules[0].days_from_uploading_to_hiding == null
+                error_message = "Uploads must stay without a retention."
+              }}
+            }}
+            run "expiring" {{
+              command = plan
+              variables {{ retention_days = 14 }}
+              assert {{
+                condition     = b2_bucket.main.lifecycle_rules[0].days_from_uploading_to_hiding == 13
+                error_message = "Hiding must leave a day before deletion."
+              }}
+            }}
+            """,
+            {"application-key": "key", "application-key-id": "id"},
+        )
+
     def test_private_dns_uses_the_public_addresses_of_the_target(self):
         lookup = """
             override_data {
