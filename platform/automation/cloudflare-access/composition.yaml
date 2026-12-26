@@ -29,7 +29,7 @@ spec:
                 crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-access
                 gotemplating.fn.crossplane.io/composition-resource-name: workspace
             spec:
-              managementPolicies: ["*"]
+              managementPolicies: [Create, LateInitialize, Observe, Update]
               forProvider:
                 # A new provider version would otherwise conflict with the saved lock file.
                 initArgs: [-upgrade]

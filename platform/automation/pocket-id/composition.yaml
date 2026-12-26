@@ -30,7 +30,7 @@ spec:
                 crossplane.io/external-name: pocket-id.pocket-id-client-{{ $metadata.name }}
                 gotemplating.fn.crossplane.io/composition-resource-name: workspace
             spec:
-              managementPolicies: ["*"]
+              managementPolicies: [Create, LateInitialize, Observe, Update]
               forProvider:
                 # A new provider version would otherwise conflict with the saved lock file.
                 initArgs: [-upgrade]

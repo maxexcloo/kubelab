@@ -19,7 +19,6 @@ spec:
           template: |
             {{- $metadata := .observed.composite.resource.metadata }}
             {{- $spec := .observed.composite.resource.spec }}
-            {{- $outputs := dig "status" "atProvider" "outputs" dict (getComposedResource . "workspace" | default dict) }}
             apiVersion: opentofu.m.upbound.io/v1beta1
             kind: Workspace
             metadata:
@@ -30,8 +29,7 @@ spec:
                 crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-waf
                 gotemplating.fn.crossplane.io/composition-resource-name: workspace
             spec:
-              # Deleting the Workspace deletes the whole ruleset, so only allow that without other rules.
-              managementPolicies: {{ if $outputs.sole_rule }}["*"]{{ else }}[Create, LateInitialize, Observe, Update]{{ end }}
+              managementPolicies: [Create, LateInitialize, Observe, Update]
               forProvider:
                 # A new provider version would otherwise conflict with the saved lock file.
                 initArgs: [-upgrade]
@@ -94,10 +92,6 @@ spec:
                     phase       = "http_request_firewall_custom"
                     rules       = [for rule in distinct(concat(local.rules, [jsonencode(var.rule)])) : jsondecode(rule)]
                     zone_id     = local.zone_id
-                  }
-
-                  output "sole_rule" {
-                    value = alltrue([for rule in local.existing_rules : rule.ref == var.rule.ref])
                   }
               providerConfigRef:
                 kind: ClusterProviderConfig

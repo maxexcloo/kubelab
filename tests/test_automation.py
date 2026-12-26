@@ -305,7 +305,7 @@ class CompositionTests(unittest.TestCase):
                     )
                 )
 
-    def test_storage_is_never_deleted_with_its_app(self):
+    def test_storage_can_never_be_replaced_or_deleted(self):
         text = template("b2-object-storage")
         self.assertIn(
             "managementPolicies: [Create, LateInitialize, Observe, Update]", text
