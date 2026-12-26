@@ -15,4 +15,4 @@ spec:
     pkceEnabled: true
   crossplane:
     compositionRef:
-      name: pocket-id-public-client
+      name: pocket-id-client

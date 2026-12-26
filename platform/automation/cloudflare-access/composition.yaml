@@ -8,133 +8,77 @@ spec:
     kind: CloudflareAccessApplication
   mode: Pipeline
   pipeline:
-    - step: patch-and-transform
+    - step: render
       functionRef:
-        name: crossplane-contrib-function-patch-and-transform
+        name: crossplane-contrib-function-go-templating
       input:
-        apiVersion: pt.fn.crossplane.io/v1beta1
-        kind: Resources
-        resources:
-          - name: application
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $metadata := .observed.composite.resource.metadata }}
+            {{- $spec := .observed.composite.resource.spec }}
+            apiVersion: opentofu.m.upbound.io/v1beta1
+            kind: Workspace
+            metadata:
+              name: {{ $metadata.name }}-access
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                # Workspaces of every namespace keep their state together, so the name carries the namespace.
+                crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-access
+                gotemplating.fn.crossplane.io/composition-resource-name: workspace
+            spec:
+              managementPolicies: [Create, LateInitialize, Observe, Update]
+              forProvider:
+                # A new provider version would otherwise conflict with the saved lock file.
+                initArgs: [-upgrade]
+                source: Inline
+                varmap:
+                  hostname: {{ $spec.hostname }}
+                  name: {{ $spec.name | quote }}
+                  paths: {{ $spec.paths | default list | toJson }}
+                  session_duration: {{ $spec.sessionDuration | default "24h" }}
+                module: |
+                  variable "hostname" { type = string }
+                  variable "name" { type = string }
+                  variable "paths" { type = list(string) }
+                  variable "session_duration" { type = string }
+
+                  locals {
+                    inventory = jsondecode(file("inventory.json"))
+                    login     = length(var.paths) == 0
+                    policies = [
+                      for name in local.login ? ["excloo_id", "gatus"] : ["bypass"] : local.inventory.access_policies[name]
+                    ]
+                    uris = local.login ? [var.hostname] : [for path in var.paths : format("%s/%s", var.hostname, path)]
+                  }
+
+                  data "cloudflare_zero_trust_access_applications" "existing" {
+                    account_id = local.inventory.account_id
+                    name       = var.name
+                  }
+
+                  import {
+                    for_each = toset([for app in data.cloudflare_zero_trust_access_applications.existing.result : app.id if app.name == var.name])
+                    id       = format("accounts/%s/%s", local.inventory.account_id, each.key)
+                    to       = cloudflare_zero_trust_access_application.main
+                  }
+
+                  resource "cloudflare_zero_trust_access_application" "main" {
+                    account_id                = local.inventory.account_id
+                    app_launcher_visible      = local.login
+                    auto_redirect_to_identity = true
+                    destinations              = [for uri in local.uris : { type = "public", uri = uri }]
+                    domain                    = local.uris[0]
+                    name                      = var.name
+                    policies                  = [for index, id in local.policies : { id = id, precedence = index + 1 }]
+                    session_duration          = var.session_duration
+                    type                      = "self_hosted"
+                  }
+              providerConfigRef:
+                kind: ClusterProviderConfig
                 name: cloudflare-access
-              spec:
-                managementPolicies: [Create, LateInitialize, Observe, Update]
-                forProvider:
-                  # The wanted application is inlined because the provider resolves
-                  # secret references in the check logic but not in .payload.
-                  expectedResponseCheck:
-                    logic: "false"
-                    type: CUSTOM
-                  headers:
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  isRemovedCheck:
-                    logic: |-
-                      .payload.body.name as $name |
-                      .response.statusCode == 200
-                      and .response.body.success == true
-                      and (.response.body.result | type) == "array"
-                      and (any(.response.body.result[]; .name == $name) | not)
-                    type: CUSTOM
-                  mappings:
-                    - action: CREATE
-                      body: &application |-
-                        .payload.body.hostname as $hostname
-                        | (.payload.body.paths // []) as $paths
-                        | (if ($paths | length) > 0
-                            then [$paths[] | $hostname + "/" + .]
-                            else [$hostname]
-                          end) as $uris
-                        | {
-                            name: .payload.body.name,
-                            type: "self_hosted",
-                            domain: $uris[0],
-                            destinations: [$uris[] | {type: "public", uri: .}],
-                            app_launcher_visible: (($paths | length) == 0),
-                            auto_redirect_to_identity: true,
-                            session_duration: (.payload.body.sessionDuration // "24h"),
-                            policies: (if ($paths | length) > 0
-                              then [{id: "{{ cloudflare-access:crossplane-system:bypass }}", precedence: 1}]
-                              else [
-                                {id: "{{ cloudflare-access:crossplane-system:excloo-id }}", precedence: 1},
-                                {id: "{{ cloudflare-access:crossplane-system:gatus }}", precedence: 2}
-                              ]
-                            end)
-                          }
-                      method: POST
-                      url: .payload.baseUrl
-                    - action: OBSERVE
-                      url: .payload.baseUrl + "?name=" + (.payload.body.name | @uri)
-                    # Deletion repeats until no application carries the name, which also clears duplicates.
-                    - action: REMOVE
-                      method: DELETE
-                      url: &id |-
-                        .payload.body.name as $name
-                        | .payload.baseUrl + "/" + first(.response.body.result[] | select(.name == $name) | .id)
-                    - action: UPDATE
-                      body: *application
-                      method: PUT
-                      url: *id
-                  payload:
-                    baseUrl: https://api.cloudflare.com/client/v4/accounts/{{ cloudflare-access:crossplane-system:account-id }}/access/apps
-                    body: "{}"
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: cloudflare-access
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-access"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec
-                toFieldPath: spec.forProvider.payload.body
-                transforms:
-                  - type: string
-                    string:
-                      convert: ToJson
-                      type: Convert
-              # One application must match the name, destinations and policies in order.
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec
-                toFieldPath: spec.forProvider.expectedResponseCheck.logic
-                transforms:
-                  - type: string
-                    string:
-                      convert: ToJson
-                      type: Convert
-                  - type: string
-                    string:
-                      fmt: >-
-                        %s as $spec
-                        | ($spec.paths // []) as $paths
-                        | (if ($paths | length) > 0
-                            then [$paths[] | $spec.hostname + "/" + .]
-                            else [$spec.hostname]
-                          end) as $uris
-                        | (if ($paths | length) > 0
-                            then ["{{ cloudflare-access:crossplane-system:bypass }}"]
-                            else ["{{ cloudflare-access:crossplane-system:excloo-id }}", "{{ cloudflare-access:crossplane-system:gatus }}"]
-                          end) as $policies
-                        | .response.statusCode == 200
-                        and .response.body.success == true
-                        and ([.response.body.result[]? | select(.name == $spec.name)] as $apps
-                          | ($apps | length) == 1
-                          and $apps[0].type == "self_hosted"
-                          and [$apps[0].destinations[]? | .uri] == $uris
-                          and $apps[0].app_launcher_visible == (($paths | length) == 0)
-                          and $apps[0].auto_redirect_to_identity == true
-                          and $apps[0].session_duration == ($spec.sessionDuration // "24h")
-                          and ([$apps[0].policies[]?] | sort_by(.precedence) | map(.id)) == $policies)
-                      type: Format
+    - step: ready
+      functionRef:
+        name: crossplane-contrib-function-auto-ready
