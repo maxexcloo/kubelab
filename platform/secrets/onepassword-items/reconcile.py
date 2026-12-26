@@ -3,6 +3,7 @@ import json
 import os
 import secrets
 import ssl
+import time
 import urllib.error
 import urllib.request
 from collections import Counter
@@ -306,6 +307,16 @@ def reconcile_urls(item, desired, *, allow_removal):
     item["urls"] = reconciled
 
 
+def ensure_section(item, label):
+    name = SECTIONS.get(label.split("-")[0], "Application")
+    sections = item["sections"] = item.get("sections") or []
+    section = next((entry for entry in sections if entry.get("label") == name), None)
+    if section is None:
+        section = {"id": name.lower().replace(" ", "-"), "label": name}
+        sections.append(section)
+    return section
+
+
 def place_fields(item):
     for field in item["fields"]:
         label = field_label(field)
@@ -316,15 +327,33 @@ def place_fields(item):
             or label in {"password", "username"}
         ):
             continue
-        name = SECTIONS.get(label.split("-")[0], "Application")
-        sections = item["sections"] = item.get("sections") or []
-        section = next(
-            (entry for entry in sections if entry.get("label") == name), None
+        field["section"] = dict(ensure_section(item, label))
+
+
+def section_order(section):
+    label = section.get("label") or section.get("id") or ""
+    managed = label in {"Application", *SECTIONS.values()}
+    return (not managed, label.casefold(), section.get("id") or "")
+
+
+def sort_item(item):
+    sections = item.get("sections") or []
+    sections.sort(key=section_order)
+    positions = {section.get("id"): index for index, section in enumerate(sections)}
+    sign_in = ["username", "password"]
+
+    def field_order(field):
+        label = field_label(field) or ""
+        section = field.get("section")
+        return (
+            field.get("id") == "notesPlain",
+            sign_in.index(label) if label in sign_in else len(sign_in),
+            positions.get(section.get("id"), len(positions)) if section else -1,
+            label.casefold(),
+            field.get("id") or "",
         )
-        if section is None:
-            section = {"id": name.lower().replace(" ", "-"), "label": name}
-            sections.append(section)
-        field["section"] = dict(section)
+
+    item["fields"].sort(key=field_order)
 
 
 def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
@@ -366,6 +395,9 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
     by_label = {field_label(field): field for field in fields}
     for label in sorted(required_fields):
         field = by_label.get(label)
+        if field is None and label in desired["pushed"]:
+            # An empty placeholder would reach consumers before the PushSecret's value.
+            continue
         if label in desired["constants"]:
             replacement = {"value": desired["constants"][label]}
         elif field and (field.get("value") or field.get("generate")):
@@ -399,12 +431,43 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
             else:
                 field.pop("purpose", None)
     place_fields(current)
+    sort_item(current)
     return current
+
+
+def create_item(vault_id, item):
+    path = f"/vaults/{vault_id}/items"
+
+    def matching_ids():
+        return {
+            summary["id"]
+            for summary in connect(path)
+            if summary["title"] == item["title"]
+        }
+
+    if matching_ids():
+        return False
+    created = connect(path, body=item, method="POST")["id"]
+    # Connect lists new items after a delay, in which a PushSecret can create the
+    # same title. Duplicates break every reference, so keep the PushSecret's item.
+    for _ in range(10):
+        ids = matching_ids()
+        if created in ids:
+            break
+        time.sleep(1)
+    if ids - {created}:
+        connect(f"{path}/{created}", method="DELETE")
+        return False
+    return True
 
 
 def comparable(item):
     ignored = {"createdAt", "lastEditedBy", "updatedAt", "version"}
     result = {key: value for key, value in item.items() if key not in ignored}
+    # Connect always returns notes ahead of sectioned fields, whatever was written.
+    result["fields"] = sorted(
+        result.get("fields") or [], key=lambda field: field.get("id") == "notesPlain"
+    )
     result["sections"] = result.get("sections") or []
     result["urls"] = result.get("urls") or []
     return result
@@ -443,14 +506,15 @@ def main():
         if title in duplicate_titles:
             continue
         if title not in ids:
-            # PushSecrets create their own items; creating one here too would race
-            # them into duplicate titles.
-            if configuration["pushed"]:
-                continue
-            # A missing item starts empty, so every referenced field gets a placeholder.
+            # PushSecrets create SERVER items, so provide the right category and
+            # sections first and leave them only their own fields to add.
             wanted = normalise_item({"title": title}, title, configuration, vault_id)
-            if not dry_run:
-                connect(f"/vaults/{vault_id}/items", body=wanted, method="POST")
+            for label in configuration["pushed"] - {"password", "username"}:
+                ensure_section(wanted, label)
+            sort_item(wanted)
+            if not dry_run and not create_item(vault_id, wanted):
+                print(f"{title} was created elsewhere; left for the next run")
+                continue
             changed += 1
             print(f"{title} {prefix}created")
             continue
