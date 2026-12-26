@@ -48,7 +48,7 @@ spec:
                 key: BIFROST_API_KEY
                 name: bifrost
           - name: NODE_OPTIONS
-            value: --require /patches/admin-mcp.cjs --require /patches/local-context.cjs --require /patches/tool-history.cjs --require /patches/studio-attachments.cjs
+            value: --require /patches/admin-mcp.cjs --require /patches/local-context.cjs
         existingSecretName: librechat
     image:
       # renovate: datasource=docker depName=registry.librechat.ai/librechat-ai/librechat
