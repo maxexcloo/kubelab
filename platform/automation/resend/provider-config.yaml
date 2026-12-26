@@ -23,6 +23,11 @@ spec:
         secret_suffix     = "resend"
       }
       required_providers {
+        http = {
+          source  = "hashicorp/http"
+          # renovate: datasource=terraform-provider depName=hashicorp/http
+          version = "3.6.3"
+        }
         resend = {
           source  = "y0n0zawa/resend"
           # renovate: datasource=terraform-provider depName=y0n0zawa/resend

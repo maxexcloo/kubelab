@@ -8,517 +8,237 @@ spec:
     kind: B2ObjectStorage
   mode: Pipeline
   pipeline:
-    - step: patch-and-transform
+    - step: render
       functionRef:
-        name: crossplane-contrib-function-patch-and-transform
+        name: crossplane-contrib-function-go-templating
       input:
-        apiVersion: pt.fn.crossplane.io/v1beta1
-        kind: Resources
-        resources:
-          - name: authorisation
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
-                name: b2-authorisation
-              spec:
-                managementPolicies: [Observe]
-                forProvider:
-                  expectedResponseCheck:
-                    logic: |-
-                      .response.statusCode == 200
-                      and .response.body.accountId != null
-                      and (.response.body.apiInfo.storageApi.apiUrl | startswith("https://"))
-                      and (.response.body.apiInfo.storageApi.s3ApiUrl | startswith("https://"))
-                      and .response.body.authorizationToken != null
-                    type: CUSTOM
-                  headers:
-                    Authorization: ["{{ b2-credentials:crossplane-system:authorization }}"]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  mappings:
-                    - action: OBSERVE
-                      url: .payload.baseUrl
-                  payload:
-                    baseUrl: https://api.backblazeb2.com/b2api/v4/b2_authorize_account
-                    body: "{}"
-                  secretInjectionConfigs:
-                    - keyMappings:
-                        - missingFieldStrategy: preserve
-                          responseJQ: .body.accountId
-                          secretKey: account-id
-                        - missingFieldStrategy: preserve
-                          responseJQ: .body.authorizationToken
-                          secretKey: authorization-token
-                      secretRef:
-                        name: b2-session
-                        namespace: default
-                      setOwnerReference: true
-                    - keyMappings:
-                        - missingFieldStrategy: preserve
-                          responseJQ: .body.apiInfo.storageApi.s3ApiUrl
-                          secretKey: endpoint
-                      secretRef:
-                        name: b2-application-key
-                        namespace: default
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: b2
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-authorisation"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-session"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: spec.forProvider.secretInjectionConfigs[1].secretRef.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-application-key"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.secretInjectionConfigs[1].secretRef.namespace
-              - type: ToCompositeFieldPath
-                fromFieldPath: status.response.body
-                toFieldPath: status.apiUrl
-                transforms:
-                  - type: string
-                    string:
-                      type: Regexp
-                      regexp:
-                        group: 1
-                        match: '"apiUrl"\s*:\s*"(https://[^"\s]+)"'
-          - name: bucket
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
-                name: b2-bucket
-              spec:
-                managementPolicies: [Create, LateInitialize, Observe, Update]
-                forProvider:
-                  expectedResponseCheck:
-                    logic: |-
-                      .response.statusCode == 200
-                      and ((
-                        if .response.body.buckets
-                        then .response.body.buckets[0]
-                        else .response.body
-                        end
-                      ) as $bucket |
-                        $bucket.bucketType == "allPrivate"
-                        and $bucket.defaultServerSideEncryption.isClientAuthorizedToRead == true
-                        and $bucket.defaultServerSideEncryption.value.algorithm == "AES256"
-                        and $bucket.defaultServerSideEncryption.value.mode == "SSE-B2"
-                        and ($bucket.lifecycleRules | map(with_entries(select(.value != null)))) == [{
-                          "daysFromHidingToDeleting": 1,
-                          "fileNamePrefix": ""
-                        } + (.payload.body.retentionDays | if . then {"daysFromUploadingToHiding": (. - 1)} else {} end)]
-                      )
-                    type: CUSTOM
-                  headers:
-                    Authorization: ["{{ b2-session:default:authorization-token }}"]
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  mappings:
-                    - action: CREATE
-                      body: |-
-                        (.payload.body | del(.retentionDays)) + {
-                          bucketType: "allPrivate",
-                          defaultServerSideEncryption: {
-                            algorithm: "AES256",
-                            mode: "SSE-B2"
-                          },
-                          lifecycleRules: [{
-                            daysFromHidingToDeleting: 1,
-                            daysFromUploadingToHiding: (.payload.body.retentionDays | if . then . - 1 else null end),
-                            fileNamePrefix: ""
-                          }]
-                        }
-                      method: POST
-                      url: .payload.baseUrl + "/b2api/v4/b2_create_bucket"
-                    - action: OBSERVE
-                      body: .payload.body | del(.retentionDays)
-                      method: POST
-                      url: .payload.baseUrl + "/b2api/v4/b2_list_buckets"
-                    # The saved response can be from the last write: a create has a
-                    # bucketId, and an error has a code and lists the bucket again.
-                    - action: UPDATE
-                      body: |-
-                        (.response.body | .bucketId // .buckets[0].bucketId) as $id |
-                        if .response.body.code
-                        then .payload.body | del(.retentionDays)
-                        else (
-                          if $id
-                          then {accountId: .payload.body.accountId, bucketId: $id}
-                          else (.payload.body | del(.retentionDays))
-                          end
-                        ) + {
-                          bucketType: "allPrivate",
-                          defaultServerSideEncryption: {
-                            algorithm: "AES256",
-                            mode: "SSE-B2"
-                          },
-                          lifecycleRules: [{
-                            daysFromHidingToDeleting: 1,
-                            daysFromUploadingToHiding: (.payload.body.retentionDays | if . then . - 1 else null end),
-                            fileNamePrefix: ""
-                          }]
-                        }
-                        end
-                      method: POST
-                      url: |-
-                        .payload.baseUrl + "/b2api/v4/" + (
-                          if .response.body.code then "b2_list_buckets"
-                          elif (.response.body | .bucketId // .buckets[0].bucketId) then "b2_update_bucket"
-                          else "b2_create_bucket"
-                          end
-                        )
-                  payload:
-                    baseUrl: https://pending.invalid
-                    body: "{}"
-                  secretInjectionConfigs:
-                    - keyMappings:
-                        - missingFieldStrategy: preserve
-                          responseJQ: if .body.bucketId then .body.bucketId else .body.buckets[0].bucketId end
-                          secretKey: bucket-id
-                      secretRef:
-                        name: b2-bucket
-                        namespace: default
-                      setOwnerReference: true
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: b2
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-bucket"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-bucket"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: "{{ %s-b2-session:%s:authorization-token }}"
-                  variables:
-                    - fromFieldPath: metadata.name
-                    - fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.headers.Authorization[0]
-              - type: FromCompositeFieldPath
-                fromFieldPath: status.apiUrl
-                toFieldPath: spec.forProvider.payload.baseUrl
-              - type: ToCompositeFieldPath
-                fromFieldPath: status.response.body
-                toFieldPath: status.bucket
-                transforms:
-                  - type: convert
-                    convert:
-                      format: json
-                      toType: object
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: '{"accountId":"{{ %s-b2-session:%s:account-id }}","bucketName":"{{ %s:%s:%s }}"}'
-                  variables:
-                    - fromFieldPath: metadata.name
-                    - fromFieldPath: metadata.namespace
-                    - fromFieldPath: spec.secretRef.name
-                    - fromFieldPath: metadata.namespace
-                    - fromFieldPath: spec.secretRef.bucketKey
-                toFieldPath: spec.forProvider.payload.body
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: '{"accountId":"{{ %s-b2-session:%s:account-id }}","bucketName":"{{ %s:%s:%s }}","retentionDays":%v}'
-                  variables:
-                    - fromFieldPath: metadata.name
-                    - fromFieldPath: metadata.namespace
-                    - fromFieldPath: spec.secretRef.name
-                    - fromFieldPath: metadata.namespace
-                    - fromFieldPath: spec.secretRef.bucketKey
-                    - fromFieldPath: spec.retentionDays
-                toFieldPath: spec.forProvider.payload.body
-          - name: application-key
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
-                name: b2-application-key
-              spec:
-                managementPolicies: [Create, LateInitialize, Observe, Update]
-                forProvider:
-                  expectedResponseCheck:
-                    logic: "false"
-                    type: CUSTOM
-                  headers:
-                    Authorization: ["{{ b2-session:default:authorization-token }}"]
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  mappings:
-                    - action: CREATE
-                      body: .payload.body
-                      method: POST
-                      url: .payload.baseUrl + "/b2api/v4/b2_create_key"
-                    - action: OBSERVE
-                      body: "{accountId: .payload.body.accountId, maxKeyCount: 1000}"
-                      method: POST
-                      url: .payload.baseUrl + "/b2api/v4/b2_list_keys"
-                    - action: UPDATE
-                      body: |-
-                        .payload.body as $desired |
-                        if ([
-                          .response.body.keys[]?
-                          | select(.keyName == $desired.keyName)
-                        ] | length) == 0
-                        then $desired
-                        else error("application key name already exists with different or duplicate settings")
-                        end
-                      method: POST
-                      url: .payload.baseUrl + "/b2api/v4/b2_create_key"
-                  payload:
-                    baseUrl: https://pending.invalid
-                    body: "{}"
-                  secretInjectionConfigs:
-                    - keyMappings:
-                        - missingFieldStrategy: preserve
-                          responseJQ: .body.applicationKeyId
-                          secretKey: access-key-id
-                        - missingFieldStrategy: preserve
-                          responseJQ: .body.applicationKey
-                          secretKey: secret-access-key
-                      secretRef:
-                        name: b2-application-key
-                        namespace: default
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: b2
-            patches:
-              # A key created before its bucket exists gets HTTP 400, which the
-              # provider still reports as Ready; wait for the listed bucket.
-              - type: FromCompositeFieldPath
-                fromFieldPath: status.bucket.buckets[0].bucketId
-                toFieldPath: metadata.annotations[automation.excloo.dev/bucket-id]
-                policy:
-                  fromFieldPath: Required
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-application-key"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-application-key"
-                      type: Format
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: "{{ %s-b2-session:%s:authorization-token }}"
-                  variables:
-                    - fromFieldPath: metadata.name
-                    - fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.headers.Authorization[0]
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: status.apiUrl
-                toFieldPath: spec.forProvider.payload.baseUrl
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: |-
-                      .response.statusCode == 200
-                      and (.payload.body as $desired |
-                        ["{{ %s-b2-bucket:%s:bucket-id }}"] as $bucketIds |
-                        (if .response.body.applicationKeyId
-                         then [.response.body]
-                         else [.response.body.keys[]? | select(.keyName == $desired.keyName)]
-                         end) as $keys |
-                        ($keys | length) == 1
-                        and $keys[0].keyName == $desired.keyName
-                        and ($keys[0].bucketIds | sort) == ($bucketIds | sort)
-                        and ($keys[0].capabilities | sort) == ($desired.capabilities | sort)
-                      )
-                  variables:
-                    - fromFieldPath: metadata.name
-                    - fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.expectedResponseCheck.logic
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: '{"accountId":"{{ %[1]s-b2-session:%[2]s:account-id }}","bucketIds":["{{ %[1]s-b2-bucket:%[2]s:bucket-id }}"],"capabilities":["deleteFiles","listBuckets","listFiles","readBuckets","readFiles","shareFiles","writeFiles"],"keyName":"%[3]s"}'
-                  variables:
-                    - fromFieldPath: metadata.name
-                    - fromFieldPath: metadata.namespace
-                    - fromFieldPath: spec.keyName
-                toFieldPath: spec.forProvider.payload.body
-          # One field per PushSecret: 1Password Connect briefly serves the previous
-          # item version after a write, so a second write in the same push
-          # conflicts (HTTP 400). Separate pushes retry independently instead.
-          - name: onepassword-access-key-id
-            base:
-              apiVersion: external-secrets.io/v1alpha1
-              kind: PushSecret
-              metadata:
-                name: b2-access-key-id
-              spec:
-                data:
-                  - match:
-                      secretKey: access-key-id
-                      remoteRef:
-                        property: object-storage-access-key-id
-                        remoteKey: placeholder
-                    metadata: &metadata
-                      apiVersion: kubernetes.external-secrets.io/v1alpha1
-                      kind: PushSecretMetadata
-                      spec:
-                        tags: [Kubelab]
-                secretStoreRefs:
-                  - kind: ClusterSecretStore
-                    name: onepassword
-                selector:
-                  secret:
-                    name: b2-application-key
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-access-key-id"
-                      type: Format
-              - &push-namespace
-                type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - &push-selector
-                type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: spec.selector.secret.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-application-key"
-                      type: Format
-              - &push-item
-                type: FromCompositeFieldPath
-                fromFieldPath: spec.item
-                toFieldPath: spec.data[0].match.remoteRef.remoteKey
-                policy:
-                  fromFieldPath: Required
-          - name: onepassword-endpoint
-            base:
-              apiVersion: external-secrets.io/v1alpha1
-              kind: PushSecret
-              metadata:
-                name: b2-endpoint
-              spec:
-                data:
-                  - match:
-                      secretKey: endpoint
-                      remoteRef:
-                        property: object-storage-endpoint
-                        remoteKey: placeholder
-                    metadata: *metadata
-                secretStoreRefs:
-                  - kind: ClusterSecretStore
-                    name: onepassword
-                selector:
-                  secret:
-                    name: b2-application-key
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-endpoint"
-                      type: Format
-              - *push-namespace
-              - *push-selector
-              - *push-item
-          - name: onepassword-secret-access-key
-            base:
-              apiVersion: external-secrets.io/v1alpha1
-              kind: PushSecret
-              metadata:
-                name: b2-secret-access-key
-              spec:
-                data:
-                  - match:
-                      secretKey: secret-access-key
-                      remoteRef:
-                        property: object-storage-secret-access-key
-                        remoteKey: placeholder
-                    metadata: *metadata
-                secretStoreRefs:
-                  - kind: ClusterSecretStore
-                    name: onepassword
-                selector:
-                  secret:
-                    name: b2-application-key
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-b2-secret-access-key"
-                      type: Format
-              - *push-namespace
-              - *push-selector
-              - *push-item
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $metadata := .observed.composite.resource.metadata }}
+            {{- $spec := .observed.composite.resource.spec }}
+            {{- $outputs := dig "status" "atProvider" "outputs" dict (getComposedResource . "workspace" | default dict) }}
+            apiVersion: opentofu.m.upbound.io/v1beta1
+            kind: Workspace
+            metadata:
+              name: {{ $metadata.name }}-b2
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                # Workspaces of every namespace keep their state together, so the name carries the namespace.
+                crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-b2
+                gotemplating.fn.crossplane.io/composition-resource-name: workspace
+            spec:
+              managementPolicies: [Create, LateInitialize, Observe, Update]
+              forProvider:
+                env:
+                  - name: TF_VAR_bucket_name
+                    secretKeyRef:
+                      key: {{ $spec.secretRef.bucketKey }}
+                      name: {{ $spec.secretRef.name }}
+                # A new provider version would otherwise conflict with the saved lock file.
+                initArgs: [-upgrade]
+                source: Inline
+                varmap:
+                  key_name: {{ $spec.keyName }}
+                  retention_days: {{ $spec.retentionDays | default "null" }}
+                module: |
+                  variable "bucket_name" { type = string }
+                  variable "key_name" { type = string }
+                  variable "retention_days" { type = number }
+
+                  data "http" "authorisation" {
+                    request_headers = {
+                      Authorization = format("Basic %s", base64encode(format("%s:%s", file("application-key-id"), file("application-key"))))
+                    }
+                    url = "https://api.backblazeb2.com/b2api/v4/b2_authorize_account"
+
+                    lifecycle {
+                      postcondition {
+                        condition     = self.status_code == 200
+                        error_message = "B2 rejected the account authorisation."
+                      }
+                    }
+                  }
+
+                  data "http" "existing" {
+                    for_each = {
+                      b2_list_buckets = { accountId = local.account.accountId, bucketName = var.bucket_name }
+                      b2_list_keys    = { accountId = local.account.accountId, maxKeyCount = 1000 }
+                    }
+
+                    method          = "POST"
+                    request_body    = jsonencode(each.value)
+                    request_headers = { Authorization = local.account.authorizationToken }
+                    url             = format("%s/b2api/v4/%s", local.account.apiInfo.storageApi.apiUrl, each.key)
+
+                    # Only a complete, successful list can establish that a bucket or key is absent.
+                    lifecycle {
+                      postcondition {
+                        condition     = self.status_code == 200 && try(jsondecode(self.response_body).nextApplicationKeyId, null) == null
+                        error_message = "B2 did not list every bucket and key."
+                      }
+                    }
+                  }
+
+                  locals {
+                    account = jsondecode(data.http.authorisation.response_body)
+                  }
+
+                  import {
+                    for_each = toset([
+                      for bucket in jsondecode(data.http.existing["b2_list_buckets"].response_body).buckets : bucket.bucketId
+                    ])
+                    id = each.key
+                    to = b2_bucket.main
+                  }
+
+                  import {
+                    for_each = toset([
+                      for key in jsondecode(data.http.existing["b2_list_keys"].response_body).keys : key.applicationKeyId
+                      if key.keyName == var.key_name
+                    ])
+                    id = each.key
+                    to = b2_application_key.main
+                  }
+
+                  resource "b2_bucket" "main" {
+                    bucket_name = var.bucket_name
+                    bucket_type = "allPrivate"
+
+                    default_server_side_encryption {
+                      algorithm = "AES256"
+                      mode      = "SSE-B2"
+                    }
+
+                    lifecycle_rules {
+                      days_from_hiding_to_deleting  = 1
+                      days_from_uploading_to_hiding = var.retention_days == null ? null : var.retention_days - 1
+                      file_name_prefix              = ""
+                    }
+
+                    lifecycle {
+                      prevent_destroy = true
+                    }
+                  }
+
+                  resource "b2_application_key" "main" {
+                    bucket_ids   = [b2_bucket.main.bucket_id]
+                    capabilities = ["deleteFiles", "listBuckets", "listFiles", "readBuckets", "readFiles", "shareFiles", "writeFiles"]
+                    key_name     = var.key_name
+
+                    lifecycle {
+                      prevent_destroy = true
+                    }
+                  }
+
+                  output "access-key-id" {
+                    value = b2_application_key.main.application_key_id
+                  }
+
+                  output "endpoint" {
+                    value = local.account.apiInfo.storageApi.s3ApiUrl
+                  }
+
+                  output "secret-access-key" {
+                    sensitive = true
+                    value     = local.secret_known ? b2_application_key.main.application_key : null
+                  }
+
+                  output "secret_access_key_known" {
+                    value = local.secret_known
+                  }
+
+                  locals {
+                    secret_known = nonsensitive(try(length(b2_application_key.main.application_key) > 0, false))
+                  }
+              providerConfigRef:
+                kind: ClusterProviderConfig
+                name: b2
+              writeConnectionSecretToRef:
+                name: {{ $metadata.name }}-b2
+            ---
+            apiVersion: external-secrets.io/v1alpha1
+            kind: PushSecret
+            metadata:
+              name: {{ $metadata.name }}-b2-access-key-id
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: onepassword-access-key-id
+            spec:
+              data:
+                - match:
+                    secretKey: access-key-id
+                    remoteRef:
+                      property: object-storage-access-key-id
+                      remoteKey: {{ $spec.item | quote }}
+                  metadata:
+                    apiVersion: kubernetes.external-secrets.io/v1alpha1
+                    kind: PushSecretMetadata
+                    spec:
+                      tags: [Kubelab]
+              secretStoreRefs:
+                - kind: ClusterSecretStore
+                  name: onepassword
+              selector:
+                secret:
+                  name: {{ $metadata.name }}-b2
+            ---
+            apiVersion: external-secrets.io/v1alpha1
+            kind: PushSecret
+            metadata:
+              name: {{ $metadata.name }}-b2-endpoint
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: onepassword-endpoint
+            spec:
+              data:
+                - match:
+                    secretKey: endpoint
+                    remoteRef:
+                      property: object-storage-endpoint
+                      remoteKey: {{ $spec.item | quote }}
+                  metadata:
+                    apiVersion: kubernetes.external-secrets.io/v1alpha1
+                    kind: PushSecretMetadata
+                    spec:
+                      tags: [Kubelab]
+              secretStoreRefs:
+                - kind: ClusterSecretStore
+                  name: onepassword
+              selector:
+                secret:
+                  name: {{ $metadata.name }}-b2
+            {{- /* An adopted credential can't be read back; 1Password keeps the value it already has. */}}
+            {{- if $outputs.secret_access_key_known }}
+            ---
+            apiVersion: external-secrets.io/v1alpha1
+            kind: PushSecret
+            metadata:
+              name: {{ $metadata.name }}-b2-secret-access-key
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: onepassword-secret-access-key
+            spec:
+              data:
+                - match:
+                    secretKey: secret-access-key
+                    remoteRef:
+                      property: object-storage-secret-access-key
+                      remoteKey: {{ $spec.item | quote }}
+                  metadata:
+                    apiVersion: kubernetes.external-secrets.io/v1alpha1
+                    kind: PushSecretMetadata
+                    spec:
+                      tags: [Kubelab]
+              secretStoreRefs:
+                - kind: ClusterSecretStore
+                  name: onepassword
+              selector:
+                secret:
+                  name: {{ $metadata.name }}-b2
+            {{- end }}
+    - step: ready
+      functionRef:
+        name: crossplane-contrib-function-auto-ready

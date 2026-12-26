@@ -8,286 +8,101 @@ spec:
     kind: CloudflareWAFPolicy
   mode: Pipeline
   pipeline:
-    - step: patch-and-transform
+    - step: render
       functionRef:
-        name: crossplane-contrib-function-patch-and-transform
+        name: crossplane-contrib-function-go-templating
       input:
-        apiVersion: pt.fn.crossplane.io/v1beta1
-        kind: Resources
-        resources:
-          - name: zone
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
-                name: cloudflare-zone
-              spec:
-                managementPolicies: [Observe]
-                forProvider:
-                  expectedResponseCheck:
-                    logic: |-
-                      .response.statusCode == 200
-                      and .response.body.success == true
-                      and (.response.body.result | length) == 1
-                      and .response.body.result[0].name == .payload.body.zoneName
-                    type: CUSTOM
-                  headers:
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  mappings:
-                    - action: OBSERVE
-                      url: .payload.baseUrl + "?name=" + .payload.body.zoneName
-                  payload:
-                    baseUrl: https://api.cloudflare.com/client/v4/zones
-                    body: "{}"
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: cloudflare-waf
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-zone"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: ToCompositeFieldPath
-                fromFieldPath: status.response.body
-                toFieldPath: status.zone
-                transforms:
-                  - type: convert
-                    convert:
-                      format: json
-                      toType: object
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec.zoneName
-                toFieldPath: spec.forProvider.payload.body
-                transforms:
-                  - type: string
-                    string:
-                      fmt: '{"zoneName":"%s"}'
-                      type: Format
-          # Not found until a rule creates the zone's entrypoint ruleset.
-          - name: ruleset
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
-                name: cloudflare-ruleset
-              spec:
-                managementPolicies: [Observe]
-                forProvider:
-                  expectedResponseCheck:
-                    logic: .response.statusCode == 200 and .response.body.success == true
-                    type: CUSTOM
-                  headers:
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  mappings:
-                    - action: OBSERVE
-                      url: .payload.baseUrl
-                  payload:
-                    baseUrl: https://pending.invalid
-                    body: "{}"
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: cloudflare-waf
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-ruleset"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: status.zone.result[0].id
-                toFieldPath: spec.forProvider.payload.baseUrl
-                policy:
-                  fromFieldPath: Required
-                transforms:
-                  - type: string
-                    string:
-                      fmt: https://api.cloudflare.com/client/v4/zones/%s/rulesets/phases/http_request_firewall_custom/entrypoint
-                      type: Format
-              - type: ToCompositeFieldPath
-                fromFieldPath: status.response.body
-                toFieldPath: status.ruleset
-                transforms:
-                  - type: convert
-                    convert:
-                      format: json
-                      toType: object
-          - name: waf
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $metadata := .observed.composite.resource.metadata }}
+            {{- $spec := .observed.composite.resource.spec }}
+            {{- $outputs := dig "status" "atProvider" "outputs" dict (getComposedResource . "workspace" | default dict) }}
+            apiVersion: opentofu.m.upbound.io/v1beta1
+            kind: Workspace
+            metadata:
+              name: {{ $metadata.name }}-waf
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                # Workspaces of every namespace keep their state together, so the name carries the namespace.
+                crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-waf
+                gotemplating.fn.crossplane.io/composition-resource-name: workspace
+            spec:
+              # Deleting the Workspace deletes the whole ruleset, so only allow that without other rules.
+              managementPolicies: {{ if $outputs.sole_rule }}["*"]{{ else }}[Create, LateInitialize, Observe, Update]{{ end }}
+              forProvider:
+                # A new provider version would otherwise conflict with the saved lock file.
+                initArgs: [-upgrade]
+                source: Inline
+                varmap:
+                  rule: {{ pick $spec.rule "action" "description" "enabled" "expression" "ref" | toJson }}
+                  zone_name: {{ $spec.zoneName }}
+                module: |
+                  variable "rule" {
+                    type = object({
+                      action      = string
+                      description = string
+                      enabled     = bool
+                      expression  = string
+                      ref         = string
+                    })
+                  }
+                  variable "zone_name" { type = string }
+
+                  data "cloudflare_zones" "main" {
+                    name = var.zone_name
+                  }
+
+                  data "cloudflare_rulesets" "main" {
+                    zone_id = local.zone_id
+                  }
+
+                  data "cloudflare_ruleset" "existing" {
+                    for_each = local.ruleset_ids
+
+                    id      = each.key
+                    zone_id = local.zone_id
+                  }
+
+                  locals {
+                    # The zone has one ruleset for this phase, so rules this policy doesn't own stay in it.
+                    other_rules = flatten([
+                      for ruleset in data.cloudflare_ruleset.existing : [
+                        for rule in coalesce(ruleset.rules, []) : {
+                          for key, value in rule : key => value if value != null && !contains(["categories", "id"], key)
+                        } if rule.ref != var.rule.ref
+                      ]
+                    ])
+                    ruleset_ids = toset([
+                      for ruleset in data.cloudflare_rulesets.main.result : ruleset.id
+                      if ruleset.kind == "zone" && ruleset.phase == "http_request_firewall_custom"
+                    ])
+                    zone_id = one([for zone in data.cloudflare_zones.main.result : zone.id if zone.name == var.zone_name])
+                  }
+
+                  import {
+                    for_each = local.ruleset_ids
+                    id       = format("zones/%s/%s", local.zone_id, each.key)
+                    to       = cloudflare_ruleset.main
+                  }
+
+                  resource "cloudflare_ruleset" "main" {
+                    description = "Kubelab app WAF rules"
+                    kind        = "zone"
+                    name        = "default"
+                    phase       = "http_request_firewall_custom"
+                    rules       = concat(local.other_rules, [var.rule])
+                    zone_id     = local.zone_id
+                  }
+
+                  output "sole_rule" {
+                    value = length(local.other_rules) == 0
+                  }
+              providerConfigRef:
+                kind: ClusterProviderConfig
                 name: cloudflare-waf
-              spec:
-                managementPolicies: [Create, LateInitialize, Observe, Update]
-                forProvider:
-                  expectedResponseCheck:
-                    type: CUSTOM
-                  headers:
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  isRemovedCheck:
-                    logic: |-
-                      .payload.body.ref as $ref
-                      | .response.statusCode == 200
-                      and .response.body.success == true
-                      and (any(.response.body.result.rules[]?; .ref == $ref) | not)
-                    type: CUSTOM
-                  mappings:
-                    # The provider hides the observed rules from a create, so a create
-                    # never replaces them: it adds a ruleset, which Cloudflare rejects
-                    # when the phase has one, until the patches below know the ruleset
-                    # and append the rule to it.
-                    - action: CREATE
-                      body: |-
-                        {
-                          description: "Kubelab app WAF rules",
-                          kind: "zone",
-                          name: "default",
-                          phase: "http_request_firewall_custom",
-                          rules: [.payload.body]
-                        }
-                      method: POST
-                      url: .payload.baseUrl | sub("/phases/http_request_firewall_custom/entrypoint$"; "")
-                    - action: OBSERVE
-                      url: .payload.baseUrl
-                    # Other rules share the zone's entrypoint, so only this rule is deleted.
-                    - action: REMOVE
-                      method: DELETE
-                      url: |-
-                        .payload.body.ref as $ref
-                        | .response.body.result as $ruleset
-                        | (.payload.baseUrl | sub("phases/http_request_firewall_custom/entrypoint$"; ""))
-                          + $ruleset.id + "/rules/" + first($ruleset.rules[] | select(.ref == $ref) | .id)
-                    - action: UPDATE
-                      body: |-
-                        .payload.body as $wanted
-                        | .response.body.result as $current
-                        | {
-                            description: ($current.description // "Kubelab app WAF rules"),
-                            rules: (
-                              [
-                                $current.rules[]?
-                                | select((.ref // "") != $wanted.ref)
-                                | del(.id, .last_updated, .version)
-                              ] + [$wanted]
-                            )
-                          }
-                      method: PUT
-                      url: .payload.baseUrl
-                  payload:
-                    baseUrl: https://api.cloudflare.com/client/v4/zones/pending/rulesets/phases/http_request_firewall_custom/entrypoint
-                    body: '{"action":"block","description":"placeholder","enabled":true,"expression":"false","ref":"placeholder"}'
-                  # The provider masks literal JSON strings, so escape the returned expression.
-                  secretInjectionConfigs:
-                    - keyMappings:
-                        - missingFieldStrategy: preserve
-                          responseJQ: .body.result.rules[]? | select(.ref == "pending") | .expression | @json | .[1:-1]
-                          secretKey: expression
-                      secretRef:
-                        name: cloudflare-waf-response
-                        namespace: default
-                      setOwnerReference: true
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: cloudflare-waf
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-waf"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-waf-response"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec.rule.ref
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].keyMappings[0].responseJQ
-                transforms:
-                  - type: string
-                    string:
-                      fmt: .body.result.rules[]? | select(.ref == "%s") | .expression | @json | .[1:-1]
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: status.zone.result[0].id
-                toFieldPath: spec.forProvider.payload.baseUrl
-                transforms:
-                  - type: string
-                    string:
-                      fmt: https://api.cloudflare.com/client/v4/zones/%s/rulesets/phases/http_request_firewall_custom/entrypoint
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: status.ruleset.result.id
-                toFieldPath: spec.forProvider.mappings[0].body
-                transforms:
-                  - type: string
-                    string:
-                      fmt: '"%s" as $ruleset | .payload.body'
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: status.ruleset.result.id
-                toFieldPath: spec.forProvider.mappings[0].url
-                transforms:
-                  - type: string
-                    string:
-                      fmt: .payload.baseUrl | sub("phases/http_request_firewall_custom/entrypoint$"; "%s/rules")
-                      type: Format
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: '{"action":%q,"description":%q,"enabled":%t,"expression":%q,"ref":%q}'
-                  variables:
-                    - fromFieldPath: spec.rule.action
-                    - fromFieldPath: spec.rule.description
-                    - fromFieldPath: spec.rule.enabled
-                    - fromFieldPath: spec.rule.expression
-                    - fromFieldPath: spec.rule.ref
-                toFieldPath: spec.forProvider.payload.body
-              # The provider resolves secret references in the check logic but not in
-              # .payload, so inline the wanted rule to compare resolved expressions.
-              - type: CombineFromComposite
-                combine:
-                  strategy: string
-                  string:
-                    fmt: >-
-                      .response.statusCode == 200
-                      and .response.body.success == true
-                      and (([.response.body.result.rules[]? | select(.ref == %q) | {action, description, enabled, expression, ref}] | first)
-                      == {"action":%q,"description":%q,"enabled":%t,"expression":%q,"ref":%q})
-                  variables:
-                    - fromFieldPath: spec.rule.ref
-                    - fromFieldPath: spec.rule.action
-                    - fromFieldPath: spec.rule.description
-                    - fromFieldPath: spec.rule.enabled
-                    - fromFieldPath: spec.rule.expression
-                    - fromFieldPath: spec.rule.ref
-                toFieldPath: spec.forProvider.expectedResponseCheck.logic
+    - step: ready
+      functionRef:
+        name: crossplane-contrib-function-auto-ready

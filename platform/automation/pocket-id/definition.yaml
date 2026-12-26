@@ -96,5 +96,5 @@ spec:
                   type: string
               required: [client]
               x-kubernetes-validations:
-                - message: Confidential clients need an item for their secret; public clients have none and use pocket-id-public-client.
+                - message: Confidential clients need an item for their secret; public clients have none.
                   rule: self.client.isPublic != has(self.item)
