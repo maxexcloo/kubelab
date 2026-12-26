@@ -13,6 +13,3 @@ spec:
     name: LibreChat
     notes: AI Chat
     pkceEnabled: true
-  crossplane:
-    compositionRef:
-      name: pocket-id-public-client

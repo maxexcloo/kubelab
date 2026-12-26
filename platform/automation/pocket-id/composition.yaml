@@ -1,0 +1,192 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: pocket-id-client
+spec:
+  compositeTypeRef:
+    apiVersion: automation.excloo.dev/v1alpha1
+    kind: PocketIDClient
+  mode: Pipeline
+  pipeline:
+    - step: render
+      functionRef:
+        name: crossplane-contrib-function-go-templating
+      input:
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $metadata := .observed.composite.resource.metadata }}
+            {{- $spec := .observed.composite.resource.spec }}
+            {{- $outputs := dig "status" "atProvider" "outputs" dict (getComposedResource . "workspace" | default dict) }}
+            apiVersion: opentofu.m.upbound.io/v1beta1
+            kind: Workspace
+            metadata:
+              name: pocket-id-client-{{ $metadata.name }}
+              namespace: pocket-id
+              annotations:
+                # Workspaces of every namespace keep their state together, so the name carries the namespace.
+                crossplane.io/external-name: pocket-id.pocket-id-client-{{ $metadata.name }}
+                gotemplating.fn.crossplane.io/composition-resource-name: workspace
+            spec:
+              managementPolicies: ["*"]
+              forProvider:
+                # A new provider version would otherwise conflict with the saved lock file.
+                initArgs: [-upgrade]
+                source: Inline
+                varmap:
+                  client: {{ $spec.client | toJson }}
+                  group: {{ $metadata.name }}
+                module: |
+                  variable "client" {
+                    type = object({
+                      accessTokenDurationMinutes          = number
+                      callbackURLs                        = list(string)
+                      icon                                = optional(string, "")
+                      id                                  = string
+                      isGroupRestricted                   = bool
+                      isPublic                            = bool
+                      launchURL                           = string
+                      logoutCallbackURLs                  = list(string)
+                      name                                = string
+                      notes                               = string
+                      pkceEnabled                         = bool
+                      refreshTokenDurationMinutes         = number
+                      requiresPushedAuthorizationRequests = bool
+                      requiresReauthentication            = bool
+                      skipConsent                         = bool
+                    })
+                  }
+                  variable "group" { type = string }
+
+                  data "pocketid_clients" "all" {}
+                  data "pocketid_groups" "all" {}
+
+                  locals {
+                    # A name is a dashboard icon, or a selfh.st icon with sh-; a URL is used as is.
+                    # The mdi- and si- glyphs give no logo, and a -light icon supplies the dark-theme logo.
+                    has_logo = !can(regex("^$|^(mdi|si)-", var.client.icon))
+                    logo = startswith(var.client.icon, "sh-") ? format(
+                      "https://cdn.jsdelivr.net/gh/selfhst/icons/png/%s.png", trimprefix(var.client.icon, "sh-")
+                      ) : startswith(var.client.icon, "http") ? var.client.icon : format(
+                      "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/%s.png", var.client.icon
+                    )
+                  }
+
+                  import {
+                    for_each = toset([for client in data.pocketid_clients.all.clients : client.id if client.id == var.client.id])
+                    id       = each.key
+                    to       = pocketid_client.main
+                  }
+
+                  import {
+                    for_each = toset([for group in data.pocketid_groups.all.groups : group.id if group.name == var.group])
+                    id       = each.key
+                    to       = pocketid_group.main
+                  }
+
+                  resource "pocketid_group" "main" {
+                    friendly_name = var.client.name
+                    name          = var.group
+                  }
+
+                  resource "pocketid_client" "main" {
+                    access_token_duration_minutes = var.client.accessTokenDurationMinutes
+                    allowed_user_groups = var.client.isGroupRestricted ? [
+                      one([for group in data.pocketid_groups.all.groups : group.id if group.name == "all_apps"]),
+                      pocketid_group.main.id,
+                    ] : null
+                    callback_urls                         = var.client.callbackURLs
+                    client_id                             = var.client.id
+                    dark_logo_url                         = local.has_logo && endswith(var.client.icon, "-light") ? local.logo : null
+                    is_public                             = var.client.isPublic
+                    launch_url                            = var.client.launchURL
+                    logo_url                              = local.has_logo ? replace(local.logo, "/-light\\.png$/", ".png") : null
+                    logout_callback_urls                  = length(var.client.logoutCallbackURLs) > 0 ? var.client.logoutCallbackURLs : null
+                    name                                  = var.client.name
+                    notes                                 = var.client.notes
+                    pkce_enabled                          = var.client.pkceEnabled
+                    refresh_token_duration_minutes        = var.client.refreshTokenDurationMinutes
+                    requires_pushed_authorization_requests = var.client.requiresPushedAuthorizationRequests
+                    requires_reauthentication             = var.client.requiresReauthentication
+                    skip_consent                          = var.client.skipConsent
+                  }
+
+                  output "oidc-client-id" {
+                    value = pocketid_client.main.id
+                  }
+
+                  output "oidc-client-secret" {
+                    sensitive = true
+                    value     = pocketid_client.main.client_secret
+                  }
+
+                  output "client_secret_known" {
+                    value = nonsensitive(pocketid_client.main.client_secret != null)
+                  }
+              providerConfigRef:
+                kind: ClusterProviderConfig
+                name: pocket-id
+              writeConnectionSecretToRef:
+                name: pocket-id-client-{{ $metadata.name }}
+            {{- if $spec.item }}
+            ---
+            apiVersion: external-secrets.io/v1alpha1
+            kind: PushSecret
+            metadata:
+              name: pocket-id-client-id-{{ $metadata.name }}
+              namespace: pocket-id
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: onepassword-client-id
+            spec:
+              data:
+                - match:
+                    secretKey: oidc-client-id
+                    remoteRef:
+                      property: oidc-client-id
+                      remoteKey: {{ $spec.item | quote }}
+                  metadata:
+                    apiVersion: kubernetes.external-secrets.io/v1alpha1
+                    kind: PushSecretMetadata
+                    spec:
+                      tags: [{{ $spec.itemTag | default "Kubelab" }}]
+              secretStoreRefs:
+                - kind: ClusterSecretStore
+                  name: onepassword
+              selector:
+                secret:
+                  name: pocket-id-client-{{ $metadata.name }}
+            {{- end }}
+            {{- /* An adopted credential can't be read back; 1Password keeps the value it already has. */}}
+            {{- if $outputs.client_secret_known }}
+            ---
+            apiVersion: external-secrets.io/v1alpha1
+            kind: PushSecret
+            metadata:
+              name: pocket-id-client-secret-{{ $metadata.name }}
+              namespace: pocket-id
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: onepassword-client-secret
+            spec:
+              data:
+                - match:
+                    secretKey: oidc-client-secret
+                    remoteRef:
+                      property: oidc-client-secret
+                      remoteKey: {{ $spec.item | quote }}
+                  metadata:
+                    apiVersion: kubernetes.external-secrets.io/v1alpha1
+                    kind: PushSecretMetadata
+                    spec:
+                      tags: [{{ $spec.itemTag | default "Kubelab" }}]
+              secretStoreRefs:
+                - kind: ClusterSecretStore
+                  name: onepassword
+              selector:
+                secret:
+                  name: pocket-id-client-{{ $metadata.name }}
+            {{- end }}
+    - step: ready
+      functionRef:
+        name: crossplane-contrib-function-auto-ready
