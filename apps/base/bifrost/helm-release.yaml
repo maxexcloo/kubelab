@@ -658,9 +658,6 @@ spec:
               - &mcp-reactive-resume
                 mcp_client_name: reactive_resume
                 tools_to_execute: ["*"]
-              - &mcp-sure
-                mcp_client_name: sure
-                tools_to_execute: ["*"]
               - &mcp-tavily
                 mcp_client_name: tavily
                 tools_to_execute: ["*"]
@@ -863,7 +860,9 @@ spec:
               - *mcp-immich
               - *mcp-karakeep
               - *mcp-reactive-resume
-              - *mcp-sure
+              - &mcp-sure
+                mcp_client_name: sure
+                tools_to_execute: ["*"]
               - *mcp-tavily
               - *mcp-unifi-network
           - id: papra
