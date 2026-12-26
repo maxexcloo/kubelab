@@ -59,7 +59,7 @@ spec:
               metadata:
                 name: private-dns
               spec:
-                managementPolicies: [Create, Delete, LateInitialize, Observe, Update]
+                managementPolicies: [Create, LateInitialize, Observe, Update]
                 forProvider:
                   expectedResponseCheck:
                     type: CUSTOM
