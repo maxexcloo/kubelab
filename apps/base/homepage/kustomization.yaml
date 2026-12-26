@@ -4,11 +4,11 @@ namespace: homepage
 resources:
   - external-secrets.yaml
   - helm-release.yaml
+  - inventory.yaml
   - namespace.yaml
   - network-policy.yaml
   - private-dns.yaml
   - rbac.yaml
-  - reconciliation.yaml
   - storage.yaml
 components:
   - ../../../platform/components/app-template

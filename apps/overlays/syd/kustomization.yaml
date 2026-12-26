@@ -85,6 +85,18 @@ patches:
           kustomize.toolkit.fluxcd.io/substitute: disabled
     target:
       kind: ConfigMap
+  # homepage-inventory consumes the base64-encoded Homelab inventory from cluster settings.
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: homepage-inventory
+        annotations:
+          kustomize.toolkit.fluxcd.io/substitute: enabled
+    target:
+      kind: ConfigMap
+      name: homepage-inventory
+      namespace: homepage
   # Kustomize assumes custom kinds are namespaced; Pocket ID clients are cluster-scoped.
   - patch: |-
       - op: add

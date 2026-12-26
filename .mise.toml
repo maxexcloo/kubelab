@@ -74,8 +74,9 @@ trap 'rm -fr -- "$temporary_directory"' EXIT
 inventory=${HOMELAB_DIRECTORY:+$HOMELAB_DIRECTORY/inventory.json}
 if [ -z "$inventory" ]; then
   inventory="$temporary_directory/inventory.json"
-  kubectl kustomize apps/base/homepage/inventory > "$temporary_directory/configmap.yaml"
-  yq -er '.data."inventory.json"' "$temporary_directory/configmap.yaml" > "$inventory"
+  scripts/render_manifests.sh "$temporary_directory/manifests"
+  yq -er 'select(.kind == "ConfigMap" and .metadata.name == "homepage-inventory") | .binaryData."inventory.json" | @base64d' \
+    "$temporary_directory/manifests/apps/overlays/syd.yaml" > "$inventory"
 fi
 HOMELAB_INFRASTRUCTURE_FILE=tests/fixtures/homepage/infrastructure.json \
   HOMEPAGE_BESZEL_ROUTES=tests/fixtures/homepage/beszel-routes.json \
