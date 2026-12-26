@@ -9,6 +9,12 @@ spec:
         containers:
           main:
             env:
+              IMMICH_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    key: IMMICH_API_KEY
+                    name: home-dashboard-immich
+              IMMICH_URL: http://immich-server.immich.svc.cluster.local:2283
               TZ: ${time_zone}
             image:
               repository: ghcr.io/maxexcloo/home-dashboard
