@@ -70,6 +70,33 @@ spec:
             main:
               - path: /app/public/screens/devices
     route:
+      # The panels still store LaraPaper's address, so their requests there come
+      # here. Exact paths outrank LaraPaper's own route.
+      panels:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
+        hostnames:
+          - larapaper.${public_domain}
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
+        parentRefs:
+          - name: public-tunnel
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+                port: 4180
+            matches:
+              - path:
+                  type: Exact
+                  value: /api/display
+              - path:
+                  type: Exact
+                  value: /api/log
+              - path:
+                  type: Exact
+                  value: /api/setup
       private:
         annotations:
           gethomepage.dev/description: TRMNL Server Trial
