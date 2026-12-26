@@ -143,3 +143,8 @@ spec:
               - path:
                   type: PathPrefix
                   value: /screens
+    service:
+      main:
+        ports:
+          metrics:
+            port: 3000
