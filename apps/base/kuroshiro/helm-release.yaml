@@ -10,6 +10,8 @@ spec:
           main:
             env:
               KUROSHIRO_API_URL: https://trmnl.${public_domain}
+              KUROSHIRO_ASSISTANT_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
+              KUROSHIRO_ASSISTANT_MODEL: cloud/auto
               KUROSHIRO_DB_DB: kuroshiro
               KUROSHIRO_DB_HOST: kuroshiro-database-rw
               KUROSHIRO_DB_PASSWORD:
@@ -22,9 +24,13 @@ spec:
                   secretKeyRef:
                     key: username
                     name: kuroshiro-database
+              KUROSHIRO_MCP_ENABLED: "true"
               # Kuroshiro has no TLS setting; its PostgreSQL client reads this one.
               PGSSLMODE: no-verify
               TZ: ${time_zone}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/usetrmnl/kuroshiro
               tag: 0.27.1

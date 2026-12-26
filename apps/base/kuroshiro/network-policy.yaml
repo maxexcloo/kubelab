@@ -13,6 +13,16 @@ spec:
               app.kubernetes.io/name: traefik
       ports:
         - port: 4180
+    # Bifrost's MCP gateway serves the app's /mcp endpoint.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bifrost
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bifrost
+      ports:
+        - port: 3000
     - from:
         - namespaceSelector:
             matchLabels:
