@@ -8,6 +8,8 @@ spec:
   values:
     controllers:
       homepage:
+        # Never run two tailscaled instances against the same state volume.
+        strategy: Recreate
         containers:
           homepage:
             image:
@@ -64,7 +66,6 @@ spec:
               - --watch
               - /source
               - /output
-              - /publish
             env:
               HOMELAB_DIRECTORY: /homelab
               HOMELAB_INFRASTRUCTURE_FILE: /infrastructure/inventory.json
@@ -228,15 +229,6 @@ spec:
           homepage:
             endpoints:
               - path: /homelab
-                readOnly: true
-      published-routes:
-        type: emptyDir
-        advancedMounts:
-          homepage:
-            endpoints:
-              - path: /publish
-            homepage:
-              - path: /app/public/dashboard
                 readOnly: true
       tailscale-state:
         existingClaim: tailscale-state
