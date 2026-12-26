@@ -18,7 +18,7 @@ spec:
               TZ: ${time_zone}
             image:
               repository: ghcr.io/maxexcloo/home-dashboard
-              tag: 2026.12.26-12
+              tag: 2026.12.26-14
             probes:
               liveness: &health
                 path: /version
