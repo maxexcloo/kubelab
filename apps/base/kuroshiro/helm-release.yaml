@@ -46,7 +46,8 @@ spec:
             env:
               OAUTH2_PROXY_REDIRECT_URL: https://trmnl.${public_domain}/oauth2/callback
               # TRMNL devices authenticate with their MAC address and access token.
-              OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/(current_screen|display|log|setup)/?$,^/firmware/,^/screens/
+              # Home Assistant reads the device list, which holds no keys, on the private route.
+              OAUTH2_PROXY_SKIP_AUTH_ROUTES: GET=^/api/devices$,^/api/(current_screen|display|log|setup)/?$,^/firmware/,^/screens/
               UPSTREAM_URI: http://127.0.0.1:3000
     defaultPodOptions:
       securityContext:
