@@ -1,4 +1,3 @@
-import base64
 import copy
 import json
 import os
@@ -276,8 +275,6 @@ def field_type(label, concealed):
 
 
 def generated_value(field_format=None):
-    if field_format == "laravel":
-        return {"value": "base64:" + base64.b64encode(secrets.token_bytes(32)).decode()}
     if field_format == "bifrost":
         # Bifrost accepts virtual keys only with its own prefix.
         return {"value": "sk-bf-" + secrets.token_hex(24)}
@@ -337,7 +334,7 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
         | set(desired["constants"])
         | set(desired["defaults"])
     )
-    if set(desired["formats"].values()) - {"alphanumeric", "bifrost", "laravel"}:
+    if set(desired["formats"].values()) - {"alphanumeric", "bifrost"}:
         raise RuntimeError(f"1Password item {title} has unsupported field formats")
     current["category"] = "LOGIN" if desired["login"] else "SERVER"
     current.setdefault("tags", ["Kubelab"])

@@ -327,21 +327,6 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{KARAKEEP_API_KEY}}"
-  larapaper:
-    type: streamable-http
-    chatMenu: false
-    description: Manage e-paper devices, playlists and screens in LaraPaper.
-    requiresOAuth: false
-    startup: false
-    title: LaraPaper
-    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/larapaper
-    customUserVars:
-      LARAPAPER_API_KEY:
-        description: Your personal Bifrost virtual key authorised for LaraPaper. Ordinary chat keys cannot access these tools.
-        sensitive: true
-        title: Personal API Key
-    headers:
-      x-bf-vk: "{{LARAPAPER_API_KEY}}"
   reactive-resume:
     type: streamable-http
     description: Read and edit resumes, cover letters and job applications in Reactive Resume.

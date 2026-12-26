@@ -113,12 +113,6 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: kuroshiro
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: larapaper
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: larapaper
       ports:
         - port: 8080
           protocol: TCP
@@ -153,12 +147,6 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: kuroshiro
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: larapaper
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: larapaper
       ports:
         - port: 8428
           protocol: TCP
