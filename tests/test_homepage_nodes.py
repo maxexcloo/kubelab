@@ -244,8 +244,9 @@ class HomepageNodesTests(HomepageDashboardFixture, unittest.TestCase):
                 self.assertEqual(
                     widgets[0]["unifi_console"],
                     {
-                        "key": "{{HOMEPAGE_VAR_UNIFI_API_KEY}}",
+                        "password": "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}",
                         "url": "https://sol.mbk.example.net",
+                        "username": "{{HOMEPAGE_VAR_UNIFI_USERNAME}}",
                     },
                 )
                 kubernetes = next(
