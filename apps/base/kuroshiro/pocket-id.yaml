@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://kuroshiro.${cluster_name}.excloo.dev/oauth2/callback
+      - https://trmnl.${public_domain}/oauth2/callback
     icon: sh-trmnl
     id: kuroshiro
-    launchURL: https://kuroshiro.${cluster_name}.excloo.dev
+    launchURL: https://trmnl.${public_domain}
     name: Kuroshiro
     notes: TRMNL Server Trial
     pkceEnabled: true
