@@ -29,8 +29,11 @@ spec:
             - matchers:
                 - alertname="FileBackupOverdue"
               repeat_interval: 24h
+            - matchers:
+                - alertname="PushoverDeliveryFailing"
+              receiver: owner-email
         receivers:
-          - name: owner
+          - name: owner-email
             email_configs:
               - auth_password_file: /etc/vm/secrets/alertmanager-resend/password
                 auth_username: resend
@@ -38,6 +41,7 @@ spec:
                 send_resolved: true
                 smarthost: smtp.resend.com:587
                 to: ${owner_email}
+          - name: owner
             pushover_configs:
               - priority: '{{ if eq .Status "firing" }}1{{ else }}0{{ end }}'
                 send_resolved: true
@@ -127,6 +131,14 @@ spec:
                 for: 15m
                 annotations:
                   summary: WAL is waiting to be archived for {{ $labels.cnpg_cluster }}
+      notifications:
+        groups:
+          - name: notifications
+            rules:
+              - alert: PushoverDeliveryFailing
+                expr: sum by (cluster) (increase(alertmanager_notifications_failed_total{integration="pushover"}[30m])) > 1
+                annotations:
+                  summary: Pushover is not delivering alerts, so check Alertmanager for any that were missed
       targets:
         groups:
           - name: targets
