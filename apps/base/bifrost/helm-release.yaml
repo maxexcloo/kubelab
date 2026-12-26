@@ -910,7 +910,8 @@ spec:
             value: env.VIRTUAL_KEY_SURE
             provider_configs: *cloud-auto
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
-      # only this pod through their network policies.
+      # only this pod through their network policies, except Home Assistant, which
+      # uses a secret URL path.
       mcp:
         enabled: true
         # Code Mode exposes each agent server through four discovery and execution
