@@ -50,6 +50,7 @@ spec:
                   - ALL
             env:
               HOMEPAGE_ALLOWED_HOSTS: home.${public_domain},homepage.${cluster_name}.excloo.dev
+              HOMEPAGE_FILE_TAILSCALE_API_TOKEN: /tailscale/token
             envFrom:
               - secretRef:
                   name: homepage
@@ -233,6 +234,14 @@ spec:
               - path: /publish
             homepage:
               - path: /app/public/dashboard
+                readOnly: true
+      tailscale-token:
+        name: homepage-tailscale-token
+        type: secret
+        advancedMounts:
+          homepage:
+            homepage:
+              - path: /tailscale
                 readOnly: true
       temporary:
         type: emptyDir
