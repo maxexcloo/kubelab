@@ -67,16 +67,15 @@ spec:
                   }
 
                   locals {
-                    # The zone has one ruleset for this phase, so rules this policy doesn't own stay in it.
-                    other_rules = flatten([
-                      for ruleset in data.cloudflare_ruleset.existing : [
-                        for rule in coalesce(ruleset.rules, []) : {
-                          for key, value in rule : key => value if value != null && !contains(["categories", "id"], key)
-                        } if rule.ref != var.rule.ref
-                      ]
-                    ])
+                    # The zone has one ruleset for this phase, so keep other rules, and every rule's place, in it.
+                    existing_rules = flatten([for ruleset in data.cloudflare_ruleset.existing : coalesce(ruleset.rules, [])])
+                    rules = [
+                      for rule in local.existing_rules : rule.ref == var.rule.ref ? jsonencode(var.rule) : jsonencode({
+                        for key, value in rule : key => value if value != null && !contains(["categories", "id"], key)
+                      })
+                    ]
                     ruleset_ids = toset([
-                      for ruleset in data.cloudflare_rulesets.main.result : ruleset.id
+                      for ruleset in data.cloudflare_rulesets.main.rulesets : ruleset.id
                       if ruleset.kind == "zone" && ruleset.phase == "http_request_firewall_custom"
                     ])
                     zone_id = one([for zone in data.cloudflare_zones.main.result : zone.id if zone.name == var.zone_name])
@@ -93,12 +92,12 @@ spec:
                     kind        = "zone"
                     name        = "default"
                     phase       = "http_request_firewall_custom"
-                    rules       = concat(local.other_rules, [var.rule])
+                    rules       = [for rule in distinct(concat(local.rules, [jsonencode(var.rule)])) : jsondecode(rule)]
                     zone_id     = local.zone_id
                   }
 
                   output "sole_rule" {
-                    value = length(local.other_rules) == 0
+                    value = alltrue([for rule in local.existing_rules : rule.ref == var.rule.ref])
                   }
               providerConfigRef:
                 kind: ClusterProviderConfig

@@ -97,20 +97,20 @@ spec:
                       one([for group in data.pocketid_groups.all.groups : group.id if group.name == "all_apps"]),
                       pocketid_group.main.id,
                     ] : null
-                    callback_urls                         = var.client.callbackURLs
-                    client_id                             = var.client.id
-                    dark_logo_url                         = local.has_logo && endswith(var.client.icon, "-light") ? local.logo : null
-                    is_public                             = var.client.isPublic
-                    launch_url                            = var.client.launchURL
-                    logo_url                              = local.has_logo ? replace(local.logo, "/-light\\.png$/", ".png") : null
-                    logout_callback_urls                  = length(var.client.logoutCallbackURLs) > 0 ? var.client.logoutCallbackURLs : null
-                    name                                  = var.client.name
-                    notes                                 = var.client.notes
-                    pkce_enabled                          = var.client.pkceEnabled
-                    refresh_token_duration_minutes        = var.client.refreshTokenDurationMinutes
+                    callback_urls                          = var.client.callbackURLs
+                    client_id                              = var.client.id
+                    dark_logo_url                          = local.has_logo && endswith(var.client.icon, "-light") ? local.logo : null
+                    is_public                              = var.client.isPublic
+                    launch_url                             = var.client.launchURL
+                    logo_url                               = local.has_logo ? replace(local.logo, "/-light\\.png$/", ".png") : null
+                    logout_callback_urls                   = length(var.client.logoutCallbackURLs) > 0 ? var.client.logoutCallbackURLs : null
+                    name                                   = var.client.name
+                    notes                                  = var.client.notes
+                    pkce_enabled                           = var.client.pkceEnabled
+                    refresh_token_duration_minutes         = var.client.refreshTokenDurationMinutes
                     requires_pushed_authorization_requests = var.client.requiresPushedAuthorizationRequests
-                    requires_reauthentication             = var.client.requiresReauthentication
-                    skip_consent                          = var.client.skipConsent
+                    requires_reauthentication              = var.client.requiresReauthentication
+                    skip_consent                           = var.client.skipConsent
                   }
 
                   output "oidc-client-id" {
