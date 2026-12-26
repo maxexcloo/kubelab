@@ -38,6 +38,11 @@ spec:
                 send_resolved: true
                 smarthost: smtp.resend.com:587
                 to: ${owner_email}
+            pushover_configs:
+              - priority: '{{ if eq .Status "firing" }}1{{ else }}0{{ end }}'
+                send_resolved: true
+                token_file: /etc/vm/secrets/alertmanager-pushover/token
+                user_key_file: /etc/vm/secrets/alertmanager-pushover/user-key
       enabled: true
       spec:
         nodeSelector:
@@ -49,6 +54,7 @@ spec:
             cpu: 10m
             memory: 32Mi
         secrets:
+          - alertmanager-pushover
           - alertmanager-resend
         selectAllByDefault: false
     coreDns:
