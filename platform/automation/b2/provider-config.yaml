@@ -5,3 +5,41 @@ metadata:
 spec:
   credentials:
     source: None
+---
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: b2
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        in_cluster_config = true
+        namespace         = "crossplane-system"
+        secret_suffix     = "b2"
+      }
+      required_providers {
+        b2 = {
+          source  = "backblaze/b2"
+          # renovate: datasource=terraform-provider depName=backblaze/b2
+          version = "0.15.0"
+        }
+      }
+    }
+    provider "b2" {
+      application_key    = file("application-key")
+      application_key_id = file("application-key-id")
+    }
+  credentials:
+    - filename: application-key
+      source: Secret
+      secretRef:
+        key: password
+        name: b2-credentials
+        namespace: crossplane-system
+    - filename: application-key-id
+      source: Secret
+      secretRef:
+        key: username
+        name: b2-credentials
+        namespace: crossplane-system

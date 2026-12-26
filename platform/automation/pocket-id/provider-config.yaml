@@ -5,3 +5,35 @@ metadata:
 spec:
   credentials:
     source: None
+---
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: pocket-id
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        in_cluster_config = true
+        namespace         = "crossplane-system"
+        secret_suffix     = "pocket-id"
+      }
+      required_providers {
+        pocketid = {
+          source  = "pocket-id/pocketid"
+          # renovate: datasource=terraform-provider depName=pocket-id/pocketid
+          version = "3.2.0"
+        }
+      }
+    }
+    provider "pocketid" {
+      api_token = file("api-token")
+      base_url  = "http://pocket-id.pocket-id.svc.cluster.local:1411"
+    }
+  credentials:
+    - filename: api-token
+      source: Secret
+      secretRef:
+        key: STATIC_API_KEY
+        name: pocket-id
+        namespace: pocket-id

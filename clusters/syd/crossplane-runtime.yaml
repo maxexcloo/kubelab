@@ -9,7 +9,16 @@ spec:
   healthChecks:
     - apiVersion: pkg.crossplane.io/v1
       kind: Function
+      name: crossplane-contrib-function-auto-ready
+    - apiVersion: pkg.crossplane.io/v1
+      kind: Function
+      name: crossplane-contrib-function-go-templating
+    - apiVersion: pkg.crossplane.io/v1
+      kind: Function
       name: crossplane-contrib-function-patch-and-transform
     - apiVersion: pkg.crossplane.io/v1
       kind: Provider
       name: crossplane-contrib-provider-http
+    - apiVersion: pkg.crossplane.io/v1
+      kind: Provider
+      name: upbound-provider-opentofu
