@@ -84,7 +84,7 @@ spec:
                   }
 
                   data "http" "rules" {
-                    request_headers = { Authorization = format("Bearer %s", file("api-token")) }
+                    request_headers = { Authorization = sensitive(format("Bearer %s", file("api-token"))) }
                     url             = format("https://api.controld.com/profiles/%s/rules", var.profile_id)
 
                     lifecycle {
