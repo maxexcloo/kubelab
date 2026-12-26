@@ -4,13 +4,11 @@ namespace: radiance
 resources:
   - external-secrets.yaml
   - namespace.yaml
-  - network-policy.yaml
   - pocket-id.yaml
   - resource-claim-template.yaml
   - vm-service-scrape.yaml
 components:
   - ../../components/workload
-  - ../../components/default-deny
   - ../../components/oauth2-proxy
   - ../../components/civitai-dns
 patches:
