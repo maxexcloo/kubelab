@@ -9,6 +9,11 @@ import urllib.request
 from collections import Counter
 
 ANNOTATION_PREFIX = "onepassword.excloo.dev/"
+# Credentials whose PushSecret is absent while OpenTofu can't read an adopted one back.
+COMPOSITE_CREDENTIALS = {
+    "b2objectstorages": "object-storage-secret-access-key",
+    "pocketidclients": "oidc-client-secret",
+}
 KUBERNETES_HOST = "https://kubernetes.default.svc"
 KUBERNETES_SERVICE_ACCOUNT = "/var/run/secrets/kubernetes.io/serviceaccount"
 SECRET_WORDS = {"key", "password", "secret", "token"}
@@ -222,6 +227,16 @@ def discover_items():
         if owner_title:
             for key, value in item_configuration(resource).items():
                 desired[owner_title][key].update(value)
+    for plural, field in COMPOSITE_CREDENTIALS.items():
+        for resource in kubernetes_list(
+            f"/apis/automation.excloo.dev/v1alpha1/{plural}"
+        ):
+            # Public clients have no item because they have no secret.
+            title = resource["spec"].get("item")
+            if title:
+                item = desired.setdefault(title, new_item())
+                item["fields"].add(field)
+                item["pushed"].add(field)
     # Split public and private routes of one app share their item's URLs.
     app_hostnames = {}
     for route in routes:
