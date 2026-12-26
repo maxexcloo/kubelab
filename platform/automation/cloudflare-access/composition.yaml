@@ -22,7 +22,7 @@ spec:
               metadata:
                 name: cloudflare-access
               spec:
-                managementPolicies: [Create, Delete, LateInitialize, Observe, Update]
+                managementPolicies: [Create, LateInitialize, Observe, Update]
                 forProvider:
                   # The wanted application is inlined because the provider resolves
                   # secret references in the check logic but not in .payload.
