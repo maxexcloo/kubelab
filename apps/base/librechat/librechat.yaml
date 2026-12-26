@@ -318,6 +318,21 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{KARAKEEP_API_KEY}}"
+  kuroshiro:
+    type: streamable-http
+    chatMenu: false
+    description: Create, edit and preview e-paper display plugins in Kuroshiro.
+    requiresOAuth: false
+    startup: false
+    title: Kuroshiro
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/kuroshiro
+    customUserVars:
+      KUROSHIRO_API_KEY:
+        description: Your personal Bifrost virtual key authorised for Kuroshiro. Ordinary chat keys cannot access these tools.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{KUROSHIRO_API_KEY}}"
   reactive-resume:
     type: streamable-http
     description: Read and edit resumes, cover letters and job applications in Reactive Resume.

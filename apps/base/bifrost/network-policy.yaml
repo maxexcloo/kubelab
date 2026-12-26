@@ -13,6 +13,12 @@ spec:
               app.kubernetes.io/controller: karakeep
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: kuroshiro
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kuroshiro
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: librechat
           podSelector:
             matchLabels:

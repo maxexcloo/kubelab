@@ -655,6 +655,9 @@ spec:
               - &mcp-karakeep
                 mcp_client_name: karakeep
                 tools_to_execute: ["*"]
+              - &mcp-kuroshiro
+                mcp_client_name: kuroshiro
+                tools_to_execute: ["*"]
               - &mcp-reactive-resume
                 mcp_client_name: reactive_resume
                 tools_to_execute: ["*"]
@@ -694,6 +697,10 @@ spec:
               - provider: vercel-token-pass
                 allowed_models: [deepseek/deepseek-v4.1-flash-1214]
                 key_ids: ["*"]
+          - id: kuroshiro
+            name: Kuroshiro
+            value: env.VIRTUAL_KEY_KUROSHIRO
+            provider_configs: *cloud-auto
           # LibreChat offers a section per provider.
           - id: librechat
             name: LibreChat
@@ -859,6 +866,7 @@ spec:
               - *mcp-home-assistant
               - *mcp-immich
               - *mcp-karakeep
+              - *mcp-kuroshiro
               - *mcp-reactive-resume
               - &mcp-sure
                 mcp_client_name: sure
@@ -960,6 +968,14 @@ spec:
               url: http://karakeep-mcp.karakeep-mcp.svc.cluster.local:8000/mcp
             connectionType: http
             endpointSlug: karakeep
+            toolsToExecute: ["*"]
+          - name: kuroshiro
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://kuroshiro.kuroshiro.svc.cluster.local:3000/mcp
+            connectionType: http
+            endpointSlug: kuroshiro
             toolsToExecute: ["*"]
           - name: reactive_resume
             isCodeModeClient: true
