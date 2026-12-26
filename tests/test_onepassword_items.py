@@ -20,10 +20,12 @@ def item_configuration(**overrides):
     return RECONCILER.new_item() | overrides
 
 
-def discover(*, routes=(), secrets=()):
+def discover(*, routes=(), secrets=(), composites=None):
     def kubernetes_list(path):
         if "httproutes" in path:
             return list(routes)
+        if "automation.excloo.dev" in path:
+            return (composites or {}).get(path.rsplit("/", 1)[-1], [])
         return list(secrets) if path.endswith("/externalsecrets") else []
 
     with patch.object(RECONCILER, "kubernetes_list", side_effect=kubernetes_list):
@@ -904,6 +906,40 @@ class ReconcilerTests(unittest.TestCase):
         self.assertEqual(set(desired), {"Papra"})
         self.assertTrue(desired["Papra"]["login"])
         self.assertEqual(desired["Papra"]["urls"], {"https://papra.example.net"})
+
+    def test_composite_credentials_survive_without_their_push_secret(self):
+        current = {
+            "category": "SERVER",
+            "fields": [
+                {"id": field, "label": field, "type": "CONCEALED", "value": "existing"}
+                for field in ("object-storage-secret-access-key", "oidc-client-secret")
+            ],
+            "id": "item",
+            "sections": [],
+            "tags": [],
+            "title": "App",
+            "urls": [],
+        }
+        desired = discover(
+            composites={
+                "b2objectstorages": [{"spec": {"item": "App"}}],
+                "pocketidclients": [
+                    {"spec": {"item": "App"}},
+                    {"spec": {"client": {"isPublic": True}}},
+                ],
+            }
+        )
+        self.assertEqual(set(desired), {"App"})
+        result = RECONCILER.normalise_item(
+            current, "App", desired["App"], "vault", allow_removal=True
+        )
+        self.assertEqual(
+            {field["label"]: field["value"] for field in result["fields"]},
+            {
+                "object-storage-secret-access-key": "existing",
+                "oidc-client-secret": "existing",
+            },
+        )
 
     def test_explicit_route_item_requires_a_url(self):
         route = {
