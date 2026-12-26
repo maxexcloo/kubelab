@@ -224,6 +224,14 @@ endpoints:
       name: Relace
       headers:
         x-bf-model-provider: relace
+    - <<: *defaults
+      name: Vercel
+      headers:
+        x-bf-model-provider: vercel
+    - <<: *defaults
+      name: Vercel Token Pass
+      headers:
+        x-bf-model-provider: vercel-token-pass
 fileConfig:
   endpoints:
     agents:
