@@ -5,5 +5,5 @@ metadata:
 spec:
   hostname: chat.${public_domain}
   name: LibreChat
-  # Studio frames Chat, where an expired login cannot sign in again. Access allows at most one month.
+  # Access allows at most one month.
   sessionDuration: 720h

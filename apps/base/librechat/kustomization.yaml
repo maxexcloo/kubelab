@@ -23,7 +23,6 @@ configMapGenerator:
       - admin-mcp.cjs
       - local-context.cjs
       - studio-attachments.cjs
-      - studio-frame.cjs
       - tool-history.cjs
 components:
   - ../../components/default-deny

@@ -1,8 +1,6 @@
 version: 1.3.19
 cache: true
 interface:
-  # Studio passes its colour scheme to the Chat it frames.
-  colorModeFromUrl: true
   defaultPinnedTools:
     - artifacts
     - mcp
@@ -13,9 +11,6 @@ interface:
   # retention deadlines before returning to the temporary-only mode.
   generalChatRetention: 8760
   modelSelect: true
-  # Preserve the ordinary controls when a model spec is configured.
-  parameters: true
-  presets: true
   retainAgentFiles: true
   retentionMode: all
   # Scheduled chats run in this single replica; Redis holds the shared streams.
@@ -23,23 +18,11 @@ interface:
     create: true
     use: true
   temporaryChatRetention: 720
-# LibreChat owns context usage and exposes Copy Summary; Studio supplies result handovers.
 summarization:
   enabled: true
   trigger:
     type: token_ratio
     value: 0.9
-modelSpecs:
-  enforce: false
-  prioritize: false
-  list:
-    - name: studio
-      label: Studio
-      showInMenu: false
-      mcpServers:
-        - studio
-      preset:
-        endpoint: Cloud
 registration:
   socialLogins:
     - openid
