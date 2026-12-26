@@ -93,9 +93,6 @@ spec:
               - path:
                   type: Exact
                   value: /api/log
-              - path:
-                  type: Exact
-                  value: /api/setup
       private:
         annotations:
           gethomepage.dev/description: TRMNL Server
@@ -118,6 +115,8 @@ spec:
             namespace: networking
       # Publicly, only the device paths exist; the private route keeps the
       # interface on the same hostname.
+      # /api/setup gives a panel's key to anyone who sends its MAC address, so add it
+      # back only while setting up a new or reset panel.
       public:
         annotations:
           external-dns.kubernetes.io/cloudflare-proxied: "true"
@@ -136,7 +135,7 @@ spec:
             matches:
               - path:
                   type: RegularExpression
-                  value: ^/api/(current_screen|display|log|setup)/?$
+                  value: ^/api/(current_screen|display|log)/?$
               - path:
                   type: PathPrefix
                   value: /firmware
