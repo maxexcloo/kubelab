@@ -3,6 +3,13 @@ kind: Kustomization
 namespace: talk
 resources:
   - cloudflare-access.yaml
+  - external-secrets.yaml
   - namespace.yaml
+  - network-policy.yaml
 components:
+  - ../../components/application
   - ../../components/default-deny
+patches:
+  - path: helm-release.yaml
+    target:
+      kind: HelmRelease
