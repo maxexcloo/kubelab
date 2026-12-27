@@ -24,6 +24,11 @@ spec:
           # renovate: datasource=terraform-provider depName=backblaze/b2
           version = "0.15.0"
         }
+        http = {
+          source  = "hashicorp/http"
+          # renovate: datasource=terraform-provider depName=hashicorp/http
+          version = "3.6.3"
+        }
       }
     }
     provider "b2" {

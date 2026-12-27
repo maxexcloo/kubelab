@@ -7,5 +7,3 @@ resources:
   - external-secrets.yaml
   - provider-config.yaml
   - rbac.yaml
-  - external-target-discovery
-  - target-discovery

@@ -8,160 +8,125 @@ spec:
     kind: PrivateDNSRecord
   mode: Pipeline
   pipeline:
-    - step: patch-and-transform
+    - step: render
       functionRef:
-        name: crossplane-contrib-function-patch-and-transform
+        name: crossplane-contrib-function-go-templating
       input:
-        apiVersion: pt.fn.crossplane.io/v1beta1
-        kind: Resources
-        resources:
-          - name: cloudflare-record
-            base:
-              apiVersion: externaldns.k8s.io/v1alpha1
-              kind: DNSEndpoint
-              metadata:
-                name: private-dns
-                labels:
-                  gateway.excloo.dev/private-dns: "true"
-              spec:
-                endpoints:
-                  - dnsName: placeholder.excloo.com
-                    recordTTL: 300
-                    recordType: CNAME
-                    targets: [placeholder.invalid]
-                    providerSpecific:
-                      - name: cloudflare/proxied
-                        value: "false"
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-private-dns"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec.hostname
-                toFieldPath: spec.endpoints[0].dnsName
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec.target
-                toFieldPath: spec.endpoints[0].targets[0]
-            readinessChecks:
-              - type: None
-          - name: control-d-rule
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
-                name: private-dns
-              spec:
-                managementPolicies: [Create, LateInitialize, Observe, Update]
-                forProvider:
-                  expectedResponseCheck:
-                    type: CUSTOM
-                  headers:
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  isRemovedCheck:
-                    logic: |-
-                      .payload.body.hostname as $hostname |
-                      .response.statusCode == 200
-                      and .response.body.success == true
-                      and (.response.body.body.rules | type) == "array"
-                      and ([.response.body.body.rules[]? | select(.PK == $hostname)] | length) == 0
-                    type: CUSTOM
-                  mappings:
-                    - action: CREATE
-                      body: |-
-                        {
-                          do: 2,
-                          hostnames: [.payload.body.hostname],
-                          status: 1,
-                          via: .payload.body.ipv4,
-                          via_v6: (if .payload.body.ipv6Enabled then .payload.body.ipv6 else "::" end)
-                        }
-                      method: POST
-                      url: .payload.baseUrl
-                    - action: OBSERVE
-                      url: .payload.baseUrl
-                    - action: REMOVE
-                      method: DELETE
-                      url: .payload.baseUrl + "/" + .payload.body.hostname
-                    - action: UPDATE
-                      body: |-
-                        {
-                          do: 2,
-                          hostnames: [.payload.body.hostname],
-                          status: 1,
-                          via: .payload.body.ipv4,
-                          via_v6: (if .payload.body.ipv6Enabled then .payload.body.ipv6 else "::" end)
-                        }
-                      method: PUT
-                      url: .payload.baseUrl
-                  payload:
-                    baseUrl: https://api.controld.com/profiles/placeholder/rules
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: control-d
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-private-dns"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec.controlDProfileID
-                toFieldPath: spec.forProvider.payload.baseUrl
-                transforms:
-                  - type: string
-                    string:
-                      fmt: https://api.controld.com/profiles/%s/rules
-                      type: Format
-              - type: CombineFromComposite
-                toFieldPath: spec.forProvider.expectedResponseCheck.logic
-                combine:
-                  strategy: string
-                  string:
-                    fmt: |-
-                      .payload.body as $wanted |
-                      .response.statusCode == 200
-                      and ([
-                        .response.body.body.rules[]?
-                        | select(.PK == $wanted.hostname)
-                        | select(.action.do == 2)
-                        | select(.action.status == 1)
-                        | select(.action.via == "{{ %[1]s-ipv4:crossplane-system:address }}")
-                        | select(
-                            if $wanted.ipv6Enabled then
-                              .action.via_v6 == "{{ %[1]s-ipv6:crossplane-system:address }}"
-                            else
-                              .action.via_v6 == "::"
-                            end
-                          )
-                      ] | length) == 1
-                  variables:
-                    - fromFieldPath: spec.target
-                policy:
-                  fromFieldPath: Required
-              - type: CombineFromComposite
-                toFieldPath: spec.forProvider.payload.body
-                combine:
-                  strategy: string
-                  string:
-                    fmt: '{"hostname":"%[1]s","ipv4":"{{ %[2]s-ipv4:crossplane-system:address }}","ipv6":"{{ %[2]s-ipv6:crossplane-system:address }}","ipv6Enabled":%[3]t}'
-                  variables:
-                    - fromFieldPath: spec.hostname
-                    - fromFieldPath: spec.target
-                    - fromFieldPath: spec.ipv6Enabled
-                policy:
-                  fromFieldPath: Required
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $metadata := .observed.composite.resource.metadata }}
+            {{- $spec := .observed.composite.resource.spec }}
+            {{- if ne (dig "crossplane" "compositionRef" "name" "" $spec) "private-dns-record-control-d-only" }}
+            apiVersion: externaldns.k8s.io/v1alpha1
+            kind: DNSEndpoint
+            metadata:
+              name: {{ $metadata.name }}-private-dns
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: cloudflare-record
+                # DNSEndpoint reports no Ready condition.
+                gotemplating.fn.crossplane.io/ready: "True"
+              labels:
+                gateway.excloo.dev/private-dns: "true"
+            spec:
+              endpoints:
+                - dnsName: {{ $spec.hostname }}
+                  recordTTL: 300
+                  recordType: CNAME
+                  targets: [{{ $spec.target }}]
+                  providerSpecific:
+                    - name: cloudflare/proxied
+                      value: "false"
+            ---
+            {{- end }}
+            apiVersion: opentofu.m.upbound.io/v1beta1
+            kind: Workspace
+            metadata:
+              name: {{ $metadata.name }}-private-dns
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                # Workspaces of every namespace keep their state together, so the name carries the namespace.
+                crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-private-dns
+                gotemplating.fn.crossplane.io/composition-resource-name: workspace
+            spec:
+              managementPolicies: [Create, LateInitialize, Observe, Update]
+              forProvider:
+                # A new provider version would otherwise conflict with the saved lock file.
+                initArgs: [-upgrade]
+                source: Inline
+                varmap:
+                  hostname: {{ $spec.hostname }}
+                  ipv6_enabled: {{ $spec.ipv6Enabled }}
+                  profile_id: {{ $spec.controlDProfileID }}
+                  target: {{ $spec.target }}
+                module: |
+                  variable "hostname" { type = string }
+                  variable "ipv6_enabled" { type = bool }
+                  variable "profile_id" { type = string }
+                  variable "target" { type = string }
+
+                  # Public DNS holds the addresses; the cluster's own resolver may answer differently.
+                  data "http" "target" {
+                    for_each = toset(["A", "AAAA"])
+
+                    request_headers = { Accept = "application/dns-json" }
+                    url             = format("https://cloudflare-dns.com/dns-query?name=%s&type=%s", var.target, each.key)
+
+                    lifecycle {
+                      postcondition {
+                        condition     = self.status_code == 200 && try(jsondecode(self.response_body).Status == 0, false)
+                        error_message = "The DNS lookup of the target failed."
+                      }
+                    }
+                  }
+
+                  data "http" "rules" {
+                    request_headers = { Authorization = sensitive(format("Bearer %s", file("api-token"))) }
+                    url             = format("https://api.controld.com/profiles/%s/rules", var.profile_id)
+
+                    lifecycle {
+                      postcondition {
+                        condition     = self.status_code == 200 && can([for rule in jsondecode(self.response_body).body.rules : rule.PK])
+                        error_message = "Control D did not list the profile's rules."
+                      }
+                    }
+                  }
+
+                  locals {
+                    answers = { for type, lookup in data.http.target : type => try(jsondecode(lookup.response_body).Answer, []) }
+                    ipv4    = [for answer in local.answers["A"] : answer.data if answer.type == 1]
+                    ipv6    = [for answer in local.answers["AAAA"] : answer.data if answer.type == 28]
+                  }
+
+                  import {
+                    for_each = toset([for rule in jsondecode(data.http.rules.response_body).body.rules : rule.PK if rule.PK == var.hostname])
+                    id       = format("%s/%s", var.profile_id, each.key)
+                    to       = controld_custom_rule.main
+                  }
+
+                  resource "controld_custom_rule" "main" {
+                    comment    = "Kubelab"
+                    do         = 2
+                    hostname   = var.hostname
+                    profile_id = var.profile_id
+                    status     = true
+                    via        = one(local.ipv4)
+                    # Control D uses :: to suppress IPv6 when the target has no AAAA record.
+                    via_v6 = var.ipv6_enabled ? try(sort(local.ipv6)[0], "::") : "::"
+
+                    lifecycle {
+                      precondition {
+                        condition     = length(local.ipv4) == 1
+                        error_message = "The target needs exactly one IPv4 address."
+                      }
+                    }
+                  }
+              providerConfigRef:
+                kind: ClusterProviderConfig
+                name: control-d
+    - step: ready
+      functionRef:
+        name: crossplane-contrib-function-auto-ready

@@ -8,127 +8,78 @@ spec:
     kind: ResendKey
   mode: Pipeline
   pipeline:
-    - step: patch-and-transform
+    - step: render
       functionRef:
-        name: crossplane-contrib-function-patch-and-transform
+        name: crossplane-contrib-function-go-templating
       input:
-        apiVersion: pt.fn.crossplane.io/v1beta1
-        kind: Resources
-        resources:
-          - name: api-key
-            base:
-              apiVersion: http.m.crossplane.io/v1alpha2
-              kind: Request
-              metadata:
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $metadata := .observed.composite.resource.metadata }}
+            {{- $spec := .observed.composite.resource.spec }}
+            apiVersion: opentofu.m.upbound.io/v1beta1
+            kind: Workspace
+            metadata:
+              name: {{ $metadata.name }}-api-key
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                # Workspaces of every namespace keep their state together, so the name carries the namespace.
+                crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-api-key
+                gotemplating.fn.crossplane.io/composition-resource-name: workspace
+            spec:
+              managementPolicies: [Create, LateInitialize, Observe, Update]
+              forProvider:
+                # A new provider version would otherwise conflict with the saved lock file.
+                initArgs: [-upgrade]
+                source: Inline
+                varmap:
+                  name: cluster-${cluster_name}-{{ $metadata.namespace }}
+                module: |
+                  variable "name" { type = string }
+
+                  # Resend keys can't be adopted: importing one makes the provider replace it.
+                  resource "resend_api_key" "main" {
+                    name       = var.name
+                    permission = "sending_access"
+                  }
+
+                  output "api-key" {
+                    sensitive = true
+                    value     = resend_api_key.main.token
+                  }
+              providerConfigRef:
+                kind: ClusterProviderConfig
                 name: resend
-              spec:
-                managementPolicies: [Create, LateInitialize, Observe]
-                forProvider:
-                  # Only a complete, successful list can establish that a key is absent.
-                  expectedResponseCheck:
-                    logic: "true"
-                    type: CUSTOM
-                  headers:
-                    Content-Type: [application/json]
-                    User-Agent: [kubelab-crossplane/1.0]
-                  isRemovedCheck:
-                    logic: |-
-                      .payload.body.name as $name |
-                      .response.statusCode == 200
-                      and .response.body.has_more == false
-                      and (.response.body.data | type) == "array"
-                      and (any(.response.body.data[]; .name == $name) | not)
-                    type: CUSTOM
-                  mappings:
-                    - action: CREATE
-                      body: "{name: .payload.body.name, permission: .payload.body.permission}"
-                      method: POST
-                      url: .payload.baseUrl
-                    - action: OBSERVE
-                      url: .payload.baseUrl
-                    # Deletion repeats until no key carries the name, which also clears duplicates.
-                    - action: REMOVE
-                      method: DELETE
-                      url: |-
-                        .payload.body.name as $name |
-                        .payload.baseUrl + "/" + first(.response.body.data[] | select(.name == $name) | .id)
-                  payload:
-                    baseUrl: https://api.resend.com/api-keys
-                    body: "{}"
-                  secretInjectionConfigs:
-                    - keyMappings:
-                        - missingFieldStrategy: preserve
-                          responseJQ: .body.token
-                          secretKey: api-key
-                      # Keys are named by namespace, so its ResendKeys share one key and Secret.
-                      secretRef:
-                        name: resend-api-key
-                        namespace: default
-                      setOwnerReference: true
-                providerConfigRef:
-                  kind: ClusterProviderConfig
-                  name: resend
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-api-key"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.secretInjectionConfigs[0].secretRef.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: spec.forProvider.payload.body
-                transforms:
-                  - type: string
-                    string:
-                      fmt: '{"name":"cluster-${cluster_name}-%s","permission":"sending_access"}'
-                      type: Format
-          - name: onepassword-item
-            base:
-              apiVersion: external-secrets.io/v1alpha1
-              kind: PushSecret
-              metadata:
-                name: resend
-              spec:
-                data:
-                  - match:
-                      secretKey: api-key
-                      remoteRef:
-                        property: provider-resend-api-key
-                        remoteKey: placeholder
-                    metadata:
-                      apiVersion: kubernetes.external-secrets.io/v1alpha1
-                      kind: PushSecretMetadata
-                      spec:
-                        tags: [Kubelab]
-                secretStoreRefs:
-                  - kind: ClusterSecretStore
-                    name: onepassword
-                selector:
-                  secret:
-                    name: resend-api-key
-            patches:
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.name
-                toFieldPath: metadata.name
-                transforms:
-                  - type: string
-                    string:
-                      fmt: "%s-api-key"
-                      type: Format
-              - type: FromCompositeFieldPath
-                fromFieldPath: metadata.namespace
-                toFieldPath: metadata.namespace
-              - type: FromCompositeFieldPath
-                fromFieldPath: spec.item
-                toFieldPath: spec.data[0].match.remoteRef.remoteKey
-                policy:
-                  fromFieldPath: Required
+              writeConnectionSecretToRef:
+                name: {{ $metadata.name }}-key
+            ---
+            apiVersion: external-secrets.io/v1alpha1
+            kind: PushSecret
+            metadata:
+              name: {{ $metadata.name }}-api-key
+              namespace: {{ $metadata.namespace }}
+              annotations:
+                gotemplating.fn.crossplane.io/composition-resource-name: onepassword-item
+            spec:
+              data:
+                - match:
+                    secretKey: api-key
+                    remoteRef:
+                      property: provider-resend-api-key
+                      remoteKey: {{ $spec.item | quote }}
+                  metadata:
+                    apiVersion: kubernetes.external-secrets.io/v1alpha1
+                    kind: PushSecretMetadata
+                    spec:
+                      tags: [Kubelab]
+              secretStoreRefs:
+                - kind: ClusterSecretStore
+                  name: onepassword
+              selector:
+                secret:
+                  name: {{ $metadata.name }}-key
+    - step: ready
+      functionRef:
+        name: crossplane-contrib-function-auto-ready
