@@ -21,13 +21,13 @@ spec:
         initContainers:
           forwarding:
             # Devices negotiate segments for their own 1280 MTU, which the reflector
-            # cannot return through a 1200 one, so limit segments to 1200 minus headers.
+            # cannot return through a smaller one, so limit segments to the tunnel's MTU.
             command:
               - sh
               - -ec
               - |
                 sysctl -w net.ipv4.ip_forward=1
-                iptables-nft -t mangle -A FORWARD -o tailscale0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1160
+                iptables-nft -t mangle -A FORWARD -o tailscale0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
             image: &tailscale-image
               repository: docker.io/tailscale/tailscale
               tag: v1.106.6
