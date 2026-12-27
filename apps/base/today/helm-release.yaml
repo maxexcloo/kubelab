@@ -21,20 +21,12 @@ spec:
             image:
               repository: ghcr.io/maxexcloo/today
               tag: 2026.12.27-10
-            probes:
-              liveness: &health
-                port: 8080
-              readiness: *health
-              startup: *health
             resources:
               limits:
                 memory: 256Mi
               requests:
                 cpu: 10m
                 memory: 64Mi
-          oauth2-proxy:
-            env:
-              UPSTREAM_URI: http://127.0.0.1:8080
     persistence:
       data:
         existingClaim: data
@@ -45,17 +37,6 @@ spec:
               - path: /data
     route:
       private:
-        annotations:
-          gethomepage.dev/description: Daily Reading
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://today.${public_domain}
-          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg
-          gethomepage.dev/name: &title Today
-          monitoring.excloo.dev/enabled: "true"
-          monitoring.excloo.dev/path: /ping
-          onepassword.excloo.dev/category: SERVER
-          onepassword.excloo.dev/item: *title
         hostnames:
           - today.${public_domain}
           - today.${cluster_name}.excloo.dev
@@ -64,3 +45,35 @@ spec:
         parentRefs:
           - name: private
             namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+      public:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
+          gethomepage.dev/description: Daily Reading
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Applications
+          gethomepage.dev/href: https://today.${public_domain}
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg
+          gethomepage.dev/name: &title Today
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/path: /health
+          onepassword.excloo.dev/category: SERVER
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - today.${public_domain}
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
+        parentRefs:
+          - name: public-tunnel
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+    service:
+      main:
+        ports:
+          http:
+            port: 8080

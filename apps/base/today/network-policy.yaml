@@ -12,7 +12,7 @@ spec:
             matchLabels:
               app.kubernetes.io/name: traefik
       ports:
-        - port: 4180
+        - port: 8080
   podSelector:
     matchLabels:
       app.kubernetes.io/name: today
