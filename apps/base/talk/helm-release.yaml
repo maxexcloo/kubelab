@@ -20,11 +20,11 @@ spec:
             image:
               repository: ghcr.io/maxexcloo/talk
               tag: PENDING
-            # Talk cuts its conversations on SIGTERM; let them finish on the old pod first.
+            # Leave the Service before Talk stops accepting connections.
             lifecycle:
               preStop:
                 sleep:
-                  seconds: 300
+                  seconds: 5
             probes:
               liveness: &ping
                 path: /api/ping
@@ -40,8 +40,8 @@ spec:
           maxSurge: 1
           maxUnavailable: 0
     defaultPodOptions:
-      # The preStop wait plus Talk's own shutdown.
-      terminationGracePeriodSeconds: 315
+      # On SIGTERM Talk answers each phrase under way, within 90 seconds.
+      terminationGracePeriodSeconds: 100
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000
@@ -95,6 +95,8 @@ spec:
             port: 8788
     # Talk's settings (config/talk.yaml in maxexcloo/talk).
     talk:
+      # How many phones may talk at once.
+      max-sessions: 4
       radiance:
         api-key-env: RADIANCE_API_KEY
         recognition-model: qwen3-asr-1.7b
