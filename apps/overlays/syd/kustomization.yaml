@@ -33,6 +33,7 @@ resources:
   - ../../base/studio
   - ../../base/sure
   - ../../base/talk
+  - ../../base/today
   - ../../base/trcc
   - ../../base/unifi-network-mcp
   - ../../sources/bifrost.yaml

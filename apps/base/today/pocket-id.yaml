@@ -1,0 +1,16 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: today
+spec:
+  client:
+    callbackURLs:
+      - https://today.${public_domain}/oauth2/callback
+      - https://today.${cluster_name}.excloo.dev/oauth2/callback
+    icon: https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg
+    id: today
+    launchURL: https://today.${public_domain}
+    name: Today
+    notes: Daily Reading
+    pkceEnabled: true
+  item: Today

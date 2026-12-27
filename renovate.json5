@@ -29,6 +29,7 @@
         "ghcr.io/maxexcloo/home-dashboard",
         "ghcr.io/maxexcloo/qualitybench",
         "ghcr.io/maxexcloo/talk",
+        "ghcr.io/maxexcloo/today",
         "ghcr.io/maxexcloo/trcc",
       ],
       // BetterBench has a fourth part; the ever-increasing build number orders it
