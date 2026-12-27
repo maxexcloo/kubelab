@@ -1,4 +1,3 @@
-# Homelab configures the Cloudflare Access identity provider from this item.
 apiVersion: automation.excloo.dev/v1alpha1
 kind: PocketIDClient
 metadata:
@@ -12,4 +11,3 @@ spec:
     name: Cloudflare Access
     pkceEnabled: true
   item: Cloudflare Access
-  itemTag: Homelab

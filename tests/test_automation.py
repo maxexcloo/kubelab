@@ -8,7 +8,7 @@ import unittest
 from functools import cache
 from pathlib import Path
 
-from support import repository_resources
+from support import ROOT, read_yaml, repository_resources
 
 
 @cache
@@ -43,7 +43,7 @@ def module(composition):
 
 
 class ModuleTests(unittest.TestCase):
-    def plan(self, composition, config, tests, files=None):
+    def plan_module(self, source, config, tests, files=None):
         configuration = named("ClusterProviderConfig", config, "opentofu.m.upbound.io")[
             "spec"
         ]["configuration"]
@@ -52,7 +52,7 @@ class ModuleTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory(prefix="kubelab-tofu.") as directory:
             root = Path(directory)
-            (root / "main.tf").write_text(module(composition))
+            (root / "main.tf").write_text(source)
             (root / "provider.tf").write_text(configuration)
             (root / "main.tftest.hcl").write_text(tests)
             for name, content in (files or {}).items():
@@ -66,6 +66,70 @@ class ModuleTests(unittest.TestCase):
                     text=True,
                 )
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def plan(self, composition, config, tests, files=None):
+        self.plan_module(module(composition), config, tests, files)
+
+    def test_access_idp_wires_oidc_policy_and_app_launcher(self):
+        workspace = read_yaml(
+            ROOT / "platform/identity/cloudflare-access/workspace.yaml"
+        )
+        self.assertEqual(
+            workspace["spec"]["managementPolicies"],
+            ["Create", "LateInitialize", "Observe", "Update"],
+        )
+        source = workspace["spec"]["forProvider"]["module"]
+        self.assertEqual(source.count("prevent_destroy = true"), 2)
+        self.plan_module(
+            source,
+            "cloudflare-access",
+            """
+            mock_provider "cloudflare" {
+              override_data {
+                target = data.cloudflare_zero_trust_access_applications.existing
+                values = { result = [] }
+              }
+              override_data {
+                target = data.cloudflare_zero_trust_access_identity_providers.existing
+                values = { result = [] }
+              }
+              override_data {
+                target = data.cloudflare_zero_trust_access_policies.existing
+                values = { result = [] }
+              }
+            }
+            variables {
+              name               = "Excloo ID"
+              oidc_client_id     = "cloudflare-access-excloo_id"
+              oidc_client_secret = "secret"
+              oidc_issuer_url    = "https://id.example.com"
+            }
+            run "configured" {
+              command = plan
+              assert {
+                condition     = cloudflare_zero_trust_access_identity_provider.pocket_id.config.auth_url == "https://id.example.com/authorize"
+                error_message = "IdP must point at the issuer authorize URL."
+              }
+              assert {
+                condition     = cloudflare_zero_trust_access_policy.pocket_id.decision == "allow" && cloudflare_zero_trust_access_policy.pocket_id.name == "Excloo ID"
+                error_message = "Login policy must allow Excloo ID."
+              }
+              assert {
+                condition     = cloudflare_zero_trust_access_application.app_launcher.type == "app_launcher" && cloudflare_zero_trust_access_application.app_launcher.landing_page_design.title == "Welcome!"
+                error_message = "App launcher must preserve its landing page design."
+              }
+            }
+            run "missing_secret" {
+              command = plan
+              variables { oidc_client_secret = "" }
+              expect_failures = [cloudflare_zero_trust_access_identity_provider.pocket_id]
+            }
+            """,
+            {
+                "api-token": "token",
+                "inventory.json": json.dumps({"account_id": "account"}),
+            },
+        )
 
     def test_access_applications_choose_policies_from_paths(self):
         policies = {"bypass": "bypass", "excloo_id": "login", "gatus": "gatus"}
