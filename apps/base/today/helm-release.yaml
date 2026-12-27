@@ -10,6 +10,7 @@ spec:
           main:
             env:
               DATA_DIR: /data
+              KARAKEEP_URL: http://karakeep.karakeep.svc.cluster.local:3000
               MINIFLUX_URL: http://miniflux.miniflux.svc.cluster.local:8080
               OPENAI_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
               OPENAI_MODEL: cloud/auto
@@ -22,7 +23,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/today
-              tag: 2026.12.27-19
+              tag: 2026.12.27-22
             resources:
               limits:
                 memory: 256Mi
