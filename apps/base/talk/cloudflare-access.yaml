@@ -1,4 +1,5 @@
-# Talk has no sign-in of its own, so Access covers every path.
+# Talk has no sign-in of its own, so Access covers every path but /guest, where the second phone in
+# Two Phones joins. That serves only the app, the languages and a room named by the host's secret link.
 apiVersion: automation.excloo.dev/v1alpha1
 kind: CloudflareAccessApplication
 metadata:
@@ -6,5 +7,7 @@ metadata:
 spec:
   hostname: talk.${public_domain}
   name: Talk
+  paths:
+    - guest
   # Access allows at most one month.
   sessionDuration: 720h
