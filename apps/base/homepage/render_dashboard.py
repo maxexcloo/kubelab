@@ -34,12 +34,12 @@ def set_nested(target, path, value):
     node[path[-1]] = value
 
 
-def resolve_endpoints(value, inventory, infra):
+def resolve_endpoints(value, inventory):
     """Resolve homelab://network/machine/service[/suffix] references."""
     if isinstance(value, list):
-        return [resolve_endpoints(item, inventory, infra) for item in value]
+        return [resolve_endpoints(item, inventory) for item in value]
     if isinstance(value, dict):
-        return {k: resolve_endpoints(v, inventory, infra) for k, v in value.items()}
+        return {k: resolve_endpoints(v, inventory) for k, v in value.items()}
     if not isinstance(value, str) or not value.startswith("homelab://"):
         return value
     match = ENDPOINT_RE.match(value)
@@ -56,14 +56,6 @@ def resolve_endpoints(value, inventory, infra):
     url = service["url"]
     if service.get("dns_lan") is True:
         url = re.sub(r"://[^/:]+", f"://{machine['fqdn']}", url, count=1)
-    # Published Tailscale hosts are needed for HTTP; HTTPS keeps its certificate DNS.
-    published_host = (infra.get("hosts") or {}).get(machine_key) or ""
-    if (
-        service.get("hostname") is None
-        and service.get("scheme") == "http"
-        and published_host
-    ):
-        url = re.sub(r"^http://[^/:]+", f"http://{published_host}", url, count=1)
     if suffix:
         url = url.rstrip("/") + suffix
     return url
@@ -271,7 +263,7 @@ def build_machine_services(inventory, infra, beszel_routes):
         entry = {k: v for k, v in card.items() if k not in {"name", "group"}}
         grouped[card["group"]].append({card["name"]: entry})
     result = [{group: cards} for group, cards in grouped.items()]
-    return resolve_endpoints(result, inventory, infra)
+    return resolve_endpoints(result, inventory)
 
 
 def build_provider_widgets(inventory):
@@ -671,7 +663,7 @@ def render_dashboard(source_dir, output_dir):
     for widget in widgets:
         if isinstance(widget, dict) and "kubernetes" in widget:
             widget["kubernetes"]["cluster"]["label"] = cluster
-    widgets = resolve_endpoints(widgets, inventory, infra)
+    widgets = resolve_endpoints(widgets, inventory)
 
     base_settings = json.loads((source / "settings.json").read_text("utf-8"))
     settings = build_settings(base_settings, services)
