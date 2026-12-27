@@ -10,6 +10,7 @@ spec:
           main:
             env:
               BROWSER_WEB_URL: "http://{{ .Release.Name }}-chrome:9222"
+              CRAWLER_ALLOWED_INTERNAL_HOSTNAMES: reddit.${public_domain}
               CRAWLER_FULL_PAGE_SCREENSHOT: "true"
               CRAWLER_STORE_PDF: "true"
               CRAWLER_VIDEO_DOWNLOAD_ON_DEMAND: "true"
@@ -47,6 +48,12 @@ spec:
             # s6-overlay needs the image's /run, which is writable only by its node user.
             securityContext:
               readOnlyRootFilesystem: false
+        # The crawler can't sign in to Cloudflare Access, so it reads Redlib through the private gateway.
+        pod: &redlib
+          hostAliases:
+            - hostnames:
+                - reddit.${public_domain}
+              ip: ${tailscale_ingress_target}
       chrome:
         containers:
           chrome:
@@ -85,6 +92,7 @@ spec:
               capabilities:
                 drop:
                   - ALL
+        pod: *redlib
       meilisearch:
         strategy: Recreate
         containers:
