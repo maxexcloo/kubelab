@@ -23,7 +23,7 @@ spec:
                 name: pocket-id-client
                 namespace: pocket-id
               spec:
-                managementPolicies: [Create, Delete, LateInitialize, Observe, Update]
+                managementPolicies: [Create, LateInitialize, Observe, Update]
                 forProvider:
                   expectedResponseCheck:
                     logic: |-
@@ -120,7 +120,7 @@ spec:
                 name: pocket-id-group
                 namespace: pocket-id
               spec:
-                managementPolicies: [Create, Delete, LateInitialize, Observe]
+                managementPolicies: [Create, LateInitialize, Observe]
                 forProvider:
                   expectedResponseCheck:
                     logic: .payload.body.name as $name | .response.body.name == $name or any(.response.body.data[]?; .name == $name)

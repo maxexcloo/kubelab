@@ -22,7 +22,7 @@ spec:
               metadata:
                 name: resend
               spec:
-                managementPolicies: [Create, Delete, LateInitialize, Observe]
+                managementPolicies: [Create, LateInitialize, Observe]
                 forProvider:
                   # Only a complete, successful list can establish that a key is absent.
                   expectedResponseCheck:

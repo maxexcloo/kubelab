@@ -133,7 +133,7 @@ spec:
               metadata:
                 name: cloudflare-waf
               spec:
-                managementPolicies: [Create, Delete, LateInitialize, Observe, Update]
+                managementPolicies: [Create, LateInitialize, Observe, Update]
                 forProvider:
                   expectedResponseCheck:
                     type: CUSTOM
