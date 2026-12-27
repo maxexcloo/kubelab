@@ -27,6 +27,7 @@ resources:
   - ../../base/reactive-resume
   - ../../base/redlib
   - ../../base/romm
+  - ../../base/sidestore-vpn
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
