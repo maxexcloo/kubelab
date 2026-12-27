@@ -5,5 +5,5 @@ metadata:
 spec:
   crossplane:
     compositionRef:
-      name: private-dns-record
+      name: private-dns-record-control-d-only
   hostname: today.${public_domain}
