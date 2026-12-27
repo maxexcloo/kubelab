@@ -1,0 +1,10 @@
+# Talk has no sign-in of its own, so Access covers every path.
+apiVersion: automation.excloo.dev/v1alpha1
+kind: CloudflareAccessApplication
+metadata:
+  name: talk
+spec:
+  hostname: talk.${public_domain}
+  name: Talk
+  # Access allows at most one month.
+  sessionDuration: 720h

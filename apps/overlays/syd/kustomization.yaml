@@ -32,6 +32,7 @@ resources:
   - ../../base/songmirror
   - ../../base/studio
   - ../../base/sure
+  - ../../base/talk
   - ../../base/trcc
   - ../../base/unifi-network-mcp
   - ../../sources/bifrost.yaml
