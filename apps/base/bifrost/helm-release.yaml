@@ -925,6 +925,10 @@ spec:
             name: Sure
             value: env.VIRTUAL_KEY_SURE
             provider_configs: *cloud-auto
+          - id: today
+            name: Today
+            value: env.VIRTUAL_KEY_TODAY
+            provider_configs: *cloud-auto
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
       # only this pod through their network policies, except Home Assistant, which
       # uses a secret URL path.
