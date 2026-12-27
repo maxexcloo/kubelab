@@ -46,7 +46,10 @@ spec:
                 module: |
                   variable "bucket_name" { type = string }
                   variable "key_name" { type = string }
-                  variable "retention_days" { type = number }
+                  variable "retention_days" {
+                    default = null
+                    type    = number
+                  }
 
                   data "http" "authorisation" {
                     request_headers = {

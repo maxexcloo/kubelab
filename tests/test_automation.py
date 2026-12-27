@@ -188,9 +188,8 @@ class ModuleTests(unittest.TestCase):
               {response('existing["b2_list_keys"]', {"keys": [], "nextApplicationKeyId": None})}
             }}
             variables {{
-              bucket_name    = "bucket"
-              key_name       = "key"
-              retention_days = null
+              bucket_name = "bucket"
+              key_name    = "key"
             }}
             run "kept" {{
               command = plan
