@@ -36,7 +36,7 @@ spec:
                 spec: { <<: *health-spec, failureThreshold: 300, periodSeconds: 1 }
             resources:
               limits:
-                memory: 512Mi
+                memory: 2Gi
               requests:
                 cpu: 20m
                 memory: 128Mi
