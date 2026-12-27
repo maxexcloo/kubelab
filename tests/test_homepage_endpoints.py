@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from homepage_support import APP, HOMELAB, INFRASTRUCTURE
+from homepage_support import APP, HOMELAB
 from support import read_yaml
 
 SPEC = importlib.util.spec_from_file_location(
@@ -17,10 +17,9 @@ RENDER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RENDER)
 
 
-def resolve(document, homelab=HOMELAB, infrastructure=INFRASTRUCTURE):
+def resolve(document, homelab=HOMELAB):
     inventory = json.loads((homelab / "inventory.json").read_text("utf-8"))
-    infra = json.loads(Path(infrastructure).read_text("utf-8"))
-    return RENDER.resolve_endpoints(document, inventory, infra)
+    return RENDER.resolve_endpoints(document, inventory)
 
 
 class HomepageEndpointsTests(unittest.TestCase):
@@ -50,31 +49,6 @@ class HomepageEndpointsTests(unittest.TestCase):
             result["link"], "https://luna.mbk.example.net/5c53de3b_esphome/add-on"
         )
         self.assertEqual(result["console"], "http://nanokvm.mbk.example.net")
-
-    def test_published_hosts_apply_only_to_http_without_service_hostnames(self):
-        published = self.directory / "infrastructure.json"
-        published.write_text(json.dumps({"hosts": {"saturn": "100.64.0.9"}}))
-        result = resolve(
-            {
-                "http": "homelab://mbk/saturn/netboot",
-                "https": "homelab://mbk/saturn/management/path",
-            },
-            infrastructure=published,
-        )
-        self.assertEqual(result["http"], "http://100.64.0.9:31010")
-        self.assertEqual(result["https"], "https://storage.mbk.example.net:8444/path")
-        path = self.homelab / "inventory.json"
-        inventory = read_yaml(path)
-        inventory["services"]["saturn/netboot"].update(
-            hostname="studio.example.com", url="http://studio.example.com/files/"
-        )
-        path.write_text(json.dumps(inventory))
-        result = resolve(
-            {"href": "homelab://mbk/saturn/netboot/api"},
-            homelab=self.homelab,
-            infrastructure=published,
-        )
-        self.assertEqual(result["href"], "http://studio.example.com/files/api")
 
     def test_lan_service_hostnames_keep_certificate_dns(self):
         path = self.homelab / "inventory.json"
