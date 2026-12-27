@@ -52,7 +52,7 @@ spec:
                 crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-private-dns
                 gotemplating.fn.crossplane.io/composition-resource-name: workspace
             spec:
-              managementPolicies: [Create, LateInitialize, Observe, Update]
+              managementPolicies: ["*"]
               forProvider:
                 # A new provider version would otherwise conflict with the saved lock file.
                 initArgs: [-upgrade]

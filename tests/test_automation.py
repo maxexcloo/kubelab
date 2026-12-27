@@ -422,6 +422,20 @@ class CompositionTests(unittest.TestCase):
                     )
                 )
 
+    def test_management_policies_match_resource_ownership(self):
+        orphaned = {"b2-object-storage", "cloudflare-waf-policy"}
+        for composition in (
+            resource for resource in resources() if resource["kind"] == "Composition"
+        ):
+            name = composition["metadata"]["name"]
+            expected = (
+                "managementPolicies: [Create, LateInitialize, Observe, Update]"
+                if name in orphaned
+                else 'managementPolicies: ["*"]'
+            )
+            with self.subTest(composition=name):
+                self.assertIn(expected, template(name))
+
     def test_storage_can_never_be_replaced_or_deleted(self):
         text = template("b2-object-storage")
         self.assertIn(
