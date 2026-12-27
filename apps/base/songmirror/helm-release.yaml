@@ -22,7 +22,7 @@ spec:
             image:
               repository: ghcr.io/ahnafnafee/songmirror
               # Upstream publishes no version tags; Renovate follows latest by digest.
-              tag: latest@sha256:967fee7d5b6a8fc7cfd1764b05f0cc9d862c8233700155fffb183c86aade896f
+              tag: latest@sha256:f927f67ca4b84fb20ba50737830830747a30897fbc5fbdd4550b412e75bb3e48
             probes:
               liveness: &health
                 port: 8080
