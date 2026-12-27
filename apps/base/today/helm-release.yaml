@@ -1,0 +1,66 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              DATA_DIR: /data
+              MINIFLUX_URL: http://miniflux.miniflux.svc.cluster.local:8080
+              PUBLIC_URL: https://today.${public_domain}
+              REDLIB_PUBLIC_URL: https://reddit.${public_domain}
+              REDLIB_URL: http://redlib.redlib.svc.cluster.local:8080
+              TZ: ${time_zone}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/maxexcloo/today
+              tag: 2026.12.27-10
+            probes:
+              liveness: &health
+                port: 8080
+              readiness: *health
+              startup: *health
+            resources:
+              limits:
+                memory: 256Mi
+              requests:
+                cpu: 10m
+                memory: 64Mi
+          oauth2-proxy:
+            env:
+              UPSTREAM_URI: http://127.0.0.1:8080
+    persistence:
+      data:
+        existingClaim: data
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /data
+    route:
+      private:
+        annotations:
+          gethomepage.dev/description: Daily Reading
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Applications
+          gethomepage.dev/href: https://today.${public_domain}
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg
+          gethomepage.dev/name: &title Today
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/path: /ping
+          onepassword.excloo.dev/category: SERVER
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - today.${public_domain}
+          - today.${cluster_name}.excloo.dev
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
