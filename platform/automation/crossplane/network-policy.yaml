@@ -25,23 +25,6 @@ spec:
             - port: "9443"
               protocol: TCP
 ---
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: crossplane-provider-http
-  namespace: crossplane-system
-spec:
-  endpointSelector:
-    matchLabels:
-      pkg.crossplane.io/provider: crossplane-contrib-provider-http
-  ingress:
-    - fromEntities:
-        - kube-apiserver
-      toPorts:
-        - ports:
-            - port: "9443"
-              protocol: TCP
----
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

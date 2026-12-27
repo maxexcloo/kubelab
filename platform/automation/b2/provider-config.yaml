@@ -1,11 +1,3 @@
-apiVersion: http.m.crossplane.io/v1alpha2
-kind: ClusterProviderConfig
-metadata:
-  name: b2
-spec:
-  credentials:
-    source: None
----
 apiVersion: opentofu.m.upbound.io/v1beta1
 kind: ClusterProviderConfig
 metadata:

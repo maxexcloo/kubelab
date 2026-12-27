@@ -74,11 +74,5 @@
       matchPackageNames: ["ghcr.io/pgsty/cnpg/vchord"],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-19$",
     },
-    {
-      description: "The registry's tag list is incomplete; GitHub releases match published packages",
-      matchPackageNames: ["xpkg.upbound.io/crossplane-contrib/provider-http"],
-      overrideDatasource: "github-releases",
-      overridePackageName: "crossplane-contrib/provider-http",
-    },
   ],
 }
