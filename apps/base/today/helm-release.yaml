@@ -23,7 +23,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/today
-              tag: 2026.12.28-92
+              tag: 2026.12.28-94
             resources:
               limits:
                 memory: 256Mi
