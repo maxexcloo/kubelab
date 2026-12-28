@@ -42,91 +42,39 @@ spec:
                       value: "false"
             ---
             {{- end }}
-            apiVersion: opentofu.m.upbound.io/v1beta1
-            kind: Workspace
+            apiVersion: http.m.crossplane.io/v1alpha2
+            kind: Request
             metadata:
               name: {{ $metadata.name }}-private-dns
               namespace: {{ $metadata.namespace }}
               annotations:
-                # Workspaces of every namespace keep their state together, so the name carries the namespace.
-                crossplane.io/external-name: {{ $metadata.namespace }}.{{ $metadata.name }}-private-dns
-                gotemplating.fn.crossplane.io/composition-resource-name: workspace
+                crossplane.io/poll-interval: 30m
+                gotemplating.fn.crossplane.io/composition-resource-name: control-d-rule
             spec:
               managementPolicies: [Create, LateInitialize, Observe, Update]
               forProvider:
-                # A new provider version would otherwise conflict with the saved lock file.
-                initArgs: [-upgrade]
-                source: Inline
-                varmap:
-                  hostname: {{ $spec.hostname }}
-                  ipv6_enabled: {{ $spec.ipv6Enabled }}
-                  profile_id: {{ $spec.controlDProfileID }}
-                  target: {{ $spec.target }}
-                module: |
-                  variable "hostname" { type = string }
-                  variable "ipv6_enabled" { type = bool }
-                  variable "profile_id" { type = string }
-                  variable "target" { type = string }
-
-                  # Public DNS holds the addresses; the cluster's own resolver may answer differently.
-                  data "http" "target" {
-                    for_each = toset(["A", "AAAA"])
-
-                    request_headers = { Accept = "application/dns-json" }
-                    url             = format("https://cloudflare-dns.com/dns-query?name=%s&type=%s", var.target, each.key)
-
-                    lifecycle {
-                      postcondition {
-                        condition     = self.status_code == 200 && try(jsondecode(self.response_body).Status == 0, false)
-                        error_message = "The DNS lookup of the target failed."
-                      }
-                    }
-                  }
-
-                  data "http" "rules" {
-                    request_headers = { Authorization = sensitive(format("Bearer %s", file("api-token"))) }
-                    url             = format("https://api.controld.com/profiles/%s/rules", var.profile_id)
-
-                    lifecycle {
-                      postcondition {
-                        condition     = self.status_code == 200 && can([for rule in jsondecode(self.response_body).body.rules : rule.PK])
-                        error_message = "Control D did not list the profile's rules."
-                      }
-                    }
-                  }
-
-                  locals {
-                    answers = { for type, lookup in data.http.target : type => try(jsondecode(lookup.response_body).Answer, []) }
-                    ipv4    = [for answer in local.answers["A"] : answer.data if answer.type == 1]
-                    ipv6    = [for answer in local.answers["AAAA"] : answer.data if answer.type == 28]
-                  }
-
-                  import {
-                    for_each = toset([for rule in jsondecode(data.http.rules.response_body).body.rules : rule.PK if rule.PK == var.hostname])
-                    id       = format("%s/%s", var.profile_id, each.key)
-                    to       = controld_custom_rule.main
-                  }
-
-                  resource "controld_custom_rule" "main" {
-                    comment    = "Kubelab"
-                    do         = 2
-                    hostname   = var.hostname
-                    profile_id = var.profile_id
-                    status     = true
-                    via        = one(local.ipv4)
-                    # Control D uses :: to suppress IPv6 when the target has no AAAA record.
-                    via_v6 = var.ipv6_enabled ? try(sort(local.ipv6)[0], "::") : "::"
-
-                    lifecycle {
-                      precondition {
-                        condition     = length(local.ipv4) == 1
-                        error_message = "The target needs exactly one IPv4 address."
-                      }
-                    }
-                  }
+                headers:
+                  Authorization: ['Bearer {{ "{{ control-d-credentials:crossplane-system:password }}" }}']
+                  Content-Type: [application/json]
+                payload:
+                  baseUrl: https://api.controld.com/profiles/{{ $spec.controlDProfileID }}/rules
+                  # Control D resolves the target itself, so the rule follows its addresses.
+                  body: {{ dict "comment" "Kubelab" "do" 2 "hostnames" (list $spec.hostname) "status" 1 "via" $spec.target | toJson | quote }}
+                mappings:
+                  - {action: CREATE, body: .payload.body, url: .payload.baseUrl}
+                  - {action: OBSERVE, url: .payload.baseUrl}
+                  - {action: REMOVE, url: '.payload.baseUrl + "/{{ $spec.hostname }}"'}
+                  - {action: UPDATE, body: .payload.body, url: .payload.baseUrl}
+                # A failed list raises an error here, so it never counts as a missing rule.
+                isRemovedCheck:
+                  logic: all(.response.body.body.rules[]; .PK != "{{ $spec.hostname }}")
+                  type: CUSTOM
+                expectedResponseCheck:
+                  logic: any(.response.body.body.rules[]; .PK == "{{ $spec.hostname }}" and .comment == "Kubelab" and (.action | .do == 2 and .status == 1 and .via == "{{ $spec.target }}"))
+                  type: CUSTOM
               providerConfigRef:
                 kind: ClusterProviderConfig
-                name: control-d
+                name: http
     - step: ready
       functionRef:
         name: crossplane-contrib-function-auto-ready

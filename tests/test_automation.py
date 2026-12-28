@@ -274,67 +274,6 @@ class ModuleTests(unittest.TestCase):
             {"application-key": "key", "application-key-id": "id"},
         )
 
-    def test_private_dns_uses_the_public_addresses_of_the_target(self):
-        lookup = """
-            override_data {
-              target = data.http.target["%s"]
-              values = { status_code = 200, response_body = "{\\"Status\\":0,\\"Answer\\":[%s]}" }
-            }
-        """
-        answer = '{\\"type\\":%d,\\"data\\":\\"%s\\"}'
-        cname = answer % (5, "target.example")
-        self.plan(
-            "private-dns-record",
-            "control-d",
-            """
-            mock_provider "controld" {}
-            mock_provider "http" {
-              override_data {
-                target = data.http.rules
-                values = { status_code = 200, response_body = "{\\"body\\":{\\"rules\\":[]}}" }
-              }
-            }
-            variables {
-              hostname     = "app.example.com"
-              ipv6_enabled = true
-              profile_id   = "profile"
-              target       = "target.example"
-            }
-            run "both_families" {
-              command = plan
-            """
-            + lookup % ("A", cname + "," + answer % (1, "100.64.0.1"))
-            + lookup % ("AAAA", answer % (28, "fd00::1"))
-            + """
-              assert {
-                condition     = controld_custom_rule.main.via == "100.64.0.1" && controld_custom_rule.main.via_v6 == "fd00::1"
-                error_message = "The rule needs both of the target's addresses."
-              }
-            }
-            run "no_ipv6" {
-              command = plan
-            """
-            + lookup % ("A", answer % (1, "100.64.0.1"))
-            + lookup % ("AAAA", cname)
-            + """
-              assert {
-                condition     = controld_custom_rule.main.via_v6 == "::"
-                error_message = "A target without IPv6 must suppress it."
-              }
-            }
-            run "ambiguous" {
-              command = plan
-            """
-            + lookup
-            % ("A", answer % (1, "100.64.0.1") + "," + answer % (1, "100.64.0.2"))
-            + lookup % ("AAAA", "")
-            + """
-              expect_failures = [controld_custom_rule.main]
-            }
-            """,
-            {"api-token": "token"},
-        )
-
     def test_pocket_id_icons_become_logos_and_clients_stay_restricted(self):
         client = {
             "accessTokenDurationMinutes": 60,
@@ -410,6 +349,8 @@ class CompositionTests(unittest.TestCase):
             resource for resource in resources() if resource["kind"] == "Composition"
         ):
             name = composition["metadata"]["name"]
+            if "kind: Workspace" not in template(name):
+                continue
             with self.subTest(composition=name):
                 external_name = re.search(
                     r"crossplane.io/external-name: (\S.*)", template(name)
@@ -440,6 +381,36 @@ class CompositionTests(unittest.TestCase):
             )
             with self.subTest(composition=name):
                 self.assertIn(expected, template(name))
+
+    def test_private_dns_never_mistakes_a_failed_list_for_a_missing_rule(self):
+        hostname = "app.example.com"
+        text = re.sub(
+            r"\{\{ \$spec\.hostname \}\}", hostname, template("private-dns-record")
+        )
+        removed, expected = re.findall(r"logic: (.*)", text)
+        expected = expected.replace("{{ $spec.target }}", "target.example")
+        rule = {
+            "PK": hostname,
+            "action": {"do": 2, "status": 1, "via": "target.example"},
+            "comment": "Kubelab",
+        }
+        stale = {**rule, "action": {**rule["action"], "via": "100.64.0.1"}}
+        for logic, body, result in [
+            (removed, {"body": {"rules": []}}, "true"),
+            (removed, {"body": {"rules": [rule]}}, "false"),
+            (removed, {"error": {"code": 401}}, None),
+            (expected, {"body": {"rules": [rule]}}, "true"),
+            (expected, {"body": {"rules": [stale]}}, "false"),
+        ]:
+            with self.subTest(logic=logic, body=body):
+                process = subprocess.run(
+                    ["jq", "-c", logic],
+                    check=False,
+                    input=json.dumps({"response": {"body": body}}),
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(process.stdout.strip() or None, result)
 
     def test_storage_can_never_be_replaced_or_deleted(self):
         text = template("b2-object-storage")

@@ -32,9 +32,6 @@ spec:
                   maxLength: 253
                   minLength: 1
                   type: string
-                ipv6Enabled:
-                  default: true
-                  type: boolean
                 target:
                   default: private.${cluster_name}.excloo.dev
                   format: hostname

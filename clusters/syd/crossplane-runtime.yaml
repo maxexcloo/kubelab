@@ -15,4 +15,7 @@ spec:
       name: crossplane-contrib-function-go-templating
     - apiVersion: pkg.crossplane.io/v1
       kind: Provider
+      name: crossplane-contrib-provider-http
+    - apiVersion: pkg.crossplane.io/v1
+      kind: Provider
       name: upbound-provider-opentofu
