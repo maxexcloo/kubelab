@@ -115,7 +115,6 @@ spec:
           gethomepage.dev/name: &title Redlib
           monitoring.excloo.dev/alerts: "false"
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - reddit.${public_domain}

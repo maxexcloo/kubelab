@@ -67,7 +67,6 @@ spec:
           gethomepage.dev/name: &title Talk
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /api/ping
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - talk.${public_domain}
