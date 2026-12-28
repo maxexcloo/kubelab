@@ -11,8 +11,8 @@
 ## Safety & Live Changes
 
 - Do not change a live route without explicit approval and a reviewed plan.
-- Crossplane resources owned by an app delete their external resource with it;
-  shared or bootstrap resources orphan.
+- Removing an entry from an OpenTofu stack (`platform/automation/stacks`) deletes
+  it; shared resources and storage set `prevent_destroy`.
 - Renaming a 1Password item requires renaming it in 1Password and every
   reference together. Keep Kubernetes resource names independent of item titles.
 
@@ -23,9 +23,8 @@
   references; its contract lives in its `kustomization.yaml`. Leave externally
   issued credentials empty until supplied.
 - Publish generated credentials with `PushSecret`s and confidential
-  `PocketIDClient`s; never copy client secrets by hand.
-- Each `PocketIDClient` admits `all_apps` and its own group (managed in Pocket
-  ID); use `administrators` for admin access. Allow OIDC sign-up for admitted
+  `pocket-id` stack clients; never copy client secrets by hand.
+- Each client admits `all_apps` and its own group (managed in Pocket ID); use `administrators` for admin access. Allow OIDC sign-up for admitted
   users and disable password sign-ups only when it does not block OIDC.
 
 ## Routing, Workloads & Composition
@@ -34,7 +33,7 @@
   gateways.
 - Public routes attach to `public-tunnel` (Cloudflare-fronted). Use
   `public-direct` (unproxied) only for services with nothing to protect.
-- Public apps requiring pre-app login declare a `CloudflareAccessApplication`
+- Public apps requiring pre-app login need a `cloudflare-access` stack entry
   with bypass paths for non-interactive clients; their Homepage widgets use the
   private `<app>.${cluster_name}.excloo.dev` alias.
 - Apps default to internal nodes; cluster overlays select external workloads.

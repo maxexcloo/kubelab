@@ -1,0 +1,25 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: private-dns
+spec:
+  path: platform/automation/stacks/private-dns
+  backendConfig:
+    inClusterConfig: true
+    secretSuffix: private-dns
+  tfVarsFiles:
+    - clusters/${cluster_name}/automation/private-dns.tfvars
+  vars:
+    - name: identity_host
+      value: ${identity_host}
+    - name: profile_id
+      value: ${control_d_profile}
+    - name: public_domain
+      value: ${public_domain}
+    - name: targets
+      value:
+        external: ${private_external_ingress_host}
+        internal: private.${cluster_name}.excloo.dev
+  varsFrom:
+    - kind: Secret
+      name: control-d-credentials

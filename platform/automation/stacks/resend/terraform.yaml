@@ -1,0 +1,21 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: resend
+spec:
+  path: platform/automation/stacks/resend
+  backendConfig:
+    inClusterConfig: true
+    secretSuffix: resend
+  tfVarsFiles:
+    - clusters/${cluster_name}/automation/resend.tfvars
+  vars:
+    - name: cluster_name
+      value: ${cluster_name}
+  varsFrom:
+    - kind: Secret
+      name: resend-credentials
+  writeOutputsToSecret:
+    name: resend-outputs
+    outputs:
+      - api_keys

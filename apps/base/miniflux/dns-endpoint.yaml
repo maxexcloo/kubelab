@@ -1,0 +1,16 @@
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: miniflux-private-dns
+  labels:
+    gateway.excloo.dev/private-dns: "true"
+spec:
+  endpoints:
+    - dnsName: reader.${public_domain}
+      recordTTL: 300
+      recordType: CNAME
+      targets:
+        - private.${cluster_name}.excloo.dev
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"

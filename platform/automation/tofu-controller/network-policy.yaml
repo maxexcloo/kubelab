@@ -1,0 +1,55 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: tofu-system
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tofu-runner
+  namespace: tofu-system
+spec:
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: tofu-controller
+      ports:
+        - port: 30000
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: tf-runner
+  policyTypes:
+    - Ingress
+---
+# Flux admits only its own namespace; the controller fetches artifacts and sends events.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-tofu-controller
+  namespace: flux-system
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tofu-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: tofu-controller
+      ports:
+        - port: 9090
+          protocol: TCP
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [notification-controller, source-controller]
+  policyTypes:
+    - Ingress

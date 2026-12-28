@@ -15,13 +15,3 @@ spec:
     name: onepassword
   target:
     name: beszel-object-storage
----
-apiVersion: automation.excloo.dev/v1alpha1
-kind: B2ObjectStorage
-metadata:
-  name: beszel
-spec:
-  item: Beszel
-  keyName: kubelab-${cluster_name}-beszel
-  secretRef:
-    name: beszel-object-storage

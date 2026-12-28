@@ -47,6 +47,11 @@
       matchUpdateTypes: ["major"],
     },
     {
+      description: "OpenTofu follows the version in the tofu-controller runner image",
+      enabled: false,
+      matchDepNames: ["opentofu"],
+    },
+    {
       description: "PostgreSQL major upgrades need a data migration",
       enabled: false,
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],

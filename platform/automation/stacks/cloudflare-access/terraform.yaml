@@ -1,0 +1,21 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: cloudflare-access
+spec:
+  path: platform/automation/stacks/cloudflare-access
+  backendConfig:
+    inClusterConfig: true
+    secretSuffix: cloudflare-access
+  tfVarsFiles:
+    - clusters/${cluster_name}/automation/cloudflare-access.tfvars
+  vars:
+    - name: oidc_issuer_url
+      value: https://${identity_host}
+    - name: public_domain
+      value: ${public_domain}
+  varsFrom:
+    - kind: Secret
+      name: cloudflare-access-credentials
+    - kind: Secret
+      name: cloudflare-access-oidc

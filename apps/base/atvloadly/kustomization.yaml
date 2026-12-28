@@ -3,7 +3,6 @@ kind: Kustomization
 namespace: atvloadly
 resources:
   - namespace.yaml
-  - pocket-id.yaml
   - storage.yaml
 components:
   - ../../components/workload

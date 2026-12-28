@@ -4,7 +4,6 @@ namespace: syncthing
 resources:
   - external-secrets.yaml
   - namespace.yaml
-  - pocket-id.yaml
 components:
   - ../../../base/syncthing
 patches:

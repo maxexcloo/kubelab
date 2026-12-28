@@ -1,0 +1,43 @@
+# Each stack is an OpenTofu root module beside the Terraform object that runs it. Shared
+# YAML catalogues hold app definitions; clusters/<cluster>/automation/<stack>.tfvars
+# selects them for a cluster, and Flux supplies the cluster ${variables}.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tofu-system
+resources:
+  - b2
+  - cloudflare-access
+  - cloudflare-waf
+  - pocket-id
+  - private-dns
+  - resend
+patches:
+  - patch: |-
+      apiVersion: infra.contrib.fluxcd.io/v1alpha2
+      kind: Terraform
+      metadata:
+        name: _
+      spec:
+        approvePlan: auto
+        # Deleting a stack keeps what it manages; removing an entry from a stack deletes it.
+        destroyResourcesOnDeletion: false
+        interval: 30m
+        retryInterval: 5m
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+          namespace: flux-system
+        # The committed lock files pin the providers.
+        upgradeOnInit: false
+        runnerPodTemplate:
+          spec:
+            nodeSelector:
+              node.excloo.dev/network: internal
+            resources:
+              limits:
+                memory: 1Gi
+              requests:
+                cpu: 50m
+                memory: 256Mi
+    target:
+      kind: Terraform

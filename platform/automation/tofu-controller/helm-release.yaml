@@ -1,0 +1,41 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tofu-controller
+  namespace: tofu-system
+spec:
+  interval: 30m
+  releaseName: tofu-controller
+  chart:
+    spec:
+      chart: tofu-controller
+      interval: 24h
+      sourceRef:
+        kind: HelmRepository
+        name: tofu-controller
+        namespace: flux-system
+      version: 0.17.0
+  install:
+    crds: Create
+  upgrade:
+    crds: CreateReplace
+  values:
+    # The stacks read their source from the GitRepository in flux-system.
+    allowCrossNamespaceRefs: true
+    awsPackage:
+      install: false
+    concurrency: 6
+    nodeSelector:
+      node.excloo.dev/network: internal
+    resources:
+      limits:
+        cpu: null
+        memory: 512Mi
+      requests:
+        cpu: 20m
+        memory: 128Mi
+    runner:
+      serviceAccount:
+        # Runners exist only here and reach only this namespace's Secrets, including their state.
+        allowedNamespaces: []
+        namespacedRoleBindings: true

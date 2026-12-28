@@ -1,0 +1,23 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: b2
+spec:
+  path: platform/automation/stacks/b2
+  backendConfig:
+    inClusterConfig: true
+    secretSuffix: b2
+  tfVarsFiles:
+    - clusters/${cluster_name}/automation/b2.tfvars
+  vars:
+    - name: cluster_name
+      value: ${cluster_name}
+  varsFrom:
+    - kind: Secret
+      name: b2-credentials
+  writeOutputsToSecret:
+    name: b2-outputs
+    outputs:
+      - access_key_ids
+      - endpoint
+      - secret_access_keys

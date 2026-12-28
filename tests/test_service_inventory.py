@@ -23,14 +23,13 @@ class ServiceInventoryTests(unittest.TestCase):
                 if resource["kind"] == "HelmRelease"
                 and resource["metadata"]["name"] == "reactive-resume"
             )
-            dns = next(
-                resource
-                for resource in resources
-                if resource["kind"] == "PrivateDNSRecord"
-                and resource["metadata"]["namespace"] == "reactive-resume"
-            )
             routes = release["spec"]["values"]["route"]
-            composition = dns["spec"]["crossplane"]["compositionRef"]
+            endpoint = {
+                "apiVersion": "externaldns.k8s.io/v1alpha1",
+                "kind": "DNSEndpoint",
+                "metadata": {"name": "test", "namespace": "reactive-resume"},
+                "spec": {"endpoints": [{"dnsName": "resume.excloo.com"}]},
+            }
 
             def check():
                 source.write_text(
@@ -51,10 +50,10 @@ class ServiceInventoryTests(unittest.TestCase):
             result = check()
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(
-                "use private-dns-record to publish a private hostname in Cloudflare",
+                "add a DNSEndpoint to publish a private hostname in Cloudflare",
                 result.stderr,
             )
-            composition["name"] = "private-dns-record"
+            resources.append(endpoint)
             result = check()
             self.assertEqual(result.returncode, 0, result.stderr)
             del routes["private"]["annotations"]
@@ -62,9 +61,9 @@ class ServiceInventoryTests(unittest.TestCase):
             result = check()
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(
-                "use private-dns-record-control-d-only for a public hostname",
+                "remove the DNSEndpoint of a public hostname",
                 result.stderr,
             )
-            composition["name"] = "private-dns-record-control-d-only"
+            resources.remove(endpoint)
             result = check()
             self.assertEqual(result.returncode, 0, result.stderr)

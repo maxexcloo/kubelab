@@ -1,0 +1,183 @@
+# Every Pocket ID client, by the name of its own user group. Each cluster selects
+# clients in clusters/<cluster>/automation/pocket-id.tfvars; main.tf holds the defaults.
+aiometadata:
+  callback_urls:
+    - https://aiometadata.${public_domain}/api/auth/oidc/callback
+  icon: sh-aiometadata
+  launch_url: https://aiometadata.${public_domain}
+  name: AIOMetadata
+  notes: Stremio Metadata
+  pkce_enabled: true
+aiostreams:
+  callback_urls:
+    - https://aiostreams.${public_domain}/api/v1/auth/oidc/callback
+  icon: sh-aiostreams-light
+  launch_url: https://aiostreams.${public_domain}
+  name: AIOStreams
+  notes: Stremio Aggregator
+  pkce_enabled: true
+atvloadly:
+  callback_urls:
+    - https://atvloadly.${cluster_name}.excloo.dev/oauth2/callback
+  icon: si-appletv-#ffffff
+  launch_url: https://atvloadly.${cluster_name}.excloo.dev
+  name: ATVLoadly
+  notes: Apple TV App Installation & Refresh
+  pkce_enabled: true
+beszel:
+  callback_urls:
+    - https://systems.${public_domain}/api/oauth2-redirect
+  icon: sh-beszel
+  launch_url: https://systems.${public_domain}
+  name: Beszel
+  notes: System Monitoring
+  pkce_enabled: true
+bifrost:
+  callback_urls:
+    - https://bifrost.${public_domain}/oauth2-proxy/callback
+  icon: https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp
+  launch_url: https://bifrost.${public_domain}
+  name: Bifrost
+  notes: AI Gateway
+  pkce_enabled: true
+bookorbit:
+  callback_urls:
+    - https://books.${public_domain}/oauth2-callback
+  icon: bookorbit
+  launch_url: https://books.${public_domain}
+  name: BookOrbit
+  notes: Digital Library
+cliproxyapi:
+  callback_urls:
+    - https://cliproxy.${public_domain}/oauth2/callback
+    - https://cliproxyapi.${cluster_name}.excloo.dev/oauth2/callback
+  icon: mdi-api-#ffffff
+  launch_url: https://cliproxy.${public_domain}/management.html
+  name: CLI Proxy API
+  notes: Subscription Proxy
+  pkce_enabled: true
+cloudflare-access:
+  callback_urls:
+    - https://excloo.cloudflareaccess.com/cdn-cgi/access/callback
+  client_id: cloudflare-access-excloo_id
+  launch_url: https://excloo.cloudflareaccess.com
+  name: Cloudflare Access
+  pkce_enabled: true
+immich:
+  callback_urls:
+    - app.immich:///oauth-callback
+    - https://photos.${public_domain}/auth/login
+    - https://photos.${public_domain}/user-settings
+  icon: sh-immich
+  launch_url: https://photos.${public_domain}
+  name: Immich
+  notes: Photo Manager
+karakeep:
+  callback_urls:
+    - https://links.${public_domain}/api/auth/callback/custom
+  icon: sh-karakeep-light
+  launch_url: https://links.${public_domain}
+  name: Karakeep
+  notes: Bookmark Manager
+  pkce_enabled: true
+kuroshiro:
+  callback_urls:
+    - https://trmnl.${public_domain}/oauth2/callback
+  icon: sh-trmnl
+  launch_url: https://trmnl.${public_domain}
+  name: Kuroshiro
+  notes: TRMNL Server
+  pkce_enabled: true
+librechat:
+  callback_urls:
+    - https://chat.${public_domain}/oauth/openid/callback
+  icon: sh-librechat
+  is_public: true
+  launch_url: https://chat.${public_domain}
+  name: LibreChat
+  notes: AI Chat
+  pkce_enabled: true
+miniflux:
+  callback_urls:
+    - https://reader.${public_domain}/oauth2/oidc/callback
+  icon: miniflux-light
+  launch_url: https://reader.${public_domain}
+  name: Miniflux
+  notes: RSS Reader
+papra:
+  callback_urls:
+    - https://docs.${public_domain}/api/auth/oauth2/callback/pocket-id
+  icon: sh-papra
+  launch_url: https://docs.${public_domain}
+  name: Papra
+  notes: Document Management
+  pkce_enabled: true
+radiance:
+  callback_urls:
+    - https://radiance.${cluster_name}.excloo.dev/oauth2/callback
+  launch_url: https://radiance.${cluster_name}.excloo.dev
+  name: Radiance
+  notes: AI Inference
+  pkce_enabled: true
+reactive-resume:
+  callback_urls:
+    - https://resume.${public_domain}/api/auth/callback/custom
+  icon: sh-reactive-resume-light
+  launch_url: https://resume.${public_domain}
+  name: Reactive Resume
+  notes: Resume Builder
+romm:
+  callback_urls:
+    - https://games.${public_domain}/api/oauth/openid
+  icon: sh-romm
+  launch_url: https://games.${public_domain}
+  name: RoMM
+  notes: Game & ROM Library
+signtools:
+  callback_urls:
+    - https://apps.${public_domain}/oauth2/callback
+  icon: https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png
+  launch_url: https://apps.${public_domain}
+  name: SignTools
+  notes: iOS App Signing & Installation
+  pkce_enabled: true
+songmirror:
+  callback_urls:
+    - https://songmirror.${public_domain}/oauth2/callback
+    - https://songmirror.${cluster_name}.excloo.dev/oauth2/callback
+  icon: https://raw.githubusercontent.com/ahnafnafee/songmirror/main/frontend/public/songmirror-favicon-64.png
+  launch_url: https://songmirror.${public_domain}
+  name: SongMirror
+  notes: Playlist Sync & Local Audio Mirror
+  pkce_enabled: true
+studio:
+  callback_urls:
+    - https://studio.${public_domain}/api/auth/callback
+  icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.png
+  launch_url: https://studio.${public_domain}
+  name: Studio
+  notes: Image & Video Studio
+  pkce_enabled: true
+sure:
+  callback_urls:
+    - https://budget.${public_domain}/auth/openid_connect/callback
+  icon: https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png
+  launch_url: https://budget.${public_domain}
+  name: Sure
+  notes: Personal Finance
+syncthing:
+  callback_urls:
+    - https://syncthing-saturn.${cluster_name}.excloo.dev/oauth2/callback
+  icon: sh-syncthing
+  launch_url: https://syncthing-saturn.${cluster_name}.excloo.dev
+  name: Syncthing (${cluster_name}-saturn)
+  notes: File Synchronisation
+  pkce_enabled: true
+syncthing-venus:
+  callback_urls:
+    - https://syncthing-venus.${cluster_name}.excloo.dev/oauth2/callback
+  icon: sh-syncthing
+  launch_url: https://syncthing-venus.${cluster_name}.excloo.dev
+  name: Syncthing (${cluster_name}-venus)
+  notes: File Synchronisation
+  pkce_enabled: true

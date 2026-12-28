@@ -1,0 +1,24 @@
+# Hostnames Control D answers with a cluster's private address, by app namespace. Each
+# cluster selects records in clusters/<cluster>/automation/private-dns.tfvars.
+aiometadata: aiometadata.${public_domain}
+aiostreams: aiostreams.${public_domain}
+beszel: systems.${public_domain}
+bifrost: bifrost.${public_domain}
+bookorbit: books.${public_domain}
+cliproxyapi: cliproxy.${public_domain}
+homepage: home.${public_domain}
+immich: photos.${public_domain}
+karakeep: links.${public_domain}
+kuroshiro: trmnl.${public_domain}
+librechat: chat.${public_domain}
+miniflux: reader.${public_domain}
+papra: docs.${public_domain}
+pocket-id: ${identity_host}
+reactive-resume: resume.${public_domain}
+redlib: reddit.${public_domain}
+romm: games.${public_domain}
+signtools: apps.${public_domain}
+songmirror: songmirror.${public_domain}
+studio: studio.${public_domain}
+sure: budget.${public_domain}
+today: today.${public_domain}

@@ -4,7 +4,6 @@ namespace: radiance
 resources:
   - external-secrets.yaml
   - namespace.yaml
-  - pocket-id.yaml
   - resource-claim-template.yaml
   - vm-service-scrape.yaml
 components:

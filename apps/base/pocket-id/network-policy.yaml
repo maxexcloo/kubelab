@@ -7,7 +7,10 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: crossplane-system
+              kubernetes.io/metadata.name: tofu-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: tf-runner
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: networking

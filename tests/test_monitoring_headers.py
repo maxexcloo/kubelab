@@ -54,6 +54,9 @@ def resolve(routes, resources):
             [
                 "jq",
                 "-s",
+                "--argjson",
+                "applications",
+                "[]",
                 "--slurpfile",
                 "resources",
                 str(secrets),

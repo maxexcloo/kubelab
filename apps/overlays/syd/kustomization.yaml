@@ -41,7 +41,6 @@ resources:
   - ../../sources/librechat.yaml
   - ../../sources/pocket-id.yaml
   - ../../sources/sure.yaml
-  - ../../../platform/identity/cloudflare-access
   - openspeedtest-saturn
   - external-ingress-dns.yaml
   - openspeedtest-neptune
@@ -69,15 +68,13 @@ patches:
     target:
       kind: HelmRelease
       name: &externalApps (aiometadata|aiostreams|cliproxyapi|homepage|redlib)
+  # external_records in clusters/syd/automation/private-dns.tfvars lists the same apps.
   - patch: |-
-      apiVersion: automation.excloo.dev/v1alpha1
-      kind: PrivateDNSRecord
-      metadata:
-        name: _
-      spec:
-        target: ${private_external_ingress_host}
+      - op: replace
+        path: /spec/endpoints/0/targets/0
+        value: ${private_external_ingress_host}
     target:
-      kind: PrivateDNSRecord
+      kind: DNSEndpoint
       namespace: *externalApps
   - patch: |-
       apiVersion: v1
@@ -100,13 +97,4 @@ patches:
       kind: ConfigMap
       name: homepage-inventory
       namespace: homepage
-  # Kustomize assumes custom kinds are namespaced; Pocket ID clients are cluster-scoped.
-  - patch: |-
-      - op: add
-        path: /metadata/namespace
-        value: ""
-      - op: remove
-        path: /metadata/namespace
-    target:
-      kind: PocketIDClient
   - path: beszel-agent.yaml

@@ -2,15 +2,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: immich
 resources:
-  - cloudflare-access.yaml
   - database-extension.yaml
   - external-secrets.yaml
   - helm-release.yaml
   - namespace.yaml
   - network-policy.yaml
-  - pocket-id.yaml
-  - private-dns.yaml
-  - resend.yaml
   - route.yaml
   - storage.yaml
   - vm-service-scrape.yaml

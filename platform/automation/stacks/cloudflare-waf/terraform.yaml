@@ -1,0 +1,17 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: cloudflare-waf
+spec:
+  path: platform/automation/stacks/cloudflare-waf
+  backendConfig:
+    inClusterConfig: true
+    secretSuffix: cloudflare-waf
+  tfVarsFiles:
+    - clusters/${cluster_name}/automation/cloudflare-waf.tfvars
+  vars:
+    - name: public_domain
+      value: ${public_domain}
+  varsFrom:
+    - kind: Secret
+      name: cloudflare-waf-credentials

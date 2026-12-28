@@ -1,0 +1,105 @@
+# Every Cloudflare Access application. Each cluster selects applications in
+# clusters/<cluster>/automation/cloudflare-access.tfvars. Without paths, the hostname
+# requires the Excloo ID login, and the Gatus service token also passes. With paths,
+# those paths bypass Access for clients that cannot log in: a path has no leading slash
+# and covers its subpaths; a trailing * also matches a partial segment.
+# Access asks for a new login after 24h unless session_duration says otherwise; it allows
+# at most one month. Cloudflare finds existing applications by their unique name.
+bookorbit:
+  hostname: books.${public_domain}
+  name: BookOrbit
+bookorbit-clients:
+  hostname: books.${public_domain}
+  name: "BookOrbit: Clients"
+  # OPDS readers, KOReader sync and Kobo sync authenticate to BookOrbit themselves.
+  paths:
+    - api/UserStorage*
+    - api/v1/kobo/*
+    - api/v1/koreader*
+    - api/v1/opds*
+    - api/v3*
+immich:
+  hostname: photos.${public_domain}
+  name: Immich
+librechat:
+  hostname: chat.${public_domain}
+  name: LibreChat
+  session_duration: 720h
+reactive-resume:
+  hostname: resume.${public_domain}
+  name: Reactive Resume
+reactive-resume-clients:
+  hostname: resume.${public_domain}
+  name: "Reactive Resume: Clients"
+  # MCP clients such as LibreChat discover, register, exchange OAuth tokens and
+  # call the OAuth-protected MCP endpoint from their servers; users still sign
+  # in through Access in the browser.
+  paths:
+    - .well-known/oauth-authorization-server
+    - .well-known/oauth-protected-resource
+    - api/auth/jwks
+    - api/auth/oauth2/register
+    - api/auth/oauth2/token
+    - mcp
+reactive-resume-public:
+  hostname: resume.${public_domain}
+  name: "Reactive Resume: Public"
+  # Shared resumes for maxexcloo, their downloads, preview cards and public
+  # pictures, which Reactive Resume stores under the account's user ID.
+  paths:
+    - api/resumes/maxexcloo
+    - cards/maxexcloo
+    - favicon.ico
+    - favicon.svg
+    - maxexcloo
+    - opengraph/banner.jpg
+    - uploads/01a15753-3c69-74b0-b591-2768e722a721/pictures
+redlib:
+  hostname: reddit.${public_domain}
+  name: Redlib
+romm:
+  hostname: games.${public_domain}
+  name: RoMM
+romm-clients:
+  hostname: games.${public_domain}
+  name: "RoMM: Clients"
+  # Mobile and handheld clients authenticate to RoMM's API themselves.
+  paths:
+    - api
+    - assets
+studio:
+  hostname: studio.${public_domain}
+  name: Studio
+  session_duration: 720h
+studio-mcp:
+  hostname: studio.${public_domain}
+  name: "Studio: MCP"
+  # MCP takes a personal bearer token, and share pages carry their own signed token (along with
+  # the static assets shared chat pages load). OAuth discovery reaches Studio's plain 404 rather
+  # than the login page.
+  paths:
+    - .well-known/oauth-authorization-server
+    - .well-known/oauth-protected-resource
+    - api/shares
+    - assets
+    - icon.svg
+    - mcp
+    - share
+sure:
+  hostname: budget.${public_domain}
+  name: Sure
+# Talk has no sign-in of its own, so Access covers every path but the guests' below.
+talk:
+  hostname: talk.${public_domain}
+  name: Talk
+  session_duration: 720h
+talk-guests:
+  hostname: talk.${public_domain}
+  name: "Talk: Guests"
+  # The second phone in Two Phones joins here. It serves only the app, the languages and a room named
+  # by the host's secret link.
+  paths:
+    - guest
+today:
+  hostname: today.${public_domain}
+  name: Today

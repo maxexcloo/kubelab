@@ -35,11 +35,10 @@ map(
   # Hostnames behind an Excloo ID Access application need the monitoring
   # service token; bypass applications list paths.
   .cloudflareAccess = any(
-    $resources[];
-    .kind == "CloudflareAccessApplication" and
+    $applications[];
     .cluster == $route.cluster and
-    (.spec.paths // [] | length) == 0 and
-    .spec.hostname == (try ($route.monitor | capture("^https://(?<host>[^/:]+)").host) catch "")
+    (.entry.paths // [] | length) == 0 and
+    .entry.hostname == (try ($route.monitor | capture("^https://(?<host>[^/:]+)").host) catch "")
   ) |
   .headers |= with_entries(
     if (.key | test("^[!#$%&'*+.^_`|~0-9a-zA-Z-]+$") | not) then

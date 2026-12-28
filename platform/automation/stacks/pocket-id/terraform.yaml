@@ -1,0 +1,26 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: pocket-id
+spec:
+  path: platform/automation/stacks/pocket-id
+  backendConfig:
+    inClusterConfig: true
+    secretSuffix: pocket-id
+  tfVarsFiles:
+    - clusters/${cluster_name}/automation/pocket-id.tfvars
+  vars:
+    - name: base_url
+      value: http://pocket-id.pocket-id.svc.cluster.local:1411
+    - name: cluster_name
+      value: ${cluster_name}
+    - name: public_domain
+      value: ${public_domain}
+  varsFrom:
+    - kind: Secret
+      name: pocket-id-credentials
+  writeOutputsToSecret:
+    name: pocket-id-outputs
+    outputs:
+      - client_ids
+      - client_secrets

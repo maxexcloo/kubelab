@@ -3,7 +3,8 @@ flux2 = "latest"
 kubeconform = "latest"
 # Follows the cluster Kubernetes version in Homelab.
 kubectl = "1.38.0"
-opentofu = "latest"
+# Follows the OpenTofu version in the tofu-controller runner image.
+opentofu = "1.12.1"
 
 # Bootstrap
 [tasks.bootstrap]
@@ -62,6 +63,7 @@ depends = [
   "check:base",
   "check:python",
   "check:shell",
+  "check:stacks",
   "hooks:check",
   "test:python",
 ]
@@ -83,6 +85,10 @@ HOMELAB_INFRASTRUCTURE_FILE=tests/fixtures/homepage/infrastructure.json \
   HOMEPAGE_BESZEL_ROUTES=tests/fixtures/homepage/beszel-routes.json \
   python3 apps/base/homepage/render_dashboard.py --services "$temporary_directory/services.yaml" "$inventory"
 '''
+
+[tasks."check:stacks"]
+description = "Validate & Test OpenTofu Stacks"
+run = "scripts/check_stacks.sh"
 
 # Setup
 [tasks.setup]

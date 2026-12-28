@@ -6,15 +6,19 @@ trap 'rm -fr -- "${temporary_directory:?}"' EXIT
 
 manifest_directory="${1:?Usage: check_service_metadata.sh <manifest-directory>}"
 
+clients_file="${temporary_directory}/clients.jsonl"
+records_file="${temporary_directory}/records.jsonl"
 resources_file="${temporary_directory}/resources.jsonl"
 route_file="${temporary_directory}/routes.json"
 scripts/render_service_inventory.sh --all-routes --manifest-directory "${manifest_directory}" >"${route_file}"
+scripts/render_stack_entries.sh "${manifest_directory}" pocket-id/clients.yaml >"${clients_file}"
+scripts/render_stack_entries.sh "${manifest_directory}" private-dns/records.yaml >"${records_file}"
 : >"${resources_file}"
 for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   cluster="$(basename "${cluster_file}" .yaml)"
   while IFS= read -r target; do
     CLUSTER="${cluster}" yq eval -I=0 -N -o=json '
-      select(.kind == "Namespace" or .kind == "PocketIDClient" or .kind == "PrivateDNSRecord") |
+      select(.kind == "DNSEndpoint" or .kind == "Namespace") |
       .cluster = strenv(CLUSTER)
     ' "${manifest_directory}/${target#./}.yaml" | sed '/^null$/d; /^$/d' >>"${resources_file}"
   done < <(
@@ -24,21 +28,25 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
 done
 
 jq -e \
+  --slurpfile clients "${clients_file}" \
+  --slurpfile records "${records_file}" \
   --slurpfile resources "${resources_file}" '
     ($resources | map(select(.kind == "Namespace") | {
       cluster, name: .metadata.name,
       privateAccess: (.metadata.labels."gateway.excloo.dev/private-access" // ""),
       publicAccess: (.metadata.labels."gateway.excloo.dev/public-access" // "")
     }) | unique_by(.cluster, .name)) as $namespaces |
-    ($resources | map(select(.kind == "PocketIDClient") | {
-      cluster, launchURL: .spec.client.launchURL,
-      source: ("PocketIDClient/" + .metadata.name)
+    ($clients | map({
+      cluster, launchURL: .entry.launch_url, source: ("pocket-id/" + .name)
     })) as $pocket_id |
-    ($resources | map(select(.kind == "PrivateDNSRecord") | {
-      cluster, hostname: .spec.hostname, namespace: .metadata.namespace,
-      composition: (.spec.crossplane.compositionRef.name // "private-dns-record"),
-      source: ("PrivateDNSRecord/" + .metadata.namespace + "/" + .metadata.name)
-    })) as $private_dns |
+    # DNSEndpoints publish private hostnames in Cloudflare; HTTPRoutes publish public ones.
+    ($resources | map(select(.kind == "DNSEndpoint") | .cluster as $cluster |
+      .spec.endpoints[] | {$cluster, hostname: .dnsName})) as $endpoints |
+    ($records | map({
+      cluster, hostname: .entry, namespace: .name, source: ("private-dns/" + .name)
+    } | . as $record | .published = ($endpoints | any(
+      .cluster == $record.cluster and .hostname == $record.hostname
+    )))) as $private_dns |
     def public_route:
       .parentRefs | any(. == "public-direct" or . == "public-tunnel");
     def tunnel_route:
@@ -98,14 +106,10 @@ jq -e \
           ($route_inventory | any(
             .cluster == $dns.cluster and public_route and (.hostnames | index($dns.hostname)) != null
           )) as $public |
-          select(
-            if $public then .composition != "private-dns-record-control-d-only"
-            else .composition != "private-dns-record"
-            end
-          ) |
-          .source + " (" + .hostname + "): use " +
-          (if $public then "private-dns-record-control-d-only for a public hostname"
-           else "private-dns-record to publish a private hostname in Cloudflare" end)))
+          select($public == .published) |
+          .source + " (" + .hostname + "): " +
+          (if $public then "remove the DNSEndpoint of a public hostname"
+           else "add a DNSEndpoint to publish a private hostname in Cloudflare" end)))
     ] |
     if length > 0 then error(join("\n")) else true end
   ' "${route_file}" >/dev/null

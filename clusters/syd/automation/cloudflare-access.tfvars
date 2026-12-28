@@ -1,0 +1,18 @@
+applications = [
+  "bookorbit",
+  "bookorbit-clients",
+  "immich",
+  "librechat",
+  "reactive-resume",
+  "reactive-resume-clients",
+  "reactive-resume-public",
+  "redlib",
+  "romm",
+  "romm-clients",
+  "studio",
+  "studio-mcp",
+  "sure",
+  "talk",
+  "talk-guests",
+  "today",
+]

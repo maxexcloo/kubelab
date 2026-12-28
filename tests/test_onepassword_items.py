@@ -20,12 +20,12 @@ def item_configuration(**overrides):
     return RECONCILER.new_item() | overrides
 
 
-def discover(*, routes=(), secrets=(), composites=None):
+def discover(*, routes=(), secrets=(), push_secrets=()):
     def kubernetes_list(path):
         if "httproutes" in path:
             return list(routes)
-        if "automation.excloo.dev" in path:
-            return (composites or {}).get(path.rsplit("/", 1)[-1], [])
+        if path.endswith("/pushsecrets"):
+            return list(push_secrets)
         return list(secrets) if path.endswith("/externalsecrets") else []
 
     with patch.object(RECONCILER, "kubernetes_list", side_effect=kubernetes_list):
@@ -886,7 +886,7 @@ class ReconcilerTests(unittest.TestCase):
         self.assertTrue(desired["Papra"]["login"])
         self.assertEqual(desired["Papra"]["urls"], {"https://papra.example.net"})
 
-    def test_composite_credentials_survive_without_their_push_secret(self):
+    def test_stack_credentials_survive_while_their_push_secrets_fail(self):
         current = {
             "category": "SERVER",
             "fields": [
@@ -900,13 +900,27 @@ class ReconcilerTests(unittest.TestCase):
             "urls": [],
         }
         desired = discover(
-            composites={
-                "b2objectstorages": [{"spec": {"item": "App"}}],
-                "pocketidclients": [
-                    {"spec": {"item": "App"}},
-                    {"spec": {"client": {"isPublic": True}}},
-                ],
-            }
+            push_secrets=[
+                {
+                    "kind": "PushSecret",
+                    "metadata": {"name": name, "namespace": "tofu-system"},
+                    "spec": {
+                        "data": [
+                            {
+                                "match": {
+                                    "remoteRef": {"property": field, "remoteKey": "App"}
+                                }
+                            }
+                        ],
+                        "secretStoreRefs": [{"name": "onepassword"}],
+                    },
+                    "status": {"conditions": [{"type": "Ready", "status": "False"}]},
+                }
+                for name, field in (
+                    ("b2-app", "object-storage-secret-access-key"),
+                    ("pocket-id-app", "oidc-client-secret"),
+                )
+            ]
         )
         self.assertEqual(set(desired), {"App"})
         result = RECONCILER.normalise_item(

@@ -1,7 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 # Puts oauth2-proxy in front of the main container and signs browsers in with the
-# app's PocketIDClient. The app sets UPSTREAM_URI and OAUTH2_PROXY_REDIRECT_URL, gives
+# app's Pocket ID client. The app names its 1Password item in its Namespace's
+# onepassword.excloo.dev/item annotation, sets UPSTREAM_URI and OAUTH2_PROXY_REDIRECT_URL, gives
 # its main probes an explicit port and admits Traefik on the proxy port (4180).
 # Optionally it sets SERVER_BIND_ADDRESS (hostNetwork apps), OAUTH2_PROXY_SKIP_AUTH_ROUTES,
 # or UPSTREAM_REQUEST_HEADERS to pass its own credential upstream, for example
@@ -23,8 +24,8 @@ patches:
 replacements:
   # Fill the item before renaming, while the selector still matches.
   - source:
-      kind: PocketIDClient
-      fieldPath: spec.item
+      kind: Namespace
+      fieldPath: metadata.annotations.[onepassword.excloo.dev/item]
     targets:
       - select:
           kind: ExternalSecret

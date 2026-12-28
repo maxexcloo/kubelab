@@ -3,5 +3,4 @@ kind: Kustomization
 namespace: home-assistant
 # HA runs outside Kubernetes; this app owns only its Cloudflare WAF integration.
 resources:
-  - cloudflare.yaml
   - namespace.yaml

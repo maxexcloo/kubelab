@@ -34,10 +34,12 @@ if [[ -z "${manifest_directory}" ]]; then
   scripts/render_manifests.sh "${manifest_directory}"
 fi
 
+access_file="${temporary_directory}/access.jsonl"
 inventory_file="${temporary_directory}/inventory.jsonl"
 secret_file="${temporary_directory}/secrets.jsonl"
 : >"${inventory_file}"
 : >"${secret_file}"
+scripts/render_stack_entries.sh "${manifest_directory}" cloudflare-access/applications.yaml >"${access_file}"
 
 for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   cluster="$(basename "${cluster_file}" .yaml)"
@@ -46,7 +48,7 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
     ALL_ROUTES="${all_routes}" CLUSTER="${cluster}" yq eval --from-file scripts/service_routes.yq -I=0 -N -o=json \
       "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${inventory_file}"
     CLUSTER="${cluster}" yq eval -I=0 -N -o=json '
-      select(.kind == "ClusterSecretStore" or .kind == "CloudflareAccessApplication" or .kind == "ExternalSecret" or .kind == "SecretStore") |
+      select(.kind == "ClusterSecretStore" or .kind == "ExternalSecret" or .kind == "SecretStore") |
       .cluster = strenv(CLUSTER)
     ' "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${secret_file}"
   done < <(
@@ -55,4 +57,4 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   )
 done
 
-jq -s --slurpfile resources "${secret_file}" --from-file scripts/monitoring_headers.jq "${inventory_file}"
+jq -s --slurpfile applications "${access_file}" --slurpfile resources "${secret_file}" --from-file scripts/monitoring_headers.jq "${inventory_file}"
