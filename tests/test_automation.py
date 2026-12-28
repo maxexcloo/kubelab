@@ -423,7 +423,12 @@ class CompositionTests(unittest.TestCase):
                 )
 
     def test_management_policies_match_resource_ownership(self):
-        orphaned = {"b2-object-storage", "cloudflare-waf-policy"}
+        orphaned = {
+            "b2-object-storage",
+            "cloudflare-waf-policy",
+            "private-dns-record",
+            "private-dns-record-control-d-only",
+        }
         for composition in (
             resource for resource in resources() if resource["kind"] == "Composition"
         ):
