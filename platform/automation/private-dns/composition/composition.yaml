@@ -19,6 +19,7 @@ spec:
           template: |
             {{- $metadata := .observed.composite.resource.metadata }}
             {{- $spec := .observed.composite.resource.spec }}
+            {{- /* Private hostnames resolve through public DNS; only public ones need a Control D rule. */}}
             {{- if ne (dig "crossplane" "compositionRef" "name" "" $spec) "private-dns-record-control-d-only" }}
             apiVersion: externaldns.k8s.io/v1alpha1
             kind: DNSEndpoint
@@ -40,8 +41,7 @@ spec:
                   providerSpecific:
                     - name: cloudflare/proxied
                       value: "false"
-            ---
-            {{- end }}
+            {{- else }}
             apiVersion: opentofu.m.upbound.io/v1beta1
             kind: Workspace
             metadata:
@@ -127,6 +127,7 @@ spec:
               providerConfigRef:
                 kind: ClusterProviderConfig
                 name: control-d
+            {{- end }}
     - step: ready
       functionRef:
         name: crossplane-contrib-function-auto-ready
