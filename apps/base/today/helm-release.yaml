@@ -62,7 +62,6 @@ spec:
           gethomepage.dev/name: &title Today
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /health
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - today.${public_domain}

@@ -50,7 +50,6 @@ spec:
           gethomepage.dev/icon: sh-home-assistant
           gethomepage.dev/name: &title Home Dashboard
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - home-dashboard.${cluster_name}.excloo.dev

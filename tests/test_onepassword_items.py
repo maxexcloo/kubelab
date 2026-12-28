@@ -417,27 +417,6 @@ class ReconcilerTests(unittest.TestCase):
             {"https://app.example.com", "https://app.example.net"},
         )
 
-    def test_explicit_route_category_and_conflicts(self):
-        route = {
-            "metadata": {
-                "name": "app",
-                "namespace": "app",
-                "annotations": {
-                    "onepassword.excloo.dev/item": "App",
-                    "onepassword.excloo.dev/category": "SERVER",
-                },
-            },
-            "spec": {"hostnames": ["app.example.net"]},
-        }
-        self.assertFalse(discover(routes=[route])["App"]["login"])
-        other = copy.deepcopy(route)
-        other["metadata"]["annotations"]["onepassword.excloo.dev/category"] = "LOGIN"
-        with self.assertRaisesRegex(RuntimeError, "conflicting route categories"):
-            discover(routes=[route, other])
-        route["metadata"]["annotations"]["onepassword.excloo.dev/category"] = "INVALID"
-        with self.assertRaisesRegex(RuntimeError, "unsupported category"):
-            discover(routes=[route])
-
     def test_absent_and_empty_sections_do_not_create_perpetual_drift(self):
         current = {"category": "LOGIN", "fields": [], "urls": []}
         wanted = dict(current, sections=[])

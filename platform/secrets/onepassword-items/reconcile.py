@@ -174,7 +174,6 @@ def is_dry_run():
 
 def discover_items():
     desired = {}
-    categories = {}
     routes = kubernetes_list("/apis/gateway.networking.k8s.io/v1/httproutes")
     namespace_items = {}
     for route in routes:
@@ -247,8 +246,7 @@ def discover_items():
     # References are item titles in the cluster vault.
     for route in routes:
         namespace = route["metadata"]["namespace"]
-        route_annotations = annotations(route)
-        title = route_annotations.get(f"{ANNOTATION_PREFIX}item")
+        title = annotations(route).get(f"{ANNOTATION_PREFIX}item")
         if not title:
             continue
         hostnames = set(route.get("spec", {}).get("hostnames", []))
@@ -261,17 +259,7 @@ def discover_items():
                 f"1Password route {namespace}/{route['metadata']['name']} has no URL"
             )
         item = desired.setdefault(title, new_item())
-        category = route_annotations.get(f"{ANNOTATION_PREFIX}category", "LOGIN")
-        if category not in {"LOGIN", "SERVER"}:
-            raise RuntimeError(
-                f"1Password route {namespace}/{route['metadata']['name']} has unsupported category {category}"
-            )
-        if title in categories and categories[title] != category:
-            raise RuntimeError(
-                f"1Password item {title} has conflicting route categories"
-            )
-        categories[title] = category
-        item["login"] = category == "LOGIN"
+        item["login"] = True
         item["urls"].update(urls)
     return desired
 
