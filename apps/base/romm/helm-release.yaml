@@ -146,6 +146,7 @@ spec:
           - romm.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/private-dns: "true"
         parentRefs:
           - name: private
             namespace: networking
@@ -163,6 +164,13 @@ spec:
       public:
         forceRename: "{{ .Release.Name }}"
         annotations:
+          automation.excloo.dev/cloudflare-access: |
+            - name: RoMM
+            - name: "RoMM: Clients"
+              # Mobile and handheld clients authenticate to RoMM's API themselves.
+              paths:
+                - api
+                - assets
           external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Game & ROM Library
           gethomepage.dev/enabled: "true"
@@ -179,6 +187,7 @@ spec:
           - games.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/cloudflare-access: "true"
           gateway.excloo.dev/public-access: "true"
         parentRefs:
           - name: public-tunnel

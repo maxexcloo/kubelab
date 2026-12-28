@@ -1,0 +1,15 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: resend
+  namespace: tofu-system
+spec:
+  path: ./platform/automation/resend
+  vars:
+    - name: cluster_name
+      value: ${cluster_name}
+  varsFrom:
+    - kind: Secret
+      name: resend-credentials
+      varsKeys:
+        - password:api_key

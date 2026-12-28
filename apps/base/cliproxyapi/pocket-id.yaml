@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: cliproxyapi
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://cliproxy.${public_domain}/oauth2/callback
       - https://cliproxyapi.${cluster_name}.excloo.dev/oauth2/callback
@@ -13,4 +15,5 @@ spec:
     name: CLI Proxy API
     notes: Subscription Proxy
     pkceEnabled: true
+  group: cliproxyapi
   item: CLI Proxy API

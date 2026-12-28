@@ -28,6 +28,25 @@ Deploying needs a kubeconfig context that matches the selected configuration in
 Edit workload configuration in `apps/base/<application>` and select it through
 `apps/overlays/<cluster>`.
 
+## Automation
+
+[Tofu Controller](https://github.com/flux-iac/tofu-controller) runs one OpenTofu
+stack per provider from `platform/automation/<stack>`. Each stack lists its
+declarations from the cluster it runs in:
+
+| Stack               | Declaration                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `b2`                | `object-storage` ConfigMap                                                         |
+| `cloudflare-access` | `automation.excloo.dev/cloudflare-access` label and annotation on the public route |
+| `cloudflare-waf`    | `waf-rule` ConfigMap                                                               |
+| `pocket-id`         | `pocket-id-client` ConfigMap                                                       |
+| `private-dns`       | `automation.excloo.dev/private-dns` label on the private route                     |
+| `resend`            | `resend-key` ConfigMap                                                             |
+
+ConfigMaps carry the `automation.excloo.dev/stack` label and may use
+`${cluster_name}` and `${public_domain}`, which OpenTofu expands. A stack that
+discovers nothing fails its plan instead of removing everything.
+
 ## Syncthing
 
 Manage Syncthing peers and folders in each instance's GUI. Keep Ignore Permissions

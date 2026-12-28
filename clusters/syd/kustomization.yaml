@@ -4,7 +4,6 @@ namespace: flux-system
 resources:
   - apps.yaml
   - automation.yaml
-  - crossplane-runtime.yaml
   - flux-system
   - foundation.yaml
   - platform.yaml
@@ -25,7 +24,7 @@ patches:
     target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: (apps|automation|crossplane-runtime|foundation|platform)
+      name: (apps|automation|foundation|platform)
   # Bootstrap dependencies must be healthy at their current generation; unrelated
   # application revisions do not need to reconcile the whole platform in lockstep.
   - patch: |-
@@ -37,6 +36,6 @@ patches:
     target:
       group: kustomize.toolkit.fluxcd.io
       kind: Kustomization
-      name: (apps|automation|crossplane-runtime|platform)
+      name: (apps|automation|platform)
 components:
   - settings

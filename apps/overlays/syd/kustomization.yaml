@@ -68,17 +68,7 @@ patches:
   - path: external-placement.yaml
     target:
       kind: HelmRelease
-      name: &externalApps (aiometadata|aiostreams|cliproxyapi|homepage|redlib)
-  - patch: |-
-      apiVersion: automation.excloo.dev/v1alpha1
-      kind: PrivateDNSRecord
-      metadata:
-        name: _
-      spec:
-        target: ${private_external_ingress_host}
-    target:
-      kind: PrivateDNSRecord
-      namespace: *externalApps
+      name: (aiometadata|aiostreams|cliproxyapi|homepage|redlib)
   - patch: |-
       apiVersion: v1
       kind: ConfigMap
@@ -100,13 +90,4 @@ patches:
       kind: ConfigMap
       name: homepage-inventory
       namespace: homepage
-  # Kustomize assumes custom kinds are namespaced; Pocket ID clients are cluster-scoped.
-  - patch: |-
-      - op: add
-        path: /metadata/namespace
-        value: ""
-      - op: remove
-        path: /metadata/namespace
-    target:
-      kind: PocketIDClient
   - path: beszel-agent.yaml

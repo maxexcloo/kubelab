@@ -265,6 +265,7 @@ spec:
           - homepage.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: homepage
+          automation.excloo.dev/private-dns: "true"
         parentRefs:
           - name: private
             namespace: networking

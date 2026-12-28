@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: radiance
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://radiance.${cluster_name}.excloo.dev/oauth2/callback
     id: radiance
@@ -11,4 +13,5 @@ spec:
     name: Radiance
     notes: AI Inference
     pkceEnabled: true
+  group: radiance
   item: Radiance

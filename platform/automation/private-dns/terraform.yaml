@@ -1,0 +1,17 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: private-dns
+  namespace: tofu-system
+spec:
+  path: ./platform/automation/private-dns
+  vars:
+    - name: cluster_name
+      value: ${cluster_name}
+    - name: control_d_profile
+      value: ${control_d_profile}
+  varsFrom:
+    - kind: Secret
+      name: control-d-credentials
+      varsKeys:
+        - password:api_token

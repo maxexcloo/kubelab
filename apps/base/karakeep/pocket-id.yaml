@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: karakeep
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://links.${public_domain}/api/auth/callback/custom
     icon: sh-karakeep-light
@@ -12,4 +14,5 @@ spec:
     name: Karakeep
     notes: Bookmark Manager
     pkceEnabled: true
+  group: karakeep
   item: Karakeep

@@ -11,8 +11,8 @@
 ## Safety & Live Changes
 
 - Do not change a live route without explicit approval and a reviewed plan.
-- Crossplane resources owned by an app delete their external resource with it;
-  shared or bootstrap resources orphan.
+- Removing a declaration deletes its external resource; B2, WAF and shared
+  resources orphan.
 - Renaming a 1Password item requires renaming it in 1Password and every
   reference together. Keep Kubernetes resource names independent of item titles.
 
@@ -22,9 +22,9 @@
   missing items and fields from `ExternalSecret`, `PushSecret` and route
   references; its contract lives in its `kustomization.yaml`. Leave externally
   issued credentials empty until supplied.
-- Publish generated credentials with `PushSecret`s and confidential
-  `PocketIDClient`s; never copy client secrets by hand.
-- Each `PocketIDClient` admits `all_apps` and its own group (managed in Pocket
+- Publish generated credentials with `PushSecret`s, never by hand. ConfigMaps
+  labelled `automation.excloo.dev/stack` request them.
+- Each Pocket ID client admits `all_apps` and its own group (managed in Pocket
   ID); use `administrators` for admin access. Allow OIDC sign-up for admitted
   users and disable password sign-ups only when it does not block OIDC.
 
@@ -34,8 +34,8 @@
   gateways.
 - Public routes attach to `public-tunnel` (Cloudflare-fronted). Use
   `public-direct` (unproxied) only for services with nothing to protect.
-- Public apps requiring pre-app login declare a `CloudflareAccessApplication`
-  with bypass paths for non-interactive clients; their Homepage widgets use the
+- Public apps needing pre-app login set the `cloudflare-access` route label and
+  annotation, bypassing paths for non-interactive clients; their widgets use the
   private `<app>.${cluster_name}.excloo.dev` alias.
 - Apps default to internal nodes; cluster overlays select external workloads.
 - Database-backed pods require affinity to the namespace's CloudNativePG

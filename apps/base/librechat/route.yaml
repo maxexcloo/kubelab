@@ -3,6 +3,10 @@ kind: HTTPRoute
 metadata:
   name: librechat
   annotations:
+    automation.excloo.dev/cloudflare-access: |
+      - name: LibreChat
+        # Access allows at most one month.
+        sessionDuration: 720h
     external-dns.kubernetes.io/cloudflare-proxied: "true"
     gethomepage.dev/description: AI Chat
     gethomepage.dev/enabled: "true"
@@ -14,6 +18,7 @@ metadata:
     onepassword.excloo.dev/item: *title
   labels:
     app.kubernetes.io/name: librechat
+    automation.excloo.dev/cloudflare-access: "true"
     gateway.excloo.dev/public-access: "true"
 spec:
   hostnames:
@@ -32,6 +37,7 @@ metadata:
   name: librechat-private
   labels:
     app.kubernetes.io/name: librechat
+    automation.excloo.dev/private-dns: "true"
 spec:
   hostnames:
     - chat.${public_domain}

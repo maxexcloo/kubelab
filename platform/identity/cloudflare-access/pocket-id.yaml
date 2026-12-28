@@ -1,13 +1,17 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: cloudflare-access
-spec:
-  client:
+  name: pocket-id-client
+  namespace: pocket-id
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://excloo.cloudflareaccess.com/cdn-cgi/access/callback
     id: cloudflare-access-excloo_id
     launchURL: https://excloo.cloudflareaccess.com
     name: Cloudflare Access
     pkceEnabled: true
+  group: cloudflare-access
   item: Cloudflare Access

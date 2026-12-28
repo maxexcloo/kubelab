@@ -6,7 +6,6 @@ resources:
   - namespace.yaml
   - object-storage.yaml
   - pocket-id.yaml
-  - private-dns.yaml
   - resend.yaml
   - storage.yaml
 components:

@@ -1,0 +1,17 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: cloudflare-waf
+  namespace: tofu-system
+spec:
+  path: ./platform/automation/cloudflare-waf
+  vars:
+    - name: cluster_name
+      value: ${cluster_name}
+    - name: public_domain
+      value: ${public_domain}
+  varsFrom:
+    - kind: Secret
+      name: cloudflare-waf-credentials
+      varsKeys:
+        - password:api_token

@@ -3,11 +3,9 @@ kind: Kustomization
 namespace: pocket-id
 resources:
   - external-secrets.yaml
-  - groups.yaml
   - helm-release.yaml
   - namespace.yaml
   - network-policy.yaml
-  - private-dns.yaml
   - resend.yaml
   - route.yaml
   - service.yaml

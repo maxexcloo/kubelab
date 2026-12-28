@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: miniflux
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://reader.${public_domain}/oauth2/oidc/callback
     icon: miniflux-light
@@ -11,4 +13,5 @@ spec:
     launchURL: https://reader.${public_domain}
     name: Miniflux
     notes: RSS Reader
+  group: miniflux
   item: Miniflux

@@ -1,0 +1,17 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: pocket-id
+  namespace: tofu-system
+spec:
+  path: ./platform/automation/pocket-id
+  vars:
+    - name: cluster_name
+      value: ${cluster_name}
+    - name: public_domain
+      value: ${public_domain}
+  varsFrom:
+    - kind: Secret
+      name: pocket-id-credentials
+      varsKeys:
+        - static-api-key:api_token

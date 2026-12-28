@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: aiostreams
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://aiostreams.${public_domain}/api/v1/auth/oidc/callback
     icon: sh-aiostreams-light
@@ -12,4 +14,5 @@ spec:
     name: AIOStreams
     notes: Stremio Aggregator
     pkceEnabled: true
+  group: aiostreams
   item: AIOStreams

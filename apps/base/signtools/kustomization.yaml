@@ -6,7 +6,6 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
-  - private-dns.yaml
   - storage.yaml
 components:
   - ../../components/application

@@ -16,12 +16,14 @@ spec:
   target:
     name: beszel-object-storage
 ---
-apiVersion: automation.excloo.dev/v1alpha1
-kind: B2ObjectStorage
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: beszel
-spec:
+  name: object-storage
+  labels:
+    automation.excloo.dev/stack: b2
+data:
+  # Keep in step with the item's object-storage-bucket default above.
+  bucketName: excloo-${cluster_name}-beszel
   item: Beszel
   keyName: kubelab-${cluster_name}-beszel
-  secretRef:
-    name: beszel-object-storage

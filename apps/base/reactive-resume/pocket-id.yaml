@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: reactive-resume
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://resume.${public_domain}/api/auth/callback/custom
     icon: sh-reactive-resume-light
@@ -11,4 +13,5 @@ spec:
     launchURL: https://resume.${public_domain}
     name: Reactive Resume
     notes: Resume Builder
+  group: reactive-resume
   item: Reactive Resume

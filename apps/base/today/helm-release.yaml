@@ -45,6 +45,7 @@ spec:
           - today.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/private-dns: "true"
         parentRefs:
           - name: private
             namespace: networking
@@ -53,6 +54,8 @@ spec:
               - identifier: main
       public:
         annotations:
+          automation.excloo.dev/cloudflare-access: |
+            - name: Today
           external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Daily Reading
           gethomepage.dev/enabled: "true"
@@ -67,6 +70,7 @@ spec:
           - today.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/cloudflare-access: "true"
           gateway.excloo.dev/public-access: "true"
         parentRefs:
           - name: public-tunnel

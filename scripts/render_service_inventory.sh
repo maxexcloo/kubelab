@@ -43,10 +43,10 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   cluster="$(basename "${cluster_file}" .yaml)"
   while IFS= read -r target; do
     target="${target#./}"
-    ALL_ROUTES="${all_routes}" CLUSTER="${cluster}" yq eval --from-file scripts/service_routes.yq -I=0 -N -o=json \
+    CLUSTER="${cluster}" yq eval --from-file scripts/service_routes.yq -I=0 -N -o=json \
       "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${inventory_file}"
     CLUSTER="${cluster}" yq eval -I=0 -N -o=json '
-      select(.kind == "ClusterSecretStore" or .kind == "CloudflareAccessApplication" or .kind == "ExternalSecret" or .kind == "SecretStore") |
+      select(.kind == "ClusterSecretStore" or .kind == "ExternalSecret" or .kind == "SecretStore") |
       .cluster = strenv(CLUSTER)
     ' "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${secret_file}"
   done < <(
@@ -55,4 +55,8 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   )
 done
 
-jq -s --slurpfile resources "${secret_file}" --from-file scripts/monitoring_headers.jq "${inventory_file}"
+# Only the metadata check needs unmonitored routes and their automation labels.
+jq -s --slurpfile resources "${secret_file}" --from-file scripts/monitoring_headers.jq "${inventory_file}" |
+  jq --argjson all_routes "${all_routes}" '
+    if $all_routes then . else map(select(.monitoringEnabled) | del(.accessApplications, .privateDNS, .protected)) end
+  '

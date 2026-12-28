@@ -9,10 +9,11 @@ import urllib.request
 from collections import Counter
 
 ANNOTATION_PREFIX = "onepassword.excloo.dev/"
-# Credentials whose PushSecret is absent while OpenTofu can't read an adopted one back.
-COMPOSITE_CREDENTIALS = {
-    "b2objectstorages": "object-storage-secret-access-key",
-    "pocketidclients": "oidc-client-secret",
+# Credentials whose PushSecret is absent while OpenTofu can't read an adopted one back,
+# by the stack that discovers their ConfigMaps.
+STACK_CREDENTIALS = {
+    "b2": "object-storage-secret-access-key",
+    "pocket-id": "oidc-client-secret",
 }
 KUBERNETES_HOST = "https://kubernetes.default.svc"
 KUBERNETES_SERVICE_ACCOUNT = "/var/run/secrets/kubernetes.io/serviceaccount"
@@ -226,12 +227,12 @@ def discover_items():
         if owner_title:
             for key, value in item_configuration(resource).items():
                 desired[owner_title][key].update(value)
-    for plural, field in COMPOSITE_CREDENTIALS.items():
+    for stack, field in STACK_CREDENTIALS.items():
         for resource in kubernetes_list(
-            f"/apis/automation.excloo.dev/v1alpha1/{plural}"
+            f"/api/v1/configmaps?labelSelector=automation.excloo.dev/stack={stack}"
         ):
             # Public clients have no item because they have no secret.
-            title = resource["spec"].get("item")
+            title = resource["data"].get("item")
             if title:
                 item = desired.setdefault(title, new_item())
                 item["fields"].add(field)

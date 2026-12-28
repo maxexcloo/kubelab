@@ -1,7 +1,9 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: ResendKey
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: alertmanager-resend
+  name: resend-key
   namespace: observability
-spec:
+  labels:
+    automation.excloo.dev/stack: resend
+data:
   item: Alertmanager

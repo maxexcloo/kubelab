@@ -1,4 +1,4 @@
-"""Check DNS publishing validation against rendered manifests."""
+"""Check route label validation against rendered manifests."""
 
 import json
 import shutil
@@ -11,26 +11,18 @@ from support import ROOT, _rendered_manifests, read_resources
 
 
 class ServiceInventoryTests(unittest.TestCase):
-    def test_dns_publishing_follows_public_and_private_route_transitions(self):
+    def test_automation_labels_match_their_routes(self):
         with tempfile.TemporaryDirectory() as directory:
             manifests = Path(directory)
             shutil.copytree(_rendered_manifests(), manifests, dirs_exist_ok=True)
             source = manifests / "apps/overlays/syd.yaml"
             resources = read_resources(source)
-            release = next(
-                resource
+            routes = next(
+                resource["spec"]["values"]["route"]
                 for resource in resources
                 if resource["kind"] == "HelmRelease"
                 and resource["metadata"]["name"] == "reactive-resume"
             )
-            dns = next(
-                resource
-                for resource in resources
-                if resource["kind"] == "PrivateDNSRecord"
-                and resource["metadata"]["namespace"] == "reactive-resume"
-            )
-            routes = release["spec"]["values"]["route"]
-            composition = dns["spec"]["crossplane"]["compositionRef"]
 
             def check():
                 source.write_text(
@@ -46,25 +38,16 @@ class ServiceInventoryTests(unittest.TestCase):
 
             result = check()
             self.assertEqual(result.returncode, 0, result.stderr)
-            public = routes.pop("public")
-            routes["private"]["annotations"] = public["annotations"]
-            result = check()
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(
-                "use private-dns-record to publish a private hostname in Cloudflare",
-                result.stderr,
-            )
-            composition["name"] = "private-dns-record"
-            result = check()
-            self.assertEqual(result.returncode, 0, result.stderr)
-            del routes["private"]["annotations"]
-            routes["public"] = public
-            result = check()
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(
-                "use private-dns-record-control-d-only for a public hostname",
-                result.stderr,
-            )
-            composition["name"] = "private-dns-record-control-d-only"
-            result = check()
-            self.assertEqual(result.returncode, 0, result.stderr)
+            private, public = routes["private"], routes["public"]
+
+            hostnames = private["hostnames"]
+            private["hostnames"] = hostnames[1:]
+            self.assertIn("only cluster hostnames", check().stderr)
+            private["hostnames"] = hostnames
+
+            public["labels"]["automation.excloo.dev/private-dns"] = "true"
+            self.assertIn("without the private gateway", check().stderr)
+            del public["labels"]["automation.excloo.dev/private-dns"]
+
+            del public["labels"]["automation.excloo.dev/cloudflare-access"]
+            self.assertIn("must be set together", check().stderr)

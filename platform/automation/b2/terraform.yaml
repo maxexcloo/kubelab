@@ -1,0 +1,18 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: b2
+  namespace: tofu-system
+spec:
+  path: ./platform/automation/b2
+  vars:
+    - name: cluster_name
+      value: ${cluster_name}
+    - name: public_domain
+      value: ${public_domain}
+  varsFrom:
+    - kind: Secret
+      name: b2-credentials
+      varsKeys:
+        - password:application_key
+        - username:application_key_id

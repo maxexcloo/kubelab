@@ -26,3 +26,7 @@ spec:
                 providerSpecific:
                   - name: cloudflare/proxied
                     value: "false"
+    route:
+      private:
+        annotations:
+          automation.excloo.dev/private-dns-target: ${private_external_ingress_host}

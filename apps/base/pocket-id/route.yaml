@@ -32,6 +32,7 @@ metadata:
   name: pocket-id-private
   labels:
     app.kubernetes.io/name: pocket-id
+    automation.excloo.dev/private-dns: "true"
 spec:
   hostnames:
     - ${identity_host}

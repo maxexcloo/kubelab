@@ -21,7 +21,7 @@ spec:
     env:
       ANALYTICS_DISABLED: "true"
       APP_NAME: Excloo ID
-      # PocketIDClient compositions create each client's secret.
+      # The pocket-id OpenTofu stack creates each client's secret.
       AUTO_CREATE_CLIENT_SECRET: "false"
       EMAILS_VERIFIED: "true"
       # The Prometheus exporter listens on localhost:9464 unless told otherwise.

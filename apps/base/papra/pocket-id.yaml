@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: papra
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://docs.${public_domain}/api/auth/oauth2/callback/pocket-id
     icon: sh-papra
@@ -12,4 +14,5 @@ spec:
     name: Papra
     notes: Document Management
     pkceEnabled: true
+  group: papra
   item: Papra

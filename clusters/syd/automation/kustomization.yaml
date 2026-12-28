@@ -2,10 +2,12 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../../platform/automation/b2
-  - ../../../platform/automation/cloudflare
   - ../../../platform/automation/cloudflare-access
+  - ../../../platform/automation/cloudflare-waf
   - ../../../platform/automation/pocket-id
   - ../../../platform/automation/private-dns
   - ../../../platform/automation/resend
   - alertmanager-resend.yaml
   - etcd-backup-storage.yaml
+components:
+  - ../../../platform/components/tofu-stack

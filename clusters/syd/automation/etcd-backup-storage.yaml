@@ -1,19 +1,13 @@
 apiVersion: v1
-kind: Secret
+kind: ConfigMap
 metadata:
-  name: etcd-backup-bucket
+  name: object-storage
   namespace: etcd-backup
-stringData:
-  bucket: excloo-${cluster_name}-etcd-backup
----
-apiVersion: automation.excloo.dev/v1alpha1
-kind: B2ObjectStorage
-metadata:
-  name: etcd-backup
-  namespace: etcd-backup
-spec:
+  labels:
+    automation.excloo.dev/stack: b2
+data:
+  bucketName: excloo-${cluster_name}-etcd-backup
   item: etcd Backup
   keyName: kubelab-${cluster_name}-etcd-backup
-  retentionDays: 14
-  secretRef:
-    name: etcd-backup-bucket
+  # Days B2 keeps each uploaded file; omitted keeps files until they are deleted.
+  retentionDays: "14"

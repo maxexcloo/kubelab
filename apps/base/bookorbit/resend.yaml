@@ -1,6 +1,8 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: ResendKey
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: resend
-spec:
+  name: resend-key
+  labels:
+    automation.excloo.dev/stack: resend
+data:
   item: BookOrbit

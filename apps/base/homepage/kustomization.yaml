@@ -7,7 +7,6 @@ resources:
   - inventory.yaml
   - namespace.yaml
   - network-policy.yaml
-  - private-dns.yaml
   - rbac.yaml
   - storage.yaml
 components:

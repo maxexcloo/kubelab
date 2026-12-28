@@ -6,6 +6,8 @@
       "hostnames": (.spec.hostnames // []),
       "namespace": .metadata.namespace,
       "parentRefs": ((.spec.parentRefs // []) | map(.name)),
+      "privateDNS": (.metadata.labels."automation.excloo.dev/private-dns" // ""),
+      "protected": (.metadata.labels."automation.excloo.dev/cloudflare-access" // ""),
       "publicAccess": (.metadata.labels."gateway.excloo.dev/public-access" // ""),
       "source": ("HTTPRoute/" + .metadata.namespace + "/" + .metadata.name)
     }
@@ -20,6 +22,8 @@
       "hostnames": (.value.hostnames // []),
       "namespace": $metadata.namespace,
       "parentRefs": ((.value.parentRefs // []) | map(.name)),
+      "privateDNS": (.value.labels."automation.excloo.dev/private-dns" // ""),
+      "protected": (.value.labels."automation.excloo.dev/cloudflare-access" // ""),
       "publicAccess": (.value.labels."gateway.excloo.dev/public-access" // ""),
       "source": (
         "HelmRelease/" + $metadata.namespace + "/" + $metadata.name +
@@ -28,11 +32,8 @@
     }
   )
 ) |
-select(
-  strenv(ALL_ROUTES) == "true" or
-  .annotations."monitoring.excloo.dev/enabled" == "true"
-) |
 {
+  "accessApplications": ((.annotations."automation.excloo.dev/cloudflare-access" // "[]") | from_yaml),
   "alerts": (.annotations."monitoring.excloo.dev/alerts" // "true"),
   "cluster": strenv(CLUSTER),
   "cloudflareProxied": (.annotations."external-dns.kubernetes.io/cloudflare-proxied" // ""),
@@ -50,6 +51,8 @@ select(
   "name": (.annotations."monitoring.excloo.dev/name" // .annotations."gethomepage.dev/name" // (.source | split("/") | .[2])),
   "namespace": .namespace,
   "parentRefs": .parentRefs,
+  "privateDNS": .privateDNS,
+  "protected": .protected,
   "publicAccess": .publicAccess,
   "source": .source,
   "type": "route"

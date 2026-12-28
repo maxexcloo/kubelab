@@ -58,6 +58,16 @@ spec:
       public:
         forceRename: "{{ .Release.Name }}"
         annotations:
+          automation.excloo.dev/cloudflare-access: |
+            # Talk has no sign-in of its own, so Access covers every path but the guests' below.
+            - name: Talk
+              # Access allows at most one month.
+              sessionDuration: 720h
+            - name: "Talk: Guests"
+              # The second phone in Two Phones joins here. It serves only the app, the languages and a room named
+              # by the host's secret link.
+              paths:
+                - guest
           external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Live Conversation Translator
           gethomepage.dev/enabled: "true"
@@ -72,6 +82,7 @@ spec:
           - talk.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/cloudflare-access: "true"
           gateway.excloo.dev/public-access: "true"
         parentRefs:
           - name: public-tunnel

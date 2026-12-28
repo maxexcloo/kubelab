@@ -20,12 +20,12 @@ def item_configuration(**overrides):
     return RECONCILER.new_item() | overrides
 
 
-def discover(*, routes=(), secrets=(), composites=None):
+def discover(*, routes=(), secrets=(), declarations=None):
     def kubernetes_list(path):
         if "httproutes" in path:
             return list(routes)
-        if "automation.excloo.dev" in path:
-            return (composites or {}).get(path.rsplit("/", 1)[-1], [])
+        if path.startswith("/api/v1/configmaps?"):
+            return (declarations or {}).get(path.rsplit("=", 1)[-1], [])
         return list(secrets) if path.endswith("/externalsecrets") else []
 
     with patch.object(RECONCILER, "kubernetes_list", side_effect=kubernetes_list):
@@ -886,7 +886,7 @@ class ReconcilerTests(unittest.TestCase):
         self.assertTrue(desired["Papra"]["login"])
         self.assertEqual(desired["Papra"]["urls"], {"https://papra.example.net"})
 
-    def test_composite_credentials_survive_without_their_push_secret(self):
+    def test_stack_credentials_survive_without_their_push_secret(self):
         current = {
             "category": "SERVER",
             "fields": [
@@ -900,11 +900,11 @@ class ReconcilerTests(unittest.TestCase):
             "urls": [],
         }
         desired = discover(
-            composites={
-                "b2objectstorages": [{"spec": {"item": "App"}}],
-                "pocketidclients": [
-                    {"spec": {"item": "App"}},
-                    {"spec": {"client": {"isPublic": True}}},
+            declarations={
+                "b2": [{"data": {"item": "App"}}],
+                "pocket-id": [
+                    {"data": {"item": "App"}},
+                    {"data": {"client": "isPublic: true"}},
                 ],
             }
         )

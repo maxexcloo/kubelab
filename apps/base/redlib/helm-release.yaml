@@ -96,6 +96,7 @@ spec:
           - redlib.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/private-dns: "true"
         parentRefs:
           - name: private
             namespace: networking
@@ -106,6 +107,8 @@ spec:
       public:
         forceRename: "{{ .Release.Name }}"
         annotations:
+          automation.excloo.dev/cloudflare-access: |
+            - name: Redlib
           external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Reddit Frontend
           gethomepage.dev/enabled: "true"
@@ -120,6 +123,7 @@ spec:
           - reddit.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/cloudflare-access: "true"
           gateway.excloo.dev/public-access: "true"
         parentRefs:
           - name: public-tunnel

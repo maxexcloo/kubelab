@@ -3,6 +3,8 @@ kind: HTTPRoute
 metadata:
   name: immich
   annotations:
+    automation.excloo.dev/cloudflare-access: |
+      - name: Immich
     external-dns.kubernetes.io/cloudflare-proxied: "true"
     gethomepage.dev/description: Photo Manager
     gethomepage.dev/enabled: "true"
@@ -20,6 +22,7 @@ metadata:
     onepassword.excloo.dev/item: *title
   labels:
     app.kubernetes.io/name: immich
+    automation.excloo.dev/cloudflare-access: "true"
     gateway.excloo.dev/public-access: "true"
 spec:
   hostnames:
@@ -38,6 +41,7 @@ metadata:
   name: immich-private
   labels:
     app.kubernetes.io/name: immich
+    automation.excloo.dev/private-dns: "true"
 spec:
   hostnames:
     - photos.${public_domain}

@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: sure
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://budget.${public_domain}/auth/openid_connect/callback
     icon: https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png
@@ -11,4 +13,5 @@ spec:
     launchURL: https://budget.${public_domain}
     name: Sure
     notes: Personal Finance
+  group: sure
   item: Sure

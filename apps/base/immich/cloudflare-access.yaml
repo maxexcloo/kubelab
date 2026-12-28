@@ -1,7 +1,0 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: CloudflareAccessApplication
-metadata:
-  name: immich
-spec:
-  hostname: photos.${public_domain}
-  name: Immich

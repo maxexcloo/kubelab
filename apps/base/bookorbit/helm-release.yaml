@@ -56,6 +56,7 @@ spec:
           - bookorbit.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/private-dns: "true"
         parentRefs:
           - name: private
             namespace: networking
@@ -66,6 +67,16 @@ spec:
       public:
         forceRename: "{{ .Release.Name }}"
         annotations:
+          automation.excloo.dev/cloudflare-access: |
+            - name: BookOrbit
+            - name: "BookOrbit: Clients"
+              # OPDS readers, KOReader sync and Kobo sync authenticate to BookOrbit themselves.
+              paths:
+                - api/UserStorage*
+                - api/v1/kobo/*
+                - api/v1/koreader*
+                - api/v1/opds*
+                - api/v3*
           external-dns.kubernetes.io/cloudflare-proxied: "true"
           gethomepage.dev/description: Digital Library
           gethomepage.dev/enabled: "true"
@@ -79,6 +90,7 @@ spec:
           - books.${public_domain}
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/cloudflare-access: "true"
           gateway.excloo.dev/public-access: "true"
         parentRefs:
           - name: public-tunnel

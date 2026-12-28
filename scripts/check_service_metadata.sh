@@ -12,10 +12,14 @@ scripts/render_service_inventory.sh --all-routes --manifest-directory "${manifes
 : >"${resources_file}"
 for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   cluster="$(basename "${cluster_file}" .yaml)"
+  # Flux leaves ConfigMaps unexpanded; OpenTofu expands these two variables.
+  variables="$(yq eval -I=0 -o=json 'select(.kind == "Kustomization" and .metadata.name == "apps") | .spec.postBuild.substitute | pick(["cluster_name", "public_domain"])' "${cluster_file}")"
   while IFS= read -r target; do
-    CLUSTER="${cluster}" yq eval -I=0 -N -o=json '
-      select(.kind == "Namespace" or .kind == "PocketIDClient" or .kind == "PrivateDNSRecord") |
-      .cluster = strenv(CLUSTER)
+    CLUSTER="${cluster}" VARIABLES="${variables}" yq eval -I=0 -N -o=json '
+      select(.kind == "Namespace" or (.kind == "ConfigMap" and .metadata.labels."automation.excloo.dev/stack" == "pocket-id")) |
+      .cluster = strenv(CLUSTER) |
+      .variables = env(VARIABLES) |
+      .client = ((.data.client // "{}") | from_yaml)
     ' "${manifest_directory}/${target#./}.yaml" | sed '/^null$/d; /^$/d' >>"${resources_file}"
   done < <(
     yq eval -N -r 'select(.apiVersion == "kustomize.toolkit.fluxcd.io/v1" and .kind == "Kustomization") | .spec.path' "${cluster_file}" |
@@ -30,15 +34,11 @@ jq -e \
       privateAccess: (.metadata.labels."gateway.excloo.dev/private-access" // ""),
       publicAccess: (.metadata.labels."gateway.excloo.dev/public-access" // "")
     }) | unique_by(.cluster, .name)) as $namespaces |
-    ($resources | map(select(.kind == "PocketIDClient") | {
-      cluster, launchURL: .spec.client.launchURL,
-      source: ("PocketIDClient/" + .metadata.name)
+    ($resources | map(select(.kind == "ConfigMap") | .variables as $variables | {
+      cluster,
+      launchURL: (.client.launchURL | gsub("\\$\\{(?<name>[a-z_]+)\\}"; $variables[.name])),
+      source: ("ConfigMap/" + .metadata.namespace + "/" + .metadata.name)
     })) as $pocket_id |
-    ($resources | map(select(.kind == "PrivateDNSRecord") | {
-      cluster, hostname: .spec.hostname, namespace: .metadata.namespace,
-      composition: (.spec.crossplane.compositionRef.name // "private-dns-record"),
-      source: ("PrivateDNSRecord/" + .metadata.namespace + "/" + .metadata.name)
-    })) as $private_dns |
     def public_route:
       .parentRefs | any(. == "public-direct" or . == "public-tunnel");
     def tunnel_route:
@@ -87,25 +87,19 @@ jq -e \
         $pocket_id |
           map(select((.launchURL | url_hostname | split(".") | .[-2:] | join(".")) as $domain | $route_domains | index($domain))) |
           map(select(.launchURL as $url | $route_inventory | any(.href == $url) | not) | .source)),
-      failure("private DNS hostname has no matching private route"; ", ";
-        $private_dns | map(select(. as $dns | $route_inventory | any(
-          .cluster == $dns.cluster and .namespace == $dns.namespace and
-          (.parentRefs | index("private")) != null and
-          (.hostnames | index($dns.hostname)) != null
-        ) | not) | .source)),
-      failure("DNS publishing mode does not match route access"; "; ";
-        $private_dns | map(. as $dns |
-          ($route_inventory | any(
-            .cluster == $dns.cluster and public_route and (.hostnames | index($dns.hostname)) != null
-          )) as $public |
-          select(
-            if $public then .composition != "private-dns-record-control-d-only"
-            else .composition != "private-dns-record"
-            end
-          ) |
-          .source + " (" + .hostname + "): use " +
-          (if $public then "private-dns-record-control-d-only for a public hostname"
-           else "private-dns-record to publish a private hostname in Cloudflare" end)))
+      failure("private-dns label on a route without the private gateway"; ", ";
+        $route_inventory | map(select(.privateDNS == "true" and (.parentRefs | index("private")) == null) | .source)),
+      failure("private-dns label on a route with only cluster hostnames"; ", ";
+        $route_inventory | map(select(.privateDNS == "true") | . as $route |
+          select(.hostnames | all(endswith("." + $route.cluster + ".excloo.dev"))) | .source)),
+      failure("cloudflare-access label and annotation must be set together, on a public-tunnel route"; ", ";
+        $route_inventory | map(select(
+          (.protected == "true") != (.accessApplications | length > 0) or
+          (.protected == "true" and (tunnel_route | not))
+        ) | .source)),
+      failure("Access application names must be unique"; ", ";
+        $route_inventory | map(. as $route | .accessApplications[] | {cluster: $route.cluster, name}) |
+          group_by(.cluster, .name) | map(select(length > 1) | .[0].name))
     ] |
     if length > 0 then error(join("\n")) else true end
   ' "${route_file}" >/dev/null

@@ -1,9 +1,11 @@
-apiVersion: automation.excloo.dev/v1alpha1
-kind: PocketIDClient
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: bifrost
-spec:
-  client:
+  name: pocket-id-client
+  labels:
+    automation.excloo.dev/stack: pocket-id
+data:
+  client: |
     callbackURLs:
       - https://bifrost.${public_domain}/oauth2-proxy/callback
     icon: https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp
@@ -12,4 +14,5 @@ spec:
     name: Bifrost
     notes: AI Gateway
     pkceEnabled: true
+  group: bifrost
   item: Bifrost

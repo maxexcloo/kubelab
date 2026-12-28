@@ -180,6 +180,7 @@ spec:
           - karakeep.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
+          automation.excloo.dev/private-dns: "true"
         parentRefs:
           - name: private
             namespace: networking

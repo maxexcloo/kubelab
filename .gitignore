@@ -1,1 +1,5 @@
 .mise.local.toml
+
+# OpenTofu working files; provider versions are pinned exactly in each stack.
+.terraform/
+.terraform.lock.hcl

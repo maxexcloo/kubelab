@@ -1,0 +1,21 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: cloudflare-access
+  namespace: tofu-system
+spec:
+  path: ./platform/automation/cloudflare-access
+  vars:
+    - name: identity_host
+      value: ${identity_host}
+  varsFrom:
+    - kind: Secret
+      name: cloudflare-access
+      varsKeys:
+        - inventory
+        - password:api_token
+    - kind: Secret
+      name: cloudflare-access-idp
+      varsKeys:
+        - oidc-client-id:oidc_client_id
+        - oidc-client-secret:oidc_client_secret
