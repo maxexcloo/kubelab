@@ -56,7 +56,7 @@ spec:
             image:
               repository: ghcr.io/maxexcloo/microbenchmark
               # Upstream publishes no version tags; Renovate follows latest by digest.
-              tag: latest@sha256:6e4d58c7b83d585e8d04c2fc7cbe1bf5dbd0045e727bd0a3705c3104f1691b25
+              tag: latest@sha256:a80950552034a9b7c0469598386380113c91d13eb9b992a6cfe02f3a435b80e7
             probes:
               liveness: &microbenchmarkHealth
                 enabled: true
