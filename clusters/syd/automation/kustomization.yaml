@@ -8,4 +8,3 @@ resources:
   - ../../../platform/automation/private-dns
   - ../../../platform/automation/resend
   - alertmanager-resend.yaml
-  - etcd-backup-storage.yaml
