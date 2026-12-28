@@ -48,13 +48,6 @@
 - Cross-cluster and cluster `${variables}` live in `platform/settings` and
   `clusters/<cluster>/settings`; Flux substitution is strict.
 
-## Sorting Exceptions
-
-- Use conventional Kubernetes field and resource ordering, without blank
-  separator lines in project-owned manifests.
-- In Homepage service dashboards, list widgets before peer cards and alphabetise
-  within each group. Prefer stock coloured icons (light variants for dark art).
-
 ## Verification & Delivery
 
 - For a values change to a live `HelmRelease`, run
