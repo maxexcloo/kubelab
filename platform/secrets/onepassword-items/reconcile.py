@@ -11,7 +11,6 @@ from collections import Counter
 ANNOTATION_PREFIX = "onepassword.excloo.dev/"
 # Credentials whose PushSecret is absent while OpenTofu can't read an adopted one back.
 COMPOSITE_CREDENTIALS = {
-    "b2objectstorages": "object-storage-secret-access-key",
     "pocketidclients": "oidc-client-secret",
 }
 KUBERNETES_HOST = "https://kubernetes.default.svc"

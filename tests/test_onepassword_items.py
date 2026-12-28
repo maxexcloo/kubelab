@@ -890,8 +890,12 @@ class ReconcilerTests(unittest.TestCase):
         current = {
             "category": "SERVER",
             "fields": [
-                {"id": field, "label": field, "type": "CONCEALED", "value": "existing"}
-                for field in ("object-storage-secret-access-key", "oidc-client-secret")
+                {
+                    "id": "oidc-client-secret",
+                    "label": "oidc-client-secret",
+                    "type": "CONCEALED",
+                    "value": "existing",
+                }
             ],
             "id": "item",
             "sections": [],
@@ -901,7 +905,6 @@ class ReconcilerTests(unittest.TestCase):
         }
         desired = discover(
             composites={
-                "b2objectstorages": [{"spec": {"item": "App"}}],
                 "pocketidclients": [
                     {"spec": {"item": "App"}},
                     {"spec": {"client": {"isPublic": True}}},
@@ -914,10 +917,7 @@ class ReconcilerTests(unittest.TestCase):
         )
         self.assertEqual(
             {field["label"]: field["value"] for field in result["fields"]},
-            {
-                "object-storage-secret-access-key": "existing",
-                "oidc-client-secret": "existing",
-            },
+            {"oidc-client-secret": "existing"},
         )
 
     def test_explicit_route_item_requires_a_url(self):

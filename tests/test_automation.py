@@ -177,103 +177,6 @@ class ModuleTests(unittest.TestCase):
             },
         )
 
-    def test_firewall_rules_of_other_owners_keep_their_place(self):
-        # Mocked rules need every provider attribute, so evaluate the module's
-        # own expressions on plain values instead.
-        source = module("cloudflare-waf-policy")
-        existing = re.search(r"  existing_rules = .*\n", source)[0]
-        rules = re.search(r"  rules = \[\n.*?\n  \]\n", source, re.DOTALL)[0]
-        final = re.search(r"  rules +(= \[for rule in distinct.*)\n", source)[1]
-        expressions = (existing + rules).replace(
-            "data.cloudflare_ruleset.existing", "var.existing"
-        )
-        own = {"action": "block", "expression": "new", "ref": "app"}
-        other = {"action": "skip", "expression": "true", "ref": "other"}
-        last = {"action": "log", "expression": "true", "ref": "last"}
-        for current, expected in [
-            ([], [own]),
-            ([other], [other, own]),
-            ([other, {**own, "expression": "old"}, last], [other, own, last]),
-        ]:
-            with (
-                self.subTest(current=current),
-                tempfile.TemporaryDirectory(prefix="kubelab-tofu.") as directory,
-            ):
-                root = Path(directory)
-                (root / "main.tf").write_text(
-                    'variable "existing" {}\nvariable "rule" {}\n'
-                    f"locals {{\n{expressions}  final {final}\n}}\n"
-                )
-                observed = [
-                    {**rule, "id": "id", "categories": None, "logging": None}
-                    for rule in current
-                ]
-                (root / "terraform.tfvars.json").write_text(
-                    json.dumps({"existing": [{"rules": observed}], "rule": own})
-                )
-                result = subprocess.run(
-                    ["tofu", "console", "-no-color"],
-                    cwd=root,
-                    input="jsonencode(local.final)\n",
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                )
-                self.assertEqual(json.loads(json.loads(result.stdout)), expected)
-
-    def test_storage_retention_hides_uploads_the_day_before_deletion(self):
-        account = {
-            "accountId": "account",
-            "apiInfo": {
-                "storageApi": {
-                    "apiUrl": "https://api.example",
-                    "s3ApiUrl": "https://s3.example",
-                }
-            },
-            "authorizationToken": "token",
-        }
-
-        def response(target, body):
-            return f"""
-              override_data {{
-                target = data.http.{target}
-                values = {{ status_code = 200, response_body = {json.dumps(json.dumps(body))} }}
-              }}
-            """
-
-        self.plan(
-            "b2-object-storage",
-            "b2",
-            f"""
-            mock_provider "b2" {{}}
-            mock_provider "http" {{
-              {response("authorisation", account)}
-              {response('existing["b2_list_buckets"]', {"buckets": []})}
-              {response('existing["b2_list_keys"]', {"keys": [], "nextApplicationKeyId": None})}
-            }}
-            variables {{
-              bucket_name = "bucket"
-              key_name    = "key"
-            }}
-            run "kept" {{
-              command = plan
-              assert {{
-                condition     = b2_bucket.main.lifecycle_rules[0].days_from_uploading_to_hiding == null
-                error_message = "Uploads must stay without a retention."
-              }}
-            }}
-            run "expiring" {{
-              command = plan
-              variables {{ retention_days = 14 }}
-              assert {{
-                condition     = b2_bucket.main.lifecycle_rules[0].days_from_uploading_to_hiding == 13
-                error_message = "Hiding must leave a day before deletion."
-              }}
-            }}
-            """,
-            {"application-key": "key", "application-key-id": "id"},
-        )
-
     def test_private_dns_uses_the_public_addresses_of_the_target(self):
         lookup = """
             override_data {
@@ -423,25 +326,12 @@ class CompositionTests(unittest.TestCase):
                 )
 
     def test_management_policies_match_resource_ownership(self):
-        orphaned = {"b2-object-storage", "cloudflare-waf-policy"}
         for composition in (
             resource for resource in resources() if resource["kind"] == "Composition"
         ):
             name = composition["metadata"]["name"]
-            expected = (
-                "managementPolicies: [Create, LateInitialize, Observe, Update]"
-                if name in orphaned
-                else 'managementPolicies: ["*"]'
-            )
             with self.subTest(composition=name):
-                self.assertIn(expected, template(name))
-
-    def test_storage_can_never_be_replaced_or_deleted(self):
-        text = template("b2-object-storage")
-        self.assertIn(
-            "managementPolicies: [Create, LateInitialize, Observe, Update]", text
-        )
-        self.assertEqual(text.count("prevent_destroy = true"), 2)
+                self.assertIn('managementPolicies: ["*"]', template(name))
 
 
 if __name__ == "__main__":
