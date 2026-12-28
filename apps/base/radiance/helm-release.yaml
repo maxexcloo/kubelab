@@ -25,8 +25,8 @@ spec:
               # Chained decode attention for Flash-Next at two ranks; output is byte-identical.
               R4D_ATTN_GQ_CHAIN: "1"
             image: &image
-              repository: ghcr.io/maxexcloo/radiance-mx
-              tag: 2.13.0-mx.8
+              repository: docker.io/stilldeadcode/radiance
+              tag: 2.14.0
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
@@ -241,6 +241,14 @@ spec:
           main:
             main:
               - path: /state
+      # Streaming tiled restoration (FlashVSR+) writes 3 bytes per upscaled pixel under TMPDIR.
+      temporary:
+        type: emptyDir
+        sizeLimit: 16Gi
+        advancedMounts:
+          main:
+            main:
+              - path: /tmp
     route:
       private:
         annotations:
