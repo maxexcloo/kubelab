@@ -67,7 +67,7 @@ patches:
   - path: external-placement.yaml
     target:
       kind: HelmRelease
-      name: &externalApps (aiometadata|aiostreams|cliproxyapi|redlib)
+      name: &externalApps (aiometadata|aiostreams|cliproxyapi|homepage|redlib)
   - patch: |-
       apiVersion: automation.excloo.dev/v1alpha1
       kind: PrivateDNSRecord

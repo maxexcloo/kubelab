@@ -228,7 +228,7 @@ def route_cards(routes, machines):
 
 
 def endpoint(inventory, key):
-    """Link to a service by its machine's name when its own only resolves on the LAN."""
+    """Reach a service by its machine's name when its own resolves to a LAN address."""
     service = inventory["services"][key]
     if service.get("dns_lan") is True:
         fqdn = inventory["machines"][service["machine"]]["fqdn"]
@@ -259,13 +259,12 @@ def homelab_cards(inventory, dashboard):
         machine = inventory["machines"][service["machine"]]
         card = {
             **copy.deepcopy(details),
-            "href": endpoint(inventory, key),
+            "href": service["url"],
             "name": service["name"].removesuffix(f" ({machine['name']})"),
+            "siteMonitor": endpoint(inventory, key),
         }
-        if card.pop("siteMonitor", True):
-            card["siteMonitor"] = service["url"]
         if "widget" in card:
-            card["widget"]["url"] = service["url"]
+            card["widget"]["url"] = endpoint(inventory, key)
         cards.append(
             {
                 **copy.deepcopy(card),

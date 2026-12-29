@@ -65,17 +65,6 @@ spec:
         options:
           - name: ndots
             value: "1"
-      # The tailnet policy keeps pods off these hosts' ports, so use their LAN addresses.
-      hostAliases:
-        - hostnames:
-            - dashboard-tablet.mbk.excloo.net
-          ip: 10.0.0.177
-        - hostnames:
-            - saturn.mbk.excloo.net
-          ip: 10.0.0.3
-      # Home devices are only reachable from nodes on the home network.
-      nodeSelector:
-        node.excloo.dev/network: internal
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch

@@ -68,7 +68,6 @@ providers:
   unifi:
     description: Network
     icon: sh-ubiquiti-unifi-light
-# Set siteMonitor to false for services that Homepage's pod can't reach.
 services:
   dashboard-tablet/management:
     description: Dashboard Kiosk
@@ -133,22 +132,18 @@ services:
     description: Game Streaming Console
     group: Infrastructure
     icon: mdi-gamepad-variant
-    siteMonitor: false
   mars/syncthing:
     description: File Synchronisation
     group: Infrastructure
     icon: sh-syncthing
-    siteMonitor: false
   mercury/agent-browser:
     description: Browser Automation
     group: Infrastructure
     icon: https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico
-    siteMonitor: false
   mercury/syncthing:
     description: File Synchronisation
     group: Infrastructure
     icon: sh-syncthing
-    siteMonitor: false
   nanokvm/management:
     description: Remote Console & Power Control
     group: Infrastructure

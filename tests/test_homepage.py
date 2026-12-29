@@ -130,7 +130,6 @@ DASHBOARD = {
             "description": "Files",
             "group": "Infrastructure",
             "icon": "sync",
-            "siteMonitor": False,
         },
     },
 }
@@ -309,11 +308,16 @@ class DashboardTests(unittest.TestCase):
 
     def test_site_monitors(self):
         home = tab(render(), "Home")
-        # A LAN-only name is monitored directly but linked by its machine's name.
+        # A name with a LAN address is linked as is but monitored by its machine's name.
         atlas = home["Infrastructure", "Sync (Atlas)"]
-        self.assertEqual(atlas["href"], "https://atlas.lan.example.net:555/admin")
-        self.assertEqual(atlas["siteMonitor"], "https://sync.example.net:555/admin")
-        self.assertNotIn("siteMonitor", home["Infrastructure", "Sync (Rhea)"])
+        self.assertEqual(
+            atlas["siteMonitor"], "https://atlas.lan.example.net:555/admin"
+        )
+        self.assertEqual(atlas["href"], "https://sync.example.net:555/admin")
+        self.assertEqual(
+            home["Infrastructure", "Sync (Rhea)"]["siteMonitor"],
+            "https://rhea-2.lan.example.net",
+        )
 
     def test_names_instances_after_their_nodes(self):
         instance = {**beszel(), "nodes": ["atlas"]}

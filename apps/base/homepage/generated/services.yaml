@@ -316,6 +316,7 @@
               "description": "Browser Automation • mbk-mercury",
               "icon": "https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico",
               "href": "https://agent-browser.mercury.mbk.excloo.net",
+              "siteMonitor": "https://agent-browser.mercury.mbk.excloo.net",
               "weight": 0
             }
           },
@@ -338,7 +339,7 @@
           },
           {
             "Homepage": {
-              "description": "Application Dashboard • syd/saturn",
+              "description": "Application Dashboard • syd/neptune",
               "href": "https://home.excloo.com",
               "icon": "sh-homepage",
               "weight": 0
@@ -384,6 +385,7 @@
               "description": "Game Streaming Console • mbk-mars",
               "icon": "mdi-gamepad-variant",
               "href": "https://punktfunk.mars.mbk.excloo.net",
+              "siteMonitor": "https://punktfunk.mars.mbk.excloo.net",
               "weight": 0
             }
           },
@@ -401,6 +403,7 @@
               "description": "File Synchronisation • mbk-mars",
               "icon": "sh-syncthing",
               "href": "https://syncthing.mars.mbk.excloo.net",
+              "siteMonitor": "https://syncthing.mars.mbk.excloo.net",
               "weight": 0
             }
           },
@@ -409,6 +412,7 @@
               "description": "File Synchronisation • mbk-mercury",
               "icon": "sh-syncthing",
               "href": "https://syncthing.mercury.mbk.excloo.net",
+              "siteMonitor": "https://syncthing.mercury.mbk.excloo.net",
               "weight": 0
             }
           },
@@ -632,8 +636,8 @@
             "Roborock Local Server": {
               "description": "Local Vacuum Server • mbk-luna",
               "icon": "mdi-robot-vacuum",
-              "href": "https://luna.mbk.excloo.net:555/admin",
-              "siteMonitor": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "href": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "siteMonitor": "https://luna.mbk.excloo.net:555/admin",
               "weight": 0
             }
           },
@@ -728,6 +732,14 @@
             }
           },
           {
+            "Homepage": {
+              "description": "Application Dashboard",
+              "href": "https://home.excloo.com",
+              "icon": "sh-homepage",
+              "weight": 0
+            }
+          },
+          {
             "OpenSpeedTest": {
               "description": "Network Speed Test",
               "href": "https://openspeedtest-neptune.syd.excloo.dev",
@@ -800,14 +812,6 @@
               "description": "Home Assistant Wall Dashboard",
               "href": "https://home-dashboard.syd.excloo.dev",
               "icon": "sh-home-assistant",
-              "weight": 0
-            }
-          },
-          {
-            "Homepage": {
-              "description": "Application Dashboard",
-              "href": "https://home.excloo.com",
-              "icon": "sh-homepage",
               "weight": 0
             }
           },
@@ -1211,8 +1215,8 @@
             "Roborock Local Server": {
               "description": "Local Vacuum Server",
               "icon": "mdi-robot-vacuum",
-              "href": "https://luna.mbk.excloo.net:555/admin",
-              "siteMonitor": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "href": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "siteMonitor": "https://luna.mbk.excloo.net:555/admin",
               "weight": 0
             }
           },
@@ -1300,6 +1304,7 @@
               "description": "Game Streaming Console",
               "icon": "mdi-gamepad-variant",
               "href": "https://punktfunk.mars.mbk.excloo.net",
+              "siteMonitor": "https://punktfunk.mars.mbk.excloo.net",
               "weight": 0
             }
           },
@@ -1308,6 +1313,7 @@
               "description": "File Synchronisation",
               "icon": "sh-syncthing",
               "href": "https://syncthing.mars.mbk.excloo.net",
+              "siteMonitor": "https://syncthing.mars.mbk.excloo.net",
               "weight": 0
             }
           }
@@ -1359,6 +1365,7 @@
               "description": "Browser Automation",
               "icon": "https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico",
               "href": "https://agent-browser.mercury.mbk.excloo.net",
+              "siteMonitor": "https://agent-browser.mercury.mbk.excloo.net",
               "weight": 0
             }
           },
@@ -1367,6 +1374,7 @@
               "description": "File Synchronisation",
               "icon": "sh-syncthing",
               "href": "https://syncthing.mercury.mbk.excloo.net",
+              "siteMonitor": "https://syncthing.mercury.mbk.excloo.net",
               "weight": 0
             }
           }
@@ -1517,14 +1525,6 @@
               "description": "Home Assistant Wall Dashboard",
               "href": "https://home-dashboard.syd.excloo.dev",
               "icon": "sh-home-assistant",
-              "weight": 0
-            }
-          },
-          {
-            "Homepage": {
-              "description": "Application Dashboard",
-              "href": "https://home.excloo.com",
-              "icon": "sh-homepage",
               "weight": 0
             }
           },
@@ -1880,6 +1880,14 @@
               "description": "Subscription Proxy",
               "href": "https://cliproxy.excloo.com/management.html",
               "icon": "mdi-api-#ffffff",
+              "weight": 0
+            }
+          },
+          {
+            "Homepage": {
+              "description": "Application Dashboard",
+              "href": "https://home.excloo.com",
+              "icon": "sh-homepage",
               "weight": 0
             }
           },
