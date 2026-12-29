@@ -13,6 +13,16 @@ spec:
               app.kubernetes.io/name: traefik
       ports:
         - port: 4180
+    # The MCP endpoint has no caller authentication; Bifrost is its only client.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bifrost
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bifrost
+      ports:
+        - port: 8000
   podSelector:
     matchLabels:
       app.kubernetes.io/name: tesserae

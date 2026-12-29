@@ -36,6 +36,42 @@ spec:
               requests:
                 cpu: 100m
                 memory: 512Mi
+          # Tesserae's MCP bridge speaks only stdio, so Supergateway serves it over
+          # streamable HTTP for Bifrost. It shares the pod because Tesserae trusts direct
+          # loopback callers without a token. uvx downloads the bridge on the first
+          # session after a pod start, so a PyPI outage never stops Tesserae itself.
+          mcp:
+            args:
+              - --healthEndpoint=/health
+              - --outputTransport=streamableHttp
+              - --stateful
+              # renovate: datasource=pypi depName=tesserae-mcp
+              - --stdio=uvx tesserae-mcp@0.25.0
+            env:
+              HOME: /tmp
+              TESSERAE_URL: http://127.0.0.1:8765
+            image:
+              repository: docker.io/supercorp/supergateway
+              tag: 4.5.0-uvx
+            # Without a readiness probe, a hung gateway cannot take Tesserae's route down.
+            probes:
+              liveness:
+                enabled: true
+                path: /health
+                port: 8000
+                type: HTTP
+                spec:
+                  timeoutSeconds: 5
+              readiness:
+                enabled: false
+              startup:
+                enabled: false
+            resources:
+              limits:
+                memory: 512Mi
+              requests:
+                cpu: 10m
+                memory: 128Mi
           oauth2-proxy:
             env:
               OAUTH2_PROXY_REDIRECT_URL: https://tesserae.${public_domain}/oauth2/callback
@@ -90,3 +126,10 @@ spec:
         parentRefs:
           - name: private
             namespace: networking
+    service:
+      main:
+        ports:
+          http:
+            primary: true
+          mcp:
+            port: 8000

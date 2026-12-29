@@ -667,6 +667,9 @@ spec:
               - &mcp-tavily
                 mcp_client_name: tavily
                 tools_to_execute: ["*"]
+              - &mcp-tesserae
+                mcp_client_name: tesserae
+                tools_to_execute: ["*"]
               - &mcp-today
                 mcp_client_name: today
                 tools_to_execute: ["*"]
@@ -883,6 +886,7 @@ spec:
               - mcp_client_name: sure
                 tools_to_execute: ["*"]
               - *mcp-tavily
+              - *mcp-tesserae
               - *mcp-today
               - *mcp-unifi-network
           - id: papra
@@ -1023,6 +1027,14 @@ spec:
             endpointSlug: tavily
             headers:
               Authorization: env.TAVILY_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: tesserae
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://tesserae.tesserae.svc.cluster.local:8000/mcp
+            connectionType: http
+            endpointSlug: tesserae
             toolsToExecute: ["*"]
           - name: today
             isCodeModeClient: true
