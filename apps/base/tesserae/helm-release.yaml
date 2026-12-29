@@ -1,0 +1,90 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              HOME: /home/pwuser
+              # Traefik, then oauth2-proxy. Only X-Forwarded-For gains an entry at each hop,
+              # so Settings needs the Public URL for Tesserae to know its HTTPS address.
+              TESSERAE_FORWARDED_HOPS: "2"
+              TESSERAE_HTTP_PORT: "443"
+              TESSERAE_THREADS: "8"
+              TZ: ${time_zone}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/dmellok/tesserae
+              tag: 0.582.0
+            probes:
+              liveness: null
+              readiness: &health
+                path: /healthz
+                port: 8765
+              startup: *health
+            resources:
+              limits:
+                memory: 2Gi
+              requests:
+                cpu: 100m
+                memory: 512Mi
+          oauth2-proxy:
+            env:
+              OAUTH2_PROXY_REDIRECT_URL: https://tesserae.${public_domain}/oauth2/callback
+              # Devices and push clients authenticate with their own tokens.
+              # Devices then download frames from /renders without one.
+              OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/v1/device/,^/api/v1/push(/image)?$,^/healthz$,GET=^/renders/[^/]+$
+              UPSTREAM_URI: http://127.0.0.1:8765
+    defaultPodOptions:
+      securityContext:
+        fsGroup: 1001
+        runAsGroup: 1001
+        runAsUser: 1001
+    persistence:
+      data:
+        existingClaim: data
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /app/data
+      home:
+        type: emptyDir
+        advancedMounts:
+          main:
+            main:
+              - path: /home/pwuser
+      shared-memory:
+        medium: Memory
+        sizeLimit: 512Mi
+        type: emptyDir
+        advancedMounts:
+          main:
+            main:
+              - path: /dev/shm
+    route:
+      private:
+        annotations:
+          gethomepage.dev/description: E-Paper Dashboards
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Applications
+          gethomepage.dev/href: https://tesserae.${public_domain}
+          gethomepage.dev/icon: https://raw.githubusercontent.com/dmellok/tesserae/main/static/brand/icon.svg
+          gethomepage.dev/name: &title Tesserae
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/url: https://tesserae.${cluster_name}.excloo.dev/healthz
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - tesserae.${public_domain}
+          - tesserae.${cluster_name}.excloo.dev
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking

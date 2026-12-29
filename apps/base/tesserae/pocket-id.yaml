@@ -1,0 +1,15 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: tesserae
+spec:
+  client:
+    callbackURLs:
+      - https://tesserae.${public_domain}/oauth2/callback
+    icon: https://raw.githubusercontent.com/dmellok/tesserae/main/static/brand/icon.svg
+    id: tesserae
+    launchURL: https://tesserae.${public_domain}
+    name: Tesserae
+    notes: E-Paper Dashboards
+    pkceEnabled: true
+  item: Tesserae
