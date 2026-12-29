@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Succeeds when the commits differ only by app image tags, which no check or Flylab probe reads.
+# Succeeds when the commits differ only by app image tags, which no check or Homelab probe reads.
 base="${1:?Usage: image_tags_only.sh <base> <head>}"
 head="${2:?Usage: image_tags_only.sh <base> <head>}"
 

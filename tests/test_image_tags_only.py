@@ -1,4 +1,4 @@
-"""Check which changes skip the full checks and Flylab's monitoring refresh."""
+"""Check which changes skip the full checks and Homelab's monitoring refresh."""
 
 import subprocess
 import tempfile

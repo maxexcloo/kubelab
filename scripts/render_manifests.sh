@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Flylab's Gatus renderer reads the per-cluster app and platform outputs.
+# Homelab's Gatus renderer reads the per-cluster app and platform outputs.
 mkdir -p "${1:?Usage: render_manifests.sh <directory>}/clusters"
 manifest_directory="$(cd "$1" && pwd)"
 build_directory="$(mktemp -d "${TMPDIR:-/tmp}/kubelab-render.XXXXXX")"
