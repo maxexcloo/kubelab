@@ -14,8 +14,8 @@
   },
   {
     "openmeteo": {
-      "latitude": -33.8688,
-      "longitude": 151.2093,
+      "latitude": "{{HOMEPAGE_VAR_LATITUDE}}",
+      "longitude": "{{HOMEPAGE_VAR_LONGITUDE}}",
       "units": "metric"
     }
   },
