@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: librechat
         namespace: flux-system
-      version: 3.2.5
+      version: 3.2.7
   # LibreChat drains providers for up to 60 s; the chart has no pod grace setting.
   postRenderers:
     - kustomize:
@@ -52,7 +52,7 @@ spec:
         existingSecretName: librechat
     image:
       # renovate: datasource=docker depName=registry.librechat.ai/librechat-ai/librechat
-      tag: v0.8.9
+      tag: v0.9.0
     ingress:
       enabled: false
     librechat:
