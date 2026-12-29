@@ -56,7 +56,7 @@ body {
   right: calc(var(--homepage-edge) - var(--homepage-card-padding));
   top: calc(var(--homepage-tag-height) - var(--homepage-card-padding));
 }
-.service-card:has(> .service-locations) :is(.k8s-status, .site-monitor-status) {
+.service-card:has(> .service-locations) .site-monitor-status {
   padding: 0 !important;
 }
 /* Location tags hang from the card's top edge. */
@@ -96,7 +96,7 @@ body {
     align-items: center;
     column-gap: 2.5rem;
     display: grid;
-    grid-template-columns: 1fr auto auto auto auto;
+    grid-template-columns: 1fr auto auto auto;
     row-gap: 0;
   }
   #information-widgets-right {
@@ -110,17 +110,13 @@ body {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
-  #widgets-wrap > .information-widget-kubernetes {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
   #widgets-wrap .information-widget-openmeteo {
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 1 / span 2;
   }
   #widgets-wrap .information-widget-datetime {
     align-self: end;
-    grid-column: 5;
+    grid-column: 4;
     line-height: 1.1;
   }
   #widgets-wrap .information-widget-datetime + .information-widget-datetime {
@@ -151,10 +147,6 @@ body {
 }
 .information-widget-openmeteo .secondary-text::before {
   content: ", ";
-}
-/* Kubernetes widget: the widget supplies node names; the renderer supplies the cluster. */
-.information-widget-kubernetes > div > div:nth-child(n + 2) .pt-1.text-center::before {
-  content: var(--homepage-cluster) "/";
 }
 /* Provider cards */
 [id^="provider-"] .service-icon {

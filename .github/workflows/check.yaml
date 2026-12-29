@@ -48,9 +48,6 @@ jobs:
       - if: steps.changes.outputs.tags_only != 'true'
         name: Run Checks
         run: mise run check
-      - if: steps.changes.outputs.tags_only != 'true'
-        name: Render Homepage Services From Homelab
-        run: mise run check:homelab
       # Flylab runs its own checks, and later tag changes no longer retry a refresh that a failed check skipped.
       - if: ${{ !cancelled() && github.event_name == 'push' && steps.changes.outcome == 'success' && steps.changes.outputs.tags_only != 'true' }}
         name: Refresh External Monitoring

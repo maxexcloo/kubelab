@@ -1,0 +1,150 @@
+{
+  "cardBlur": "xs",
+  "color": "slate",
+  "disableCollapse": true,
+  "disableIndexing": true,
+  "headerStyle": "clean",
+  "hideVersion": true,
+  "iconStyle": "theme",
+  "language": "en-AU",
+  "statusStyle": "dot",
+  "theme": "dark",
+  "title": "Homepage",
+  "background": {
+    "brightness": 50,
+    "image": "/images/background.jpg"
+  },
+  "layout": {
+    "Home": {
+      "columns": 1,
+      "header": false,
+      "style": "row",
+      "tab": "Home",
+      "Overview": {
+        "columns": 2,
+        "style": "row"
+      },
+      "Applications": {
+        "columns": 4,
+        "style": "row"
+      },
+      "Artificial Intelligence": {
+        "columns": 4,
+        "style": "row"
+      },
+      "Infrastructure": {
+        "columns": 4,
+        "style": "row"
+      },
+      "Media": {
+        "columns": 4,
+        "style": "row"
+      },
+      "Operations": {
+        "columns": 4,
+        "style": "row"
+      },
+      "Smart Home": {
+        "columns": 4,
+        "style": "row"
+      }
+    },
+    "Clusters": {
+      "columns": 1,
+      "header": false,
+      "style": "row",
+      "tab": "Clusters",
+      "syd": {
+        "columns": 4,
+        "style": "row"
+      },
+      "syd/neptune": {
+        "columns": 4,
+        "style": "row"
+      },
+      "syd/saturn": {
+        "columns": 4,
+        "style": "row"
+      },
+      "syd/venus": {
+        "columns": 4,
+        "style": "row"
+      }
+    },
+    "Providers": {
+      "columns": 4,
+      "style": "row",
+      "tab": "Providers"
+    },
+    "Servers": {
+      "columns": 1,
+      "header": false,
+      "style": "row",
+      "tab": "Servers",
+      "fre-pluto": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-dashboard-tablet": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-glkvm": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-living-room-air-conditioner": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-luna": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-mars": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-mercury": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-nanokvm": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-network-ups": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-saturn": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-slzb-06m": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-sol": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-spare-room-printer": {
+        "columns": 2,
+        "style": "row"
+      },
+      "mbk-venus": {
+        "columns": 2,
+        "style": "row"
+      },
+      "syd-neptune": {
+        "columns": 2,
+        "style": "row"
+      }
+    }
+  },
+  "quicklaunch": {
+    "searchDescriptions": true,
+    "showSearchSuggestions": true
+  }
+}

@@ -16,6 +16,7 @@ steps {
       scripts/render_manifests.sh "$manifest_directory"
       scripts/check_manifests.sh "$manifest_directory"
       scripts/check_service_metadata.sh "$manifest_directory"
+      python3 scripts/render_homepage.py --check "$manifest_directory"
       """
   }
 }

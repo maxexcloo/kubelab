@@ -66,23 +66,9 @@ depends = [
   "test:python",
 ]
 
-[tasks."check:homelab"]
-description = "Render Homepage Services From Homelab Main Or HOMELAB_DIRECTORY"
-run = '''
-set -eu
-temporary_directory=$(mktemp -d)
-trap 'rm -fr -- "$temporary_directory"' EXIT
-inventory=${HOMELAB_DIRECTORY:+$HOMELAB_DIRECTORY/inventory.json}
-if [ -z "$inventory" ]; then
-  inventory="$temporary_directory/inventory.json"
-  scripts/render_manifests.sh "$temporary_directory/manifests"
-  yq -er 'select(.kind == "ConfigMap" and .metadata.name == "homepage-inventory") | .binaryData."inventory.json" | @base64d' \
-    "$temporary_directory/manifests/apps/overlays/syd.yaml" > "$inventory"
-fi
-HOMELAB_INFRASTRUCTURE_FILE=tests/fixtures/homepage/infrastructure.json \
-  HOMEPAGE_BESZEL_ROUTES=tests/fixtures/homepage/beszel-routes.json \
-  python3 apps/base/homepage/render_dashboard.py --services "$temporary_directory/services.yaml" "$inventory"
-'''
+[tasks."render:homepage"]
+description = "Render Homepage's Configuration, With --update To Pin Homelab Main"
+run = "python3 scripts/render_homepage.py"
 
 # Setup
 [tasks.setup]

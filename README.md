@@ -28,6 +28,20 @@ Deploying needs a kubeconfig context that matches the selected configuration in
 Edit workload configuration in `apps/base/<application>` and select it through
 `apps/overlays/<cluster>`.
 
+## Homepage
+
+Homepage serves a static configuration in `apps/base/homepage/generated`, rendered
+from the `gethomepage.dev/*` route annotations in every cluster's manifests,
+`dashboard.yaml` and Homelab's `inventory.json` at the revision pinned there.
+
+Run `mise run render:homepage` after changing routes, placement or
+`dashboard.yaml`, and add `--update` to pick up Homelab changes from its `main`.
+Set `HOMELAB_DIRECTORY` to preview a local Homelab checkout instead. `mise run check`
+fails while the committed files are out of date.
+
+Add a node to `dashboard.yaml` when it joins a cluster. Provider IDs come from the
+`Infrastructure Inventory` 1Password item as `HOMEPAGE_VAR_*` variables, never Git.
+
 ## Syncthing
 
 Manage Syncthing peers and folders in each instance's GUI. Keep Ignore Permissions
@@ -46,6 +60,7 @@ releases in a different namespace, use `namespace/release` as the application.
 | `mise run check`                                     | Validate manifests, metadata, formatting, scripts and tests       |
 | `mise run deploy <cluster> <application> [revision]` | Reconcile and verify the workload and its owning Kustomization    |
 | `mise run fmt`                                       | Format project files                                              |
+| `mise run render:homepage [--update]`                | Render Homepage's configuration, optionally from newer Homelab    |
 | `mise run setup`                                     | Install Git hooks                                                 |
 | `mise run status <cluster> [application]`            | Show reconciliation status or watch an application's Helm release |
 
