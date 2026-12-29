@@ -1,0 +1,2398 @@
+[
+  {
+    "Home": [
+      {
+        "Overview": [
+          {
+            "Beszel": {
+              "description": "System Monitoring • syd/saturn",
+              "href": "https://systems.excloo.com",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2
+              },
+              "weight": 1
+            }
+          },
+          {
+            "Gatus": {
+              "description": "Health Monitoring & Status Page • fly",
+              "icon": "sh-gatus",
+              "widget": {
+                "type": "gatus",
+                "url": "https://status.excloo.com"
+              },
+              "href": "https://status.excloo.com",
+              "siteMonitor": "https://status.excloo.com",
+              "weight": 1
+            }
+          },
+          {
+            "Home Assistant": {
+              "description": "Smart Home & Automations • mbk-luna",
+              "icon": "sh-home-assistant",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_HOME_ASSISTANT_ACCESS_TOKEN}}",
+                "type": "homeassistant",
+                "url": "https://luna.mbk.excloo.net"
+              },
+              "href": "https://luna.mbk.excloo.net",
+              "siteMonitor": "https://luna.mbk.excloo.net",
+              "weight": 1
+            }
+          },
+          {
+            "Immich": {
+              "description": "Photo Manager • syd/saturn",
+              "href": "https://photos.excloo.com",
+              "icon": "sh-immich",
+              "widget": {
+                "fields": [
+                  "photos",
+                  "storage",
+                  "videos"
+                ],
+                "key": "{{HOMEPAGE_VAR_IMMICH_API_KEY}}",
+                "type": "immich",
+                "url": "https://immich.syd.excloo.dev",
+                "version": 2
+              },
+              "weight": 1
+            }
+          },
+          {
+            "Karakeep": {
+              "description": "Bookmark Manager • syd/saturn",
+              "href": "https://links.excloo.com",
+              "icon": "sh-karakeep-light",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_KARAKEEP_API_KEY}}",
+                "type": "karakeep",
+                "url": "https://links.excloo.com"
+              },
+              "weight": 1
+            }
+          },
+          {
+            "Miniflux": {
+              "description": "RSS Reader • syd/saturn",
+              "href": "https://reader.excloo.com",
+              "icon": "miniflux-light",
+              "widget": {
+                "fields": [
+                  "unread"
+                ],
+                "key": "{{HOMEPAGE_VAR_MINIFLUX_API_KEY}}",
+                "type": "miniflux",
+                "url": "https://reader.excloo.com"
+              },
+              "weight": 1
+            }
+          },
+          {
+            "RoMM": {
+              "description": "Game & ROM Library • syd/saturn",
+              "href": "https://games.excloo.com",
+              "icon": "sh-romm",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_ROMM_API_KEY}}",
+                "type": "romm",
+                "url": "https://romm.syd.excloo.dev"
+              },
+              "weight": 1
+            }
+          },
+          {
+            "Syncthing (Saturn)": {
+              "description": "File Synchronisation • syd/saturn",
+              "href": "https://syncthing-saturn.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_SYNCTHING_SATURN_API_KEY}}",
+                "type": "syncthing",
+                "url": "https://syncthing-saturn.syd.excloo.dev"
+              },
+              "weight": 1
+            }
+          },
+          {
+            "Syncthing (Venus)": {
+              "description": "File Synchronisation • syd/venus",
+              "href": "https://syncthing-venus.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_SYNCTHING_VENUS_API_KEY}}",
+                "type": "syncthing",
+                "url": "https://syncthing-venus.syd.excloo.dev"
+              },
+              "weight": 1
+            }
+          },
+          {
+            "UniFi": {
+              "description": "Network Controller • mbk-sol",
+              "icon": "sh-ubiquiti-unifi",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}",
+                "type": "unifi",
+                "username": "{{HOMEPAGE_VAR_UNIFI_USERNAME}}",
+                "url": "https://sol.mbk.excloo.net"
+              },
+              "href": "https://sol.mbk.excloo.net",
+              "siteMonitor": "https://sol.mbk.excloo.net",
+              "weight": 1
+            }
+          },
+          {
+            "TrueNAS": {
+              "description": "Storage Appliance • mbk-saturn",
+              "icon": "sh-truenas-scale",
+              "widget": {
+                "enablePools": true,
+                "key": "{{HOMEPAGE_VAR_TRUENAS_API_KEY}}",
+                "type": "truenas",
+                "version": 2,
+                "url": "https://saturn.mbk.excloo.net"
+              },
+              "href": "https://saturn.mbk.excloo.net",
+              "siteMonitor": "https://saturn.mbk.excloo.net",
+              "weight": 2
+            }
+          }
+        ]
+      },
+      {
+        "Applications": [
+          {
+            "ATVLoadly": {
+              "description": "Apple TV App Installation & Refresh • syd/saturn",
+              "href": "https://atvloadly.syd.excloo.dev",
+              "icon": "si-appletv-#ffffff",
+              "weight": 0
+            }
+          },
+          {
+            "Home Dashboard": {
+              "description": "Home Assistant Wall Dashboard • syd/saturn",
+              "href": "https://home-dashboard.syd.excloo.dev",
+              "icon": "sh-home-assistant",
+              "weight": 0
+            }
+          },
+          {
+            "Karakeep": {
+              "description": "Bookmark Manager • syd/saturn",
+              "href": "https://links.excloo.com",
+              "icon": "sh-karakeep-light",
+              "weight": 0
+            }
+          },
+          {
+            "Kuroshiro": {
+              "description": "TRMNL Server • syd/saturn",
+              "href": "https://trmnl.excloo.com",
+              "icon": "sh-trmnl",
+              "weight": 0
+            }
+          },
+          {
+            "Miniflux": {
+              "description": "RSS Reader • syd/saturn",
+              "href": "https://reader.excloo.com",
+              "icon": "miniflux-light",
+              "weight": 0
+            }
+          },
+          {
+            "Papra": {
+              "description": "Document Management • syd/saturn",
+              "href": "https://docs.excloo.com",
+              "icon": "sh-papra",
+              "weight": 0
+            }
+          },
+          {
+            "Reactive Resume": {
+              "description": "Resume Builder • syd/saturn",
+              "href": "https://resume.excloo.com",
+              "icon": "sh-reactive-resume-light",
+              "weight": 0
+            }
+          },
+          {
+            "Redlib": {
+              "description": "Reddit Frontend • syd/neptune",
+              "href": "https://reddit.excloo.com",
+              "icon": "sh-redlib",
+              "weight": 0
+            }
+          },
+          {
+            "SignTools": {
+              "description": "iOS App Signing & Installation • syd/saturn",
+              "href": "https://apps.excloo.com",
+              "icon": "https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png",
+              "weight": 0
+            }
+          },
+          {
+            "Sure": {
+              "description": "Personal Finance • syd/saturn",
+              "href": "https://budget.excloo.com",
+              "icon": "https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png",
+              "weight": 0
+            }
+          },
+          {
+            "Today": {
+              "description": "Daily Reading • syd/saturn",
+              "href": "https://today.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "Artificial Intelligence": [
+          {
+            "Bifrost": {
+              "description": "AI Gateway • syd/saturn",
+              "href": "https://bifrost.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp",
+              "weight": 0
+            }
+          },
+          {
+            "CLI Proxy API": {
+              "description": "Subscription Proxy • syd/neptune",
+              "href": "https://cliproxy.excloo.com/management.html",
+              "icon": "mdi-api-#ffffff",
+              "weight": 0
+            }
+          },
+          {
+            "LibreChat": {
+              "description": "AI Chat • syd/saturn",
+              "href": "https://chat.excloo.com",
+              "icon": "sh-librechat",
+              "weight": 0
+            }
+          },
+          {
+            "Radiance": {
+              "description": "AI Inference • syd/venus",
+              "href": "https://radiance.syd.excloo.dev",
+              "icon": "https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg",
+              "weight": 0
+            }
+          },
+          {
+            "Studio": {
+              "description": "Image & Video Studio • syd/saturn",
+              "href": "https://studio.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.png",
+              "weight": 0
+            }
+          },
+          {
+            "Talk": {
+              "description": "Live Conversation Translator • syd/saturn",
+              "href": "https://talk.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/talk/main/frontend/public/icon.svg",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "Infrastructure": [
+          {
+            "Agent Browser": {
+              "description": "Browser Automation • mbk-mercury",
+              "icon": "https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico",
+              "href": "https://agent-browser.mercury.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Bichon": {
+              "description": "Email Archiving • syd/saturn",
+              "href": "https://bichon.syd.excloo.dev",
+              "icon": "sh-bichon",
+              "weight": 0
+            }
+          },
+          {
+            "GLKVM": {
+              "description": "Remote Console & Power Control • mbk-glkvm",
+              "icon": "sh-gl-inet",
+              "href": "https://glkvm.mbk.excloo.net",
+              "siteMonitor": "https://glkvm.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Homepage": {
+              "description": "Application Dashboard • syd/saturn",
+              "href": "https://home.excloo.com",
+              "icon": "sh-homepage",
+              "weight": 0
+            }
+          },
+          {
+            "NanoKVM": {
+              "description": "Remote Console & Power Control • mbk-nanokvm",
+              "icon": "sh-sipeed",
+              "href": "https://nanokvm.mbk.excloo.net",
+              "siteMonitor": "https://nanokvm.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Netboot": {
+              "description": "Network Boot Server • mbk-saturn",
+              "icon": "mdi-server-network-#ffffff",
+              "href": "http://saturn.mbk.excloo.net:31010",
+              "siteMonitor": "http://saturn.mbk.excloo.net:31010",
+              "weight": 0
+            }
+          },
+          {
+            "Network UPS": {
+              "description": "UPS Network Monitor • mbk-network-ups",
+              "icon": "mdi-power-plug-battery",
+              "href": "http://network-ups.mbk.excloo.net",
+              "siteMonitor": "http://network-ups.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Pocket ID": {
+              "description": "OIDC Provider • syd/saturn",
+              "href": "https://id.excloo.com",
+              "icon": "sh-pocket-id",
+              "weight": 0
+            }
+          },
+          {
+            "Punktfunk": {
+              "description": "Game Streaming Console • mbk-mars",
+              "icon": "mdi-gamepad-variant",
+              "href": "https://punktfunk.mars.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing (Luna)": {
+              "description": "File Synchronisation • mbk-luna",
+              "icon": "sh-syncthing",
+              "href": "https://luna.mbk.excloo.net/app/a0d7b954_syncthing",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/a0d7b954_syncthing",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing (Mars)": {
+              "description": "File Synchronisation • mbk-mars",
+              "icon": "sh-syncthing",
+              "href": "https://syncthing.mars.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing (Mercury)": {
+              "description": "File Synchronisation • mbk-mercury",
+              "icon": "sh-syncthing",
+              "href": "https://syncthing.mercury.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing (Saturn)": {
+              "description": "File Synchronisation • syd/saturn",
+              "href": "https://syncthing-saturn.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing (Venus)": {
+              "description": "File Synchronisation • syd/venus",
+              "href": "https://syncthing-venus.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "weight": 0
+            }
+          },
+          {
+            "TrueNAS": {
+              "description": "Storage Appliance • mbk-saturn",
+              "icon": "sh-truenas-scale",
+              "href": "https://saturn.mbk.excloo.net",
+              "siteMonitor": "https://saturn.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "UniFi": {
+              "description": "Network Controller • mbk-sol",
+              "icon": "sh-ubiquiti-unifi",
+              "href": "https://sol.mbk.excloo.net",
+              "siteMonitor": "https://sol.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "Media": [
+          {
+            "AIOMetadata": {
+              "description": "Stremio Metadata • syd/neptune",
+              "href": "https://aiometadata.excloo.com",
+              "icon": "sh-aiometadata",
+              "weight": 0
+            }
+          },
+          {
+            "AIOStreams": {
+              "description": "Stremio Aggregator • syd/neptune",
+              "href": "https://aiostreams.excloo.com",
+              "icon": "sh-aiostreams-light",
+              "weight": 0
+            }
+          },
+          {
+            "BookOrbit": {
+              "description": "Digital Library • syd/saturn",
+              "href": "https://books.excloo.com",
+              "icon": "bookorbit",
+              "weight": 0
+            }
+          },
+          {
+            "Immich": {
+              "description": "Photo Manager • syd/saturn",
+              "href": "https://photos.excloo.com",
+              "icon": "sh-immich",
+              "weight": 0
+            }
+          },
+          {
+            "RoMM": {
+              "description": "Game & ROM Library • syd/saturn",
+              "href": "https://games.excloo.com",
+              "icon": "sh-romm",
+              "weight": 0
+            }
+          },
+          {
+            "SongMirror": {
+              "description": "Playlist Sync & Local Audio Mirror • syd/saturn",
+              "href": "https://songmirror.excloo.com",
+              "icon": "https://raw.githubusercontent.com/ahnafnafee/songmirror/main/frontend/public/songmirror-favicon-64.png",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "Operations": [
+          {
+            "Beszel": {
+              "description": "System Monitoring • syd/saturn",
+              "href": "https://systems.excloo.com",
+              "icon": "sh-beszel",
+              "weight": 0
+            }
+          },
+          {
+            "Gatus": {
+              "description": "Health Monitoring & Status Page • fly",
+              "icon": "sh-gatus",
+              "href": "https://status.excloo.com",
+              "siteMonitor": "https://status.excloo.com",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest (Neptune)": {
+              "description": "Network Speed Test • syd/neptune",
+              "href": "https://openspeedtest-neptune.syd.excloo.dev",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest (Neptune) (External)": {
+              "description": "Network Speed Test • syd/neptune",
+              "href": "https://openspeedtest-neptune.excloo.com",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest (Saturn)": {
+              "description": "Network Speed Test • syd/saturn",
+              "href": "https://openspeedtest-saturn.syd.excloo.dev",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "Smart Home": [
+          {
+            "Advanced SSH & Web Terminal": {
+              "description": "SSH & Web Terminal • mbk-luna",
+              "icon": "https://raw.githubusercontent.com/hassio-addons/addon-ssh/main/ssh/icon.png",
+              "href": "https://luna.mbk.excloo.net/app/a0d7b954_ssh",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/a0d7b954_ssh",
+              "weight": 0
+            }
+          },
+          {
+            "Brother Printer": {
+              "description": "Printer & Scanner • mbk-spare-room-printer",
+              "icon": "mdi-printer",
+              "href": "http://spare-room-printer.mbk.excloo.net",
+              "siteMonitor": "http://spare-room-printer.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "ESPHome": {
+              "description": "ESP Device Builder • mbk-luna",
+              "icon": "sh-esphome",
+              "href": "https://luna.mbk.excloo.net/app/5c53de3b_esphome",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/5c53de3b_esphome",
+              "weight": 0
+            }
+          },
+          {
+            "ESPresense Companion": {
+              "description": "Room Presence • mbk-luna",
+              "icon": "https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png",
+              "href": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
+              "weight": 0
+            }
+          },
+          {
+            "Faikin": {
+              "description": "Air Conditioner Controller • mbk-living-room-air-conditioner",
+              "icon": "mdi-air-conditioner",
+              "href": "http://living-room-air-conditioner.mbk.excloo.net",
+              "siteMonitor": "http://living-room-air-conditioner.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Home Assistant": {
+              "description": "Smart Home & Automations • mbk-luna",
+              "icon": "sh-home-assistant",
+              "href": "https://luna.mbk.excloo.net",
+              "siteMonitor": "https://luna.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Home Assistant Matter Hub": {
+              "description": "Matter Bridge • mbk-luna",
+              "icon": "sh-home-assistant-matter-hub",
+              "href": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh",
+              "weight": 0
+            }
+          },
+          {
+            "Kiosk Satellite": {
+              "description": "Dashboard Kiosk • mbk-dashboard-tablet",
+              "icon": "mdi-tablet-dashboard",
+              "href": "http://dashboard-tablet.mbk.excloo.net:2324",
+              "siteMonitor": "http://dashboard-tablet.mbk.excloo.net:2324",
+              "weight": 0
+            }
+          },
+          {
+            "Matter Server": {
+              "description": "Matter Device Management • mbk-luna",
+              "icon": "sh-matter-light",
+              "href": "https://luna.mbk.excloo.net/app/core_matter_server",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/core_matter_server",
+              "weight": 0
+            }
+          },
+          {
+            "Roborock Local Server": {
+              "description": "Local Vacuum Server • mbk-luna",
+              "icon": "mdi-robot-vacuum",
+              "href": "https://luna.mbk.excloo.net:555/admin",
+              "siteMonitor": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "weight": 0
+            }
+          },
+          {
+            "Scrypted": {
+              "description": "Camera Integration • mbk-luna",
+              "icon": "sh-scrypted",
+              "href": "https://luna.mbk.excloo.net/app/09e60fb6_scrypted",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/09e60fb6_scrypted",
+              "weight": 0
+            }
+          },
+          {
+            "SLZB-06M": {
+              "description": "Zigbee Ethernet Adapter • mbk-slzb-06m",
+              "icon": "sh-smlight",
+              "href": "http://slzb-06m.mbk.excloo.net",
+              "siteMonitor": "http://slzb-06m.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Studio Code Server": {
+              "description": "Browser IDE • mbk-luna",
+              "icon": "sh-visual-studio-code",
+              "href": "https://luna.mbk.excloo.net/app/a0d7b954_vscode",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/a0d7b954_vscode",
+              "weight": 0
+            }
+          },
+          {
+            "Zigbee2MQTT": {
+              "description": "Zigbee Coordinator • mbk-luna",
+              "icon": "sh-zigbee2mqtt",
+              "href": "https://luna.mbk.excloo.net/app/45df7312_zigbee2mqtt",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/45df7312_zigbee2mqtt",
+              "weight": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Clusters": [
+      {
+        "syd": [
+          {
+            "Cloudflare": {
+              "description": "DNS & Zero Trust",
+              "icon": "si-cloudflare-#ffffff",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_CLOUDFLARE_API_TOKEN}}",
+                "type": "cloudflared",
+                "accountid": "{{HOMEPAGE_VAR_CLOUDFLARE_ACCOUNT_ID}}",
+                "fields": [
+                  "origin_ip",
+                  "status"
+                ],
+                "tunnelid": "{{HOMEPAGE_VAR_CLOUDFLARE_TUNNEL_SYD_ID}}"
+              },
+              "href": "https://one.dash.cloudflare.com/{{HOMEPAGE_VAR_CLOUDFLARE_ACCOUNT_ID}}/networks/connectors/cloudflare-tunnels/cfd_tunnel/{{HOMEPAGE_VAR_CLOUDFLARE_TUNNEL_SYD_ID}}",
+              "weight": -1
+            }
+          }
+        ]
+      },
+      {
+        "syd/neptune": [
+          {
+            "AIOMetadata": {
+              "description": "Stremio Metadata",
+              "href": "https://aiometadata.excloo.com",
+              "icon": "sh-aiometadata",
+              "weight": 0
+            }
+          },
+          {
+            "AIOStreams": {
+              "description": "Stremio Aggregator",
+              "href": "https://aiostreams.excloo.com",
+              "icon": "sh-aiostreams-light",
+              "weight": 0
+            }
+          },
+          {
+            "CLI Proxy API": {
+              "description": "Subscription Proxy",
+              "href": "https://cliproxy.excloo.com/management.html",
+              "icon": "mdi-api-#ffffff",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest": {
+              "description": "Network Speed Test",
+              "href": "https://openspeedtest-neptune.syd.excloo.dev",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest (External)": {
+              "description": "Network Speed Test",
+              "href": "https://openspeedtest-neptune.excloo.com",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "Redlib": {
+              "description": "Reddit Frontend",
+              "href": "https://reddit.excloo.com",
+              "icon": "sh-redlib",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "syd/saturn": [
+          {
+            "ATVLoadly": {
+              "description": "Apple TV App Installation & Refresh",
+              "href": "https://atvloadly.syd.excloo.dev",
+              "icon": "si-appletv-#ffffff",
+              "weight": 0
+            }
+          },
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com",
+              "icon": "sh-beszel",
+              "weight": 0
+            }
+          },
+          {
+            "Bichon": {
+              "description": "Email Archiving",
+              "href": "https://bichon.syd.excloo.dev",
+              "icon": "sh-bichon",
+              "weight": 0
+            }
+          },
+          {
+            "Bifrost": {
+              "description": "AI Gateway",
+              "href": "https://bifrost.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp",
+              "weight": 0
+            }
+          },
+          {
+            "BookOrbit": {
+              "description": "Digital Library",
+              "href": "https://books.excloo.com",
+              "icon": "bookorbit",
+              "weight": 0
+            }
+          },
+          {
+            "Home Dashboard": {
+              "description": "Home Assistant Wall Dashboard",
+              "href": "https://home-dashboard.syd.excloo.dev",
+              "icon": "sh-home-assistant",
+              "weight": 0
+            }
+          },
+          {
+            "Homepage": {
+              "description": "Application Dashboard",
+              "href": "https://home.excloo.com",
+              "icon": "sh-homepage",
+              "weight": 0
+            }
+          },
+          {
+            "Immich": {
+              "description": "Photo Manager",
+              "href": "https://photos.excloo.com",
+              "icon": "sh-immich",
+              "weight": 0
+            }
+          },
+          {
+            "Karakeep": {
+              "description": "Bookmark Manager",
+              "href": "https://links.excloo.com",
+              "icon": "sh-karakeep-light",
+              "weight": 0
+            }
+          },
+          {
+            "Kuroshiro": {
+              "description": "TRMNL Server",
+              "href": "https://trmnl.excloo.com",
+              "icon": "sh-trmnl",
+              "weight": 0
+            }
+          },
+          {
+            "LibreChat": {
+              "description": "AI Chat",
+              "href": "https://chat.excloo.com",
+              "icon": "sh-librechat",
+              "weight": 0
+            }
+          },
+          {
+            "Miniflux": {
+              "description": "RSS Reader",
+              "href": "https://reader.excloo.com",
+              "icon": "miniflux-light",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest": {
+              "description": "Network Speed Test",
+              "href": "https://openspeedtest-saturn.syd.excloo.dev",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "Papra": {
+              "description": "Document Management",
+              "href": "https://docs.excloo.com",
+              "icon": "sh-papra",
+              "weight": 0
+            }
+          },
+          {
+            "Pocket ID": {
+              "description": "OIDC Provider",
+              "href": "https://id.excloo.com",
+              "icon": "sh-pocket-id",
+              "weight": 0
+            }
+          },
+          {
+            "Reactive Resume": {
+              "description": "Resume Builder",
+              "href": "https://resume.excloo.com",
+              "icon": "sh-reactive-resume-light",
+              "weight": 0
+            }
+          },
+          {
+            "RoMM": {
+              "description": "Game & ROM Library",
+              "href": "https://games.excloo.com",
+              "icon": "sh-romm",
+              "weight": 0
+            }
+          },
+          {
+            "SignTools": {
+              "description": "iOS App Signing & Installation",
+              "href": "https://apps.excloo.com",
+              "icon": "https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png",
+              "weight": 0
+            }
+          },
+          {
+            "SongMirror": {
+              "description": "Playlist Sync & Local Audio Mirror",
+              "href": "https://songmirror.excloo.com",
+              "icon": "https://raw.githubusercontent.com/ahnafnafee/songmirror/main/frontend/public/songmirror-favicon-64.png",
+              "weight": 0
+            }
+          },
+          {
+            "Studio": {
+              "description": "Image & Video Studio",
+              "href": "https://studio.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.png",
+              "weight": 0
+            }
+          },
+          {
+            "Sure": {
+              "description": "Personal Finance",
+              "href": "https://budget.excloo.com",
+              "icon": "https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing": {
+              "description": "File Synchronisation",
+              "href": "https://syncthing-saturn.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "weight": 0
+            }
+          },
+          {
+            "Talk": {
+              "description": "Live Conversation Translator",
+              "href": "https://talk.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/talk/main/frontend/public/icon.svg",
+              "weight": 0
+            }
+          },
+          {
+            "Today": {
+              "description": "Daily Reading",
+              "href": "https://today.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "syd/venus": [
+          {
+            "Radiance": {
+              "description": "AI Inference",
+              "href": "https://radiance.syd.excloo.dev",
+              "icon": "https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing": {
+              "description": "File Synchronisation",
+              "href": "https://syncthing-venus.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "weight": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Servers": [
+      {
+        "fre-pluto": [
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/fre-pluto",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "fre-pluto"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_PLUTO_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_PLUTO_IPV4}}",
+              "weight": -1
+            }
+          }
+        ]
+      },
+      {
+        "mbk-dashboard-tablet": [
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_DASHBOARD_TABLET_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_DASHBOARD_TABLET_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "Kiosk Satellite": {
+              "description": "Dashboard Kiosk",
+              "icon": "mdi-tablet-dashboard",
+              "href": "http://dashboard-tablet.mbk.excloo.net:2324",
+              "siteMonitor": "http://dashboard-tablet.mbk.excloo.net:2324",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-glkvm": [
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_GLKVM_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_GLKVM_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "GLKVM": {
+              "description": "Remote Console & Power Control",
+              "icon": "sh-gl-inet",
+              "href": "https://glkvm.mbk.excloo.net",
+              "siteMonitor": "https://glkvm.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-living-room-air-conditioner": [
+          {
+            "Faikin": {
+              "description": "Air Conditioner Controller",
+              "icon": "mdi-air-conditioner",
+              "href": "http://living-room-air-conditioner.mbk.excloo.net",
+              "siteMonitor": "http://living-room-air-conditioner.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-luna": [
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/mbk-luna",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "mbk-luna"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Cloudflare": {
+              "description": "DNS & Zero Trust",
+              "icon": "si-cloudflare-#ffffff",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_CLOUDFLARE_API_TOKEN}}",
+                "type": "cloudflared",
+                "accountid": "{{HOMEPAGE_VAR_CLOUDFLARE_ACCOUNT_ID}}",
+                "fields": [
+                  "origin_ip",
+                  "status"
+                ],
+                "tunnelid": "{{HOMEPAGE_VAR_CLOUDFLARE_TUNNEL_LUNA_ID}}"
+              },
+              "href": "https://one.dash.cloudflare.com/{{HOMEPAGE_VAR_CLOUDFLARE_ACCOUNT_ID}}/networks/connectors/cloudflare-tunnels/cfd_tunnel/{{HOMEPAGE_VAR_CLOUDFLARE_TUNNEL_LUNA_ID}}",
+              "weight": -1
+            }
+          },
+          {
+            "Home Assistant": {
+              "description": "Smart Home & Automations",
+              "icon": "sh-home-assistant",
+              "widget": {
+                "key": "{{HOMEPAGE_VAR_HOME_ASSISTANT_ACCESS_TOKEN}}",
+                "type": "homeassistant",
+                "url": "https://luna.mbk.excloo.net"
+              },
+              "href": "https://luna.mbk.excloo.net",
+              "siteMonitor": "https://luna.mbk.excloo.net",
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_LUNA_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_LUNA_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "Advanced SSH & Web Terminal": {
+              "description": "SSH & Web Terminal",
+              "icon": "https://raw.githubusercontent.com/hassio-addons/addon-ssh/main/ssh/icon.png",
+              "href": "https://luna.mbk.excloo.net/app/a0d7b954_ssh",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/a0d7b954_ssh",
+              "weight": 0
+            }
+          },
+          {
+            "ESPHome": {
+              "description": "ESP Device Builder",
+              "icon": "sh-esphome",
+              "href": "https://luna.mbk.excloo.net/app/5c53de3b_esphome",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/5c53de3b_esphome",
+              "weight": 0
+            }
+          },
+          {
+            "ESPresense Companion": {
+              "description": "Room Presence",
+              "icon": "https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png",
+              "href": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
+              "weight": 0
+            }
+          },
+          {
+            "Home Assistant Matter Hub": {
+              "description": "Matter Bridge",
+              "icon": "sh-home-assistant-matter-hub",
+              "href": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh",
+              "weight": 0
+            }
+          },
+          {
+            "Matter Server": {
+              "description": "Matter Device Management",
+              "icon": "sh-matter-light",
+              "href": "https://luna.mbk.excloo.net/app/core_matter_server",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/core_matter_server",
+              "weight": 0
+            }
+          },
+          {
+            "Roborock Local Server": {
+              "description": "Local Vacuum Server",
+              "icon": "mdi-robot-vacuum",
+              "href": "https://luna.mbk.excloo.net:555/admin",
+              "siteMonitor": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "weight": 0
+            }
+          },
+          {
+            "Scrypted": {
+              "description": "Camera Integration",
+              "icon": "sh-scrypted",
+              "href": "https://luna.mbk.excloo.net/app/09e60fb6_scrypted",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/09e60fb6_scrypted",
+              "weight": 0
+            }
+          },
+          {
+            "Studio Code Server": {
+              "description": "Browser IDE",
+              "icon": "sh-visual-studio-code",
+              "href": "https://luna.mbk.excloo.net/app/a0d7b954_vscode",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/a0d7b954_vscode",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing": {
+              "description": "File Synchronisation",
+              "icon": "sh-syncthing",
+              "href": "https://luna.mbk.excloo.net/app/a0d7b954_syncthing",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/a0d7b954_syncthing",
+              "weight": 0
+            }
+          },
+          {
+            "Zigbee2MQTT": {
+              "description": "Zigbee Coordinator",
+              "icon": "sh-zigbee2mqtt",
+              "href": "https://luna.mbk.excloo.net/app/45df7312_zigbee2mqtt",
+              "siteMonitor": "https://luna.mbk.excloo.net/app/45df7312_zigbee2mqtt",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-mars": [
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/mbk-mars",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "mbk-mars"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_MARS_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_MARS_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "Punktfunk": {
+              "description": "Game Streaming Console",
+              "icon": "mdi-gamepad-variant",
+              "href": "https://punktfunk.mars.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing": {
+              "description": "File Synchronisation",
+              "icon": "sh-syncthing",
+              "href": "https://syncthing.mars.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-mercury": [
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/mbk-mercury",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "mbk-mercury"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_MERCURY_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_MERCURY_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "Agent Browser": {
+              "description": "Browser Automation",
+              "icon": "https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico",
+              "href": "https://agent-browser.mercury.mbk.excloo.net",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing": {
+              "description": "File Synchronisation",
+              "icon": "sh-syncthing",
+              "href": "https://syncthing.mercury.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-nanokvm": [
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_NANOKVM_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_NANOKVM_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "NanoKVM": {
+              "description": "Remote Console & Power Control",
+              "icon": "sh-sipeed",
+              "href": "https://nanokvm.mbk.excloo.net",
+              "siteMonitor": "https://nanokvm.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-network-ups": [
+          {
+            "Network UPS": {
+              "description": "UPS Network Monitor",
+              "icon": "mdi-power-plug-battery",
+              "href": "http://network-ups.mbk.excloo.net",
+              "siteMonitor": "http://network-ups.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-saturn": [
+          {
+            "TrueNAS": {
+              "description": "Storage Appliance",
+              "icon": "sh-truenas-scale",
+              "widget": {
+                "enablePools": true,
+                "key": "{{HOMEPAGE_VAR_TRUENAS_API_KEY}}",
+                "type": "truenas",
+                "version": 2,
+                "url": "https://saturn.mbk.excloo.net"
+              },
+              "href": "https://saturn.mbk.excloo.net",
+              "siteMonitor": "https://saturn.mbk.excloo.net",
+              "weight": -2
+            }
+          },
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/mbk-saturn",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "mbk-saturn"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_SATURN_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_SATURN_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "ATVLoadly": {
+              "description": "Apple TV App Installation & Refresh",
+              "href": "https://atvloadly.syd.excloo.dev",
+              "icon": "si-appletv-#ffffff",
+              "weight": 0
+            }
+          },
+          {
+            "Beszel (syd)": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com",
+              "icon": "sh-beszel",
+              "weight": 0
+            }
+          },
+          {
+            "Bichon": {
+              "description": "Email Archiving",
+              "href": "https://bichon.syd.excloo.dev",
+              "icon": "sh-bichon",
+              "weight": 0
+            }
+          },
+          {
+            "Bifrost": {
+              "description": "AI Gateway",
+              "href": "https://bifrost.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maximhq/bifrost/dev/ui/public/bifrost-icon-dark.webp",
+              "weight": 0
+            }
+          },
+          {
+            "BookOrbit": {
+              "description": "Digital Library",
+              "href": "https://books.excloo.com",
+              "icon": "bookorbit",
+              "weight": 0
+            }
+          },
+          {
+            "Home Dashboard": {
+              "description": "Home Assistant Wall Dashboard",
+              "href": "https://home-dashboard.syd.excloo.dev",
+              "icon": "sh-home-assistant",
+              "weight": 0
+            }
+          },
+          {
+            "Homepage": {
+              "description": "Application Dashboard",
+              "href": "https://home.excloo.com",
+              "icon": "sh-homepage",
+              "weight": 0
+            }
+          },
+          {
+            "Immich": {
+              "description": "Photo Manager",
+              "href": "https://photos.excloo.com",
+              "icon": "sh-immich",
+              "weight": 0
+            }
+          },
+          {
+            "Karakeep": {
+              "description": "Bookmark Manager",
+              "href": "https://links.excloo.com",
+              "icon": "sh-karakeep-light",
+              "weight": 0
+            }
+          },
+          {
+            "Kuroshiro": {
+              "description": "TRMNL Server",
+              "href": "https://trmnl.excloo.com",
+              "icon": "sh-trmnl",
+              "weight": 0
+            }
+          },
+          {
+            "LibreChat": {
+              "description": "AI Chat",
+              "href": "https://chat.excloo.com",
+              "icon": "sh-librechat",
+              "weight": 0
+            }
+          },
+          {
+            "Miniflux": {
+              "description": "RSS Reader",
+              "href": "https://reader.excloo.com",
+              "icon": "miniflux-light",
+              "weight": 0
+            }
+          },
+          {
+            "Netboot": {
+              "description": "Network Boot Server",
+              "icon": "mdi-server-network-#ffffff",
+              "href": "http://saturn.mbk.excloo.net:31010",
+              "siteMonitor": "http://saturn.mbk.excloo.net:31010",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest": {
+              "description": "Network Speed Test",
+              "href": "https://openspeedtest-saturn.syd.excloo.dev",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "Papra": {
+              "description": "Document Management",
+              "href": "https://docs.excloo.com",
+              "icon": "sh-papra",
+              "weight": 0
+            }
+          },
+          {
+            "Pocket ID": {
+              "description": "OIDC Provider",
+              "href": "https://id.excloo.com",
+              "icon": "sh-pocket-id",
+              "weight": 0
+            }
+          },
+          {
+            "Reactive Resume": {
+              "description": "Resume Builder",
+              "href": "https://resume.excloo.com",
+              "icon": "sh-reactive-resume-light",
+              "weight": 0
+            }
+          },
+          {
+            "RoMM": {
+              "description": "Game & ROM Library",
+              "href": "https://games.excloo.com",
+              "icon": "sh-romm",
+              "weight": 0
+            }
+          },
+          {
+            "SignTools": {
+              "description": "iOS App Signing & Installation",
+              "href": "https://apps.excloo.com",
+              "icon": "https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png",
+              "weight": 0
+            }
+          },
+          {
+            "SongMirror": {
+              "description": "Playlist Sync & Local Audio Mirror",
+              "href": "https://songmirror.excloo.com",
+              "icon": "https://raw.githubusercontent.com/ahnafnafee/songmirror/main/frontend/public/songmirror-favicon-64.png",
+              "weight": 0
+            }
+          },
+          {
+            "Studio": {
+              "description": "Image & Video Studio",
+              "href": "https://studio.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.png",
+              "weight": 0
+            }
+          },
+          {
+            "Sure": {
+              "description": "Personal Finance",
+              "href": "https://budget.excloo.com",
+              "icon": "https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing": {
+              "description": "File Synchronisation",
+              "href": "https://syncthing-saturn.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "weight": 0
+            }
+          },
+          {
+            "Talk": {
+              "description": "Live Conversation Translator",
+              "href": "https://talk.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/talk/main/frontend/public/icon.svg",
+              "weight": 0
+            }
+          },
+          {
+            "Today": {
+              "description": "Daily Reading",
+              "href": "https://today.excloo.com",
+              "icon": "https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-slzb-06m": [
+          {
+            "SLZB-06M": {
+              "description": "Zigbee Ethernet Adapter",
+              "icon": "sh-smlight",
+              "href": "http://slzb-06m.mbk.excloo.net",
+              "siteMonitor": "http://slzb-06m.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-sol": [
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/mbk-sol",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "mbk-sol"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_SOL_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_SOL_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "UniFi": {
+              "description": "Network Controller",
+              "icon": "sh-ubiquiti-unifi",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}",
+                "type": "unifi",
+                "username": "{{HOMEPAGE_VAR_UNIFI_USERNAME}}",
+                "url": "https://sol.mbk.excloo.net"
+              },
+              "href": "https://sol.mbk.excloo.net",
+              "siteMonitor": "https://sol.mbk.excloo.net",
+              "weight": -1
+            }
+          }
+        ]
+      },
+      {
+        "mbk-spare-room-printer": [
+          {
+            "Brother Printer": {
+              "description": "Printer & Scanner",
+              "icon": "mdi-printer",
+              "href": "http://spare-room-printer.mbk.excloo.net",
+              "siteMonitor": "http://spare-room-printer.mbk.excloo.net",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "mbk-venus": [
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/mbk-venus",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "mbk-venus"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_VENUS_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_VENUS_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "Radiance": {
+              "description": "AI Inference",
+              "href": "https://radiance.syd.excloo.dev",
+              "icon": "https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg",
+              "weight": 0
+            }
+          },
+          {
+            "Syncthing": {
+              "description": "File Synchronisation",
+              "href": "https://syncthing-venus.syd.excloo.dev",
+              "icon": "sh-syncthing",
+              "weight": 0
+            }
+          }
+        ]
+      },
+      {
+        "syd-neptune": [
+          {
+            "Beszel": {
+              "description": "System Monitoring",
+              "href": "https://systems.excloo.com/system/syd-neptune",
+              "icon": "sh-beszel",
+              "widget": {
+                "password": "{{HOMEPAGE_VAR_BESZEL_PASSWORD}}",
+                "type": "beszel",
+                "url": "https://systems.excloo.com",
+                "username": "{{HOMEPAGE_VAR_BESZEL_USERNAME}}",
+                "version": 2,
+                "fields": [
+                  "cpu",
+                  "memory",
+                  "status",
+                  "updated"
+                ],
+                "systemId": "syd-neptune"
+              },
+              "weight": -1
+            }
+          },
+          {
+            "Tailscale": {
+              "description": "VPN",
+              "icon": "tailscale-light",
+              "widget": {
+                "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
+                "type": "tailscale",
+                "deviceid": "{{HOMEPAGE_VAR_TAILSCALE_NEPTUNE_ID}}",
+                "fields": [
+                  "address",
+                  "last_seen"
+                ]
+              },
+              "href": "https://login.tailscale.com/admin/machines/{{HOMEPAGE_VAR_TAILSCALE_NEPTUNE_IPV4}}",
+              "weight": -1
+            }
+          },
+          {
+            "AIOMetadata": {
+              "description": "Stremio Metadata",
+              "href": "https://aiometadata.excloo.com",
+              "icon": "sh-aiometadata",
+              "weight": 0
+            }
+          },
+          {
+            "AIOStreams": {
+              "description": "Stremio Aggregator",
+              "href": "https://aiostreams.excloo.com",
+              "icon": "sh-aiostreams-light",
+              "weight": 0
+            }
+          },
+          {
+            "CLI Proxy API": {
+              "description": "Subscription Proxy",
+              "href": "https://cliproxy.excloo.com/management.html",
+              "icon": "mdi-api-#ffffff",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest": {
+              "description": "Network Speed Test",
+              "href": "https://openspeedtest-neptune.syd.excloo.dev",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "OpenSpeedTest (External)": {
+              "description": "Network Speed Test",
+              "href": "https://openspeedtest-neptune.excloo.com",
+              "icon": "sh-openspeedtest",
+              "weight": 0
+            }
+          },
+          {
+            "Redlib": {
+              "description": "Reddit Frontend",
+              "href": "https://reddit.excloo.com",
+              "icon": "sh-redlib",
+              "weight": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Providers": [
+      {
+        "1Password": {
+          "description": "Passwords & Secrets",
+          "href": "https://my.1password.com",
+          "icon": "si-1password-#ffffff",
+          "id": "provider-providers_1password",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_1password/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Backblaze": {
+          "description": "Object Storage",
+          "href": "https://backblaze.com",
+          "icon": "si-backblaze-#ffffff",
+          "id": "provider-providers_backblaze",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_backblaze/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Cloudflare": {
+          "description": "DNS & Zero Trust",
+          "href": "https://dash.cloudflare.com",
+          "icon": "si-cloudflare-#ffffff",
+          "id": "provider-providers_cloudflare",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_cloudflare/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Cloudflare DNS": {
+          "description": "DNS Resolver",
+          "href": "https://dash.cloudflare.com",
+          "icon": "si-cloudflare-#ffffff",
+          "id": "provider-providers_cloudflare-dns",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_cloudflare-dns/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Control D": {
+          "description": "DNS Filtering",
+          "href": "https://controld.com",
+          "icon": "sh-control-d",
+          "id": "provider-providers_control-d",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_control-d/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Control D DNS": {
+          "description": "DNS Resolver",
+          "href": "https://controld.com",
+          "icon": "sh-control-d",
+          "id": "provider-providers_control-d-dns",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_control-d-dns/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Fly.io": {
+          "description": "App Platform",
+          "href": "https://fly.io/dashboard",
+          "icon": "si-flydotio-#ffffff",
+          "id": "provider-providers_fly-io",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_fly-io/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "GitHub": {
+          "description": "Source Control",
+          "href": "https://github.com/maxexcloo",
+          "icon": "si-github-#ffffff",
+          "id": "provider-providers_github",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_github/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Oracle Cloud": {
+          "description": "Cloud VMs",
+          "href": "https://cloud.oracle.com",
+          "icon": "sh-oracle-light",
+          "id": "provider-providers_oracle-cloud",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_oracle-cloud/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Resend": {
+          "description": "Email API",
+          "href": "https://resend.com/overview",
+          "icon": "si-resend-#ffffff",
+          "id": "provider-providers_resend",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_resend/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Tailscale": {
+          "description": "VPN",
+          "href": "https://login.tailscale.com/admin",
+          "icon": "tailscale-light",
+          "id": "provider-providers_tailscale",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_tailscale/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "UniFi": {
+          "description": "Network",
+          "href": "https://unifi.ui.com",
+          "icon": "sh-ubiquiti-unifi-light",
+          "id": "provider-providers_unifi",
+          "widget": {
+            "type": "customapi",
+            "url": "https://status.excloo.com/api/v1/endpoints/providers_unifi/statuses?page=1&pageSize=1",
+            "refreshInterval": 30000,
+            "mappings": [
+              {
+                "field": "results.0.success",
+                "label": "Status",
+                "remap": [
+                  {
+                    "value": true,
+                    "to": "Online"
+                  },
+                  {
+                    "value": false,
+                    "to": "Offline"
+                  },
+                  {
+                    "any": true,
+                    "to": "Unknown"
+                  }
+                ]
+              },
+              {
+                "field": "results.0.duration",
+                "label": "Response",
+                "format": "number",
+                "scale": 1e-06,
+                "suffix": "ms"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

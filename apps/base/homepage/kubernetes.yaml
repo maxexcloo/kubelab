@@ -1,4 +1,1 @@
-gateway: false
-ingress: false
-mode: cluster
-traefik: false
+mode: disabled
