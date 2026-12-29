@@ -38,7 +38,8 @@ spec:
             env:
               OAUTH2_PROXY_REDIRECT_URL: https://tesserae.${public_domain}/oauth2/callback
               # Devices and push clients authenticate with their own tokens.
-              OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/v1/device/,^/api/v1/push(/image)?$,^/healthz$
+              # Devices then download frames from /renders without one.
+              OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/v1/device/,^/api/v1/push(/image)?$,^/healthz$,GET=^/renders/[^/]+$
               UPSTREAM_URI: http://127.0.0.1:8765
     defaultPodOptions:
       securityContext:
