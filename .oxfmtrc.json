@@ -1,3 +1,6 @@
 {
-  "ignorePatterns": ["platform/bootstrap/flux-system/gotk-components.yaml"]
+  "ignorePatterns": [
+    "apps/base/homepage/generated/",
+    "platform/bootstrap/flux-system/gotk-components.yaml"
+  ]
 }

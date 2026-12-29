@@ -1,0 +1,144 @@
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: Workspace
+metadata:
+  name: cloudflare-access-idp
+  namespace: pocket-id
+  annotations:
+    # Workspaces of every namespace keep their state together, so the name carries the namespace.
+    crossplane.io/external-name: pocket-id.cloudflare-access-idp
+spec:
+  managementPolicies: [Create, LateInitialize, Observe, Update]
+  forProvider:
+    # A new provider version would otherwise conflict with the saved lock file.
+    initArgs: [-upgrade]
+    source: Inline
+    env:
+      - name: TF_VAR_oidc_client_id
+        secretKeyRef:
+          key: oidc-client-id
+          name: cloudflare-access-idp
+      - name: TF_VAR_oidc_client_secret
+        secretKeyRef:
+          key: oidc-client-secret
+          name: cloudflare-access-idp
+    varmap:
+      name: Excloo ID
+      oidc_issuer_url: https://${identity_host}
+    module: |
+      variable "name" { type = string }
+      variable "oidc_client_id" { type = string }
+      variable "oidc_client_secret" {
+        sensitive = true
+        type      = string
+      }
+      variable "oidc_issuer_url" { type = string }
+
+      locals {
+        inventory = jsondecode(file("inventory.json"))
+      }
+
+      data "cloudflare_zero_trust_access_applications" "existing" {
+        account_id = local.inventory.account_id
+      }
+
+      data "cloudflare_zero_trust_access_identity_providers" "existing" {
+        account_id = local.inventory.account_id
+      }
+
+      data "cloudflare_zero_trust_access_policies" "existing" {
+        account_id = local.inventory.account_id
+      }
+
+      import {
+        for_each = toset([
+          for app in data.cloudflare_zero_trust_access_applications.existing.result : app.id
+          if app.type == "app_launcher"
+        ])
+        id = format("accounts/%s/%s", local.inventory.account_id, each.key)
+        to = cloudflare_zero_trust_access_application.app_launcher
+      }
+
+      import {
+        for_each = toset([
+          for idp in data.cloudflare_zero_trust_access_identity_providers.existing.result : idp.id
+          if idp.name == var.name && idp.type == "oidc"
+        ])
+        id = format("accounts/%s/%s", local.inventory.account_id, each.key)
+        to = cloudflare_zero_trust_access_identity_provider.pocket_id
+      }
+
+      import {
+        for_each = toset([
+          for policy in data.cloudflare_zero_trust_access_policies.existing.result : policy.id
+          if policy.name == var.name
+        ])
+        id = format("%s/%s", local.inventory.account_id, each.key)
+        to = cloudflare_zero_trust_access_policy.pocket_id
+      }
+
+      resource "cloudflare_zero_trust_access_identity_provider" "pocket_id" {
+        account_id = local.inventory.account_id
+        name       = var.name
+        type       = "oidc"
+
+        config = {
+          auth_url         = format("%s/authorize", var.oidc_issuer_url)
+          certs_url        = format("%s/.well-known/jwks.json", var.oidc_issuer_url)
+          client_id        = var.oidc_client_id
+          client_secret    = var.oidc_client_secret
+          email_claim_name = "email"
+          pkce_enabled     = true
+          scopes           = ["openid", "profile", "email"]
+          token_url        = format("%s/api/oidc/token", var.oidc_issuer_url)
+        }
+
+        lifecycle {
+          prevent_destroy = true
+
+          precondition {
+            condition     = nonsensitive(length(var.oidc_client_id) > 0 && length(var.oidc_client_secret) > 0)
+            error_message = "Kubelab has not yet published the Pocket ID client credentials to the Cloudflare Access item."
+          }
+        }
+      }
+
+      resource "cloudflare_zero_trust_access_policy" "pocket_id" {
+        account_id = local.inventory.account_id
+        decision   = "allow"
+        name       = var.name
+
+        # Each Pocket ID client's user group decides who can sign in.
+        include = [
+          {
+            login_method = {
+              id = cloudflare_zero_trust_access_identity_provider.pocket_id.id
+            }
+          },
+        ]
+
+        lifecycle {
+          prevent_destroy = true
+        }
+      }
+
+      resource "cloudflare_zero_trust_access_application" "app_launcher" {
+        account_id                = local.inventory.account_id
+        allowed_idps              = [cloudflare_zero_trust_access_identity_provider.pocket_id.id]
+        auto_redirect_to_identity = true
+        type                      = "app_launcher"
+
+        # Cloudflare stores an empty design that the provider otherwise keeps removing.
+        landing_page_design = {
+          title = "Welcome!"
+        }
+
+        policies = [
+          {
+            id         = cloudflare_zero_trust_access_policy.pocket_id.id
+            precedence = 1
+          },
+        ]
+      }
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: cloudflare-access

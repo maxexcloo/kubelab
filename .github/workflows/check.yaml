@@ -8,12 +8,12 @@ on:
       - main
 
 permissions:
-  actions: read
   contents: read
 
 concurrency:
   cancel-in-progress: true
-  group: check-${{ github.ref }}
+  # Each push to main finishes, so a tag change never cancels an earlier push's monitoring refresh.
+  group: check-${{ github.event_name == 'push' && github.sha || github.ref }}
 
 jobs:
   check:
@@ -25,57 +25,32 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      # A Studio release that only moves its image tags passes at once; the push to main still runs every check.
-      - if: github.head_ref == 'studio-release'
-        id: studio
-        name: Compare Studio Release
-        shell: bash
+      # A change that only moves app image tags needs no checks or monitoring refresh.
+      - env:
+          BEFORE: ${{ github.event.before }}
+        if: github.event_name != 'workflow_dispatch'
+        id: changes
+        name: Compare Image Tags
         run: |
-          files=$(git diff --name-only HEAD^1 HEAD)
-          lines=$(git diff --unified=0 HEAD^1 HEAD | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) ' || true)
-          if [[ -n "$files" && -n "$lines" ]] &&
-            ! grep -qvE '^apps/base/(radiance|studio)/helm-release\.yaml$' <<< "$files" &&
-            ! grep -qvE '^[-+] +tag: [0-9]{4}(\.[0-9]+){3}$' <<< "$lines"; then
+          # A push of several commits runs every check, as only its last one is compared.
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$(git rev-parse HEAD^1)" != "$BEFORE" ]]; then
+            exit 0
+          fi
+          if scripts/image_tags_only.sh HEAD^1 HEAD; then
             echo "tags_only=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.studio.outputs.tags_only != 'true'
+      - if: steps.changes.outputs.tags_only != 'true'
         name: Set Up Shared Tools & Tasks
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
           project-tools: true
-          tools: arbitre gh hk jq node npm:renovate oxfmt python ruff shellcheck yq
-      - if: steps.studio.outputs.tags_only != 'true'
+          tools: arbitre gh hk jq node oxfmt python ruff shellcheck yq
+      - if: steps.changes.outputs.tags_only != 'true'
         name: Run Checks
         run: mise run check
-      - if: steps.studio.outputs.tags_only != 'true'
-        name: Render Homepage Services From Homelab
-        run: mise run check:homelab
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        id: monitoring
-        name: Compare Monitoring Inventory
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # A cancelled or failed push may contain changes that Flylab has yet to receive.
-          previous_revision=$(gh run list --workflow check.yaml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
-          if [[ -n "$previous_revision" ]]; then
-            inventory_directory=$(mktemp -d)
-            trap 'rm -rf -- "$inventory_directory"' EXIT
-            mkdir "$inventory_directory/previous"
-            git fetch --quiet --depth=1 origin "$previous_revision"
-            git archive FETCH_HEAD | tar -x -C "$inventory_directory/previous"
-            mise exec -- env -C "$inventory_directory/previous" scripts/render_service_inventory.sh |
-              jq -Sc . > "$inventory_directory/previous.json"
-            mise exec -- scripts/render_service_inventory.sh | jq -Sc . > "$inventory_directory/current.json"
-            if cmp -s "$inventory_directory/previous.json" "$inventory_directory/current.json"; then
-              exit 0
-            fi
-          fi
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-      - if: steps.monitoring.outputs.changed == 'true'
+      # Homelab runs its own checks, and later tag changes no longer retry a refresh that a failed check skipped.
+      - if: ${{ !cancelled() && github.event_name == 'push' && steps.changes.outcome == 'success' && steps.changes.outputs.tags_only != 'true' }}
         name: Refresh External Monitoring
         env:
-          GH_TOKEN: ${{ secrets.FLYLAB_DISPATCH_TOKEN }}
-          KUBELAB_REVISION: ${{ github.sha }}
-        run: gh workflow run deploy.yaml --field kubelab_revision="$KUBELAB_REVISION" --ref main --repo maxexcloo/flylab
+          GH_TOKEN: ${{ secrets.HOMELAB_DISPATCH_TOKEN }}
+        run: gh workflow run gatus.yaml --ref main --repo maxexcloo/homelab

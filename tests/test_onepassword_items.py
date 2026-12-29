@@ -20,10 +20,12 @@ def item_configuration(**overrides):
     return RECONCILER.new_item() | overrides
 
 
-def discover(*, routes=(), secrets=()):
+def discover(*, routes=(), secrets=(), composites=None):
     def kubernetes_list(path):
         if "httproutes" in path:
             return list(routes)
+        if "automation.excloo.dev" in path:
+            return (composites or {}).get(path.rsplit("/", 1)[-1], [])
         return list(secrets) if path.endswith("/externalsecrets") else []
 
     with patch.object(RECONCILER, "kubernetes_list", side_effect=kubernetes_list):
@@ -42,7 +44,171 @@ def reconcile(desired, connect, *, ready=True):
     return output.getvalue()
 
 
+class FakeConnect:
+    """An in-memory vault; on_post runs just before a POST is stored."""
+
+    def __init__(self, items=(), on_post=None):
+        self.items = {item["id"]: dict(item) for item in items}
+        self.on_post = on_post
+        self.writes = []
+
+    def __call__(self, path, *, body=None, method="GET"):
+        if path == "/vaults":
+            return [{"id": "vault"}]
+        item_id = path.removeprefix("/vaults/vault/items").strip("/")
+        if method == "GET":
+            return copy.deepcopy(
+                self.items[item_id] if item_id else list(self.items.values())
+            )
+        self.writes.append((method, copy.deepcopy(body) if body else item_id))
+        if method == "DELETE":
+            return self.items.pop(item_id) and None
+        if method == "POST":
+            if self.on_post:
+                self.on_post(self.items)
+            item_id = "created"
+        # Connect returns notes ahead of sectioned fields, lists sections by label
+        # and omits empty values.
+        stored = copy.deepcopy(body) | {"id": item_id}
+        stored.get("sections", []).sort(key=lambda section: section["label"])
+        stored["fields"].sort(
+            key=lambda field: (bool(field.get("section")), field["id"] != "notesPlain")
+        )
+        for field in stored["fields"]:
+            if field.get("value") == "":
+                del field["value"]
+        self.items[item_id] = stored
+        return copy.deepcopy(stored)
+
+
 class ReconcilerTests(unittest.TestCase):
+    def test_sections_and_fields_sort_once(self):
+        def field(label, section=None):
+            entry = {"id": label, "label": label, "value": "keep"}
+            return entry | ({"section": {"id": section}} if section else {})
+
+        sections = [
+            {"id": "z", "label": "Weather"},
+            {"id": "v", "label": "Virtual Keys"},
+            {"id": "h", "label": "Air Quality"},
+            {"id": "p", "label": "Providers"},
+            {"id": "a", "label": "Application"},
+        ]
+        connect = FakeConnect(
+            [
+                {
+                    "category": "LOGIN",
+                    "fields": [
+                        field("notesPlain"),
+                        field("password"),
+                        field("weather-b", "z"),
+                        field("weather-a", "z"),
+                        field("virtual-key-a", "v"),
+                        field("air-a", "h"),
+                        field("provider-b-api-key", "p"),
+                        field("provider-a-api-key", "p"),
+                        field("token", "a"),
+                        field("username"),
+                    ],
+                    "id": "item",
+                    "sections": sections,
+                    "tags": ["Kubelab"],
+                    "title": "App",
+                }
+            ]
+        )
+        desired = {"App": item_configuration(login=True)}
+        reconcile(desired, connect, ready=False)
+        [(method, updated)] = connect.writes
+        self.assertEqual(method, "PUT")
+        self.assertEqual(
+            [section["label"] for section in updated["sections"]],
+            ["Application", "Providers", "Virtual Keys", "Air Quality", "Weather"],
+        )
+        self.assertEqual(
+            [entry["label"] for entry in updated["fields"]],
+            [
+                "username",
+                "password",
+                "token",
+                "provider-a-api-key",
+                "provider-b-api-key",
+                "virtual-key-a",
+                "air-a",
+                "weather-a",
+                "weather-b",
+                "notesPlain",
+            ],
+        )
+        self.assertEqual({entry["value"] for entry in updated["fields"]}, {"keep"})
+        reconcile(desired, connect, ready=False)
+        self.assertEqual(len(connect.writes), 1)
+
+    def test_missing_pushed_items_are_created_without_their_pushed_fields(self):
+        for login, category in ((True, "LOGIN"), (False, "SERVER")):
+            with self.subTest(category=category):
+                desired = {
+                    "App": item_configuration(
+                        fields={"oidc-client-secret", "provider-api-key"},
+                        login=login,
+                        pushed={"oidc-client-secret"},
+                    )
+                }
+                connect = FakeConnect()
+                reconcile(desired, connect, ready=False)
+                [(method, created)] = connect.writes
+                self.assertEqual((method, created["category"]), ("POST", category))
+                self.assertEqual(
+                    [section["label"] for section in created["sections"]],
+                    ["Authentication", "Providers"],
+                )
+                # Consumers must keep waiting rather than read an empty secret.
+                self.assertEqual(
+                    [field["label"] for field in created["fields"]],
+                    ["provider-api-key"],
+                )
+                reconcile(desired, connect, ready=False)
+                self.assertEqual(len(connect.writes), 1)
+                # The PushSecret appends its field, which then joins its section.
+                connect.items["created"]["fields"].append(
+                    {
+                        "id": "x",
+                        "label": "oidc-client-secret",
+                        "type": "CONCEALED",
+                        "value": "pushed",
+                    }
+                )
+                reconcile(desired, connect, ready=False)
+                self.assertEqual(len(connect.writes), 2)
+                field = connect.items["created"]["fields"][0]
+                self.assertEqual(field["value"], "pushed")
+                self.assertEqual(field["section"]["label"], "Authentication")
+
+    def test_creation_never_leaves_a_duplicate_of_a_pushed_item(self):
+        pushed = {
+            "category": "SERVER",
+            "fields": [{"id": "x", "label": "oidc-client-secret", "value": "pushed"}],
+            "id": "pushed",
+            "title": "App",
+        }
+        connect = FakeConnect(on_post=lambda items: items.update(pushed=pushed))
+        desired = {
+            "App": item_configuration(
+                fields={"oidc-client-secret"},
+                login=True,
+                pushed={"oidc-client-secret"},
+            )
+        }
+        output = reconcile(desired, connect, ready=False)
+        self.assertEqual(list(connect.items), ["pushed"])
+        self.assertIn("App was created elsewhere", output)
+
+        # An item that appears after the initial listing is never duplicated.
+        connect = FakeConnect([pushed])
+        with patch.object(RECONCILER, "connect", connect):
+            self.assertFalse(RECONCILER.create_item("vault", {"title": "App"}))
+        self.assertEqual(connect.writes, [])
+
     def test_kustomization_readiness_tracks_git_and_oci_source_revisions(self):
         for kind, plural, revision in (
             ("GitRepository", "gitrepositories", "main@sha1:abc"),
@@ -250,27 +416,6 @@ class ReconcilerTests(unittest.TestCase):
             discover(routes=routes)["App"]["urls"],
             {"https://app.example.com", "https://app.example.net"},
         )
-
-    def test_explicit_route_category_and_conflicts(self):
-        route = {
-            "metadata": {
-                "name": "app",
-                "namespace": "app",
-                "annotations": {
-                    "onepassword.excloo.dev/item": "App",
-                    "onepassword.excloo.dev/category": "SERVER",
-                },
-            },
-            "spec": {"hostnames": ["app.example.net"]},
-        }
-        self.assertFalse(discover(routes=[route])["App"]["login"])
-        other = copy.deepcopy(route)
-        other["metadata"]["annotations"]["onepassword.excloo.dev/category"] = "LOGIN"
-        with self.assertRaisesRegex(RuntimeError, "conflicting route categories"):
-            discover(routes=[route, other])
-        route["metadata"]["annotations"]["onepassword.excloo.dev/category"] = "INVALID"
-        with self.assertRaisesRegex(RuntimeError, "unsupported category"):
-            discover(routes=[route])
 
     def test_absent_and_empty_sections_do_not_create_perpetual_drift(self):
         current = {"category": "LOGIN", "fields": [], "urls": []}
@@ -518,21 +663,20 @@ class ReconcilerTests(unittest.TestCase):
             "Application": item_configuration(login=True),
             "Healthy": item_configuration(),
         }
-        connect = Mock(side_effect=[[{"id": "vault"}], summaries, None])
+        connect = FakeConnect(summaries)
         with self.assertRaisesRegex(
             RuntimeError, "duplicate 1Password item title: Application"
         ):
             reconcile(desired, connect)
-        self.assertEqual(connect.call_count, 3)
-        self.assertEqual(connect.call_args.kwargs["method"], "POST")
-        self.assertEqual(connect.call_args.kwargs["body"]["title"], "Healthy")
+        [(method, created)] = connect.writes
+        self.assertEqual((method, created["title"]), ("POST", "Healthy"))
 
     def test_missing_items_are_created_with_empty_placeholders(self):
         desired = {"Application": item_configuration(fields={"external-token"})}
-        connect = Mock(side_effect=[[{"id": "vault"}], [], None])
+        connect = FakeConnect()
         reconcile(desired, connect, ready=False)
-        created = connect.call_args.kwargs["body"]
-        self.assertEqual(connect.call_args.kwargs["method"], "POST")
+        [(method, created)] = connect.writes
+        self.assertEqual(method, "POST")
         self.assertEqual(created["title"], "Application")
         self.assertEqual(created["tags"], ["Kubelab"])
         self.assertEqual(
@@ -742,6 +886,40 @@ class ReconcilerTests(unittest.TestCase):
         self.assertTrue(desired["Papra"]["login"])
         self.assertEqual(desired["Papra"]["urls"], {"https://papra.example.net"})
 
+    def test_composite_credentials_survive_without_their_push_secret(self):
+        current = {
+            "category": "SERVER",
+            "fields": [
+                {
+                    "id": "oidc-client-secret",
+                    "label": "oidc-client-secret",
+                    "type": "CONCEALED",
+                    "value": "existing",
+                }
+            ],
+            "id": "item",
+            "sections": [],
+            "tags": [],
+            "title": "App",
+            "urls": [],
+        }
+        desired = discover(
+            composites={
+                "pocketidclients": [
+                    {"spec": {"item": "App"}},
+                    {"spec": {"client": {"isPublic": True}}},
+                ],
+            }
+        )
+        self.assertEqual(set(desired), {"App"})
+        result = RECONCILER.normalise_item(
+            current, "App", desired["App"], "vault", allow_removal=True
+        )
+        self.assertEqual(
+            {field["label"]: field["value"] for field in result["fields"]},
+            {"oidc-client-secret": "existing"},
+        )
+
     def test_explicit_route_item_requires_a_url(self):
         route = {
             "metadata": {
@@ -816,12 +994,12 @@ class ReconcilerTests(unittest.TestCase):
         self.assertEqual(
             [field["label"] for field in result["fields"]],
             [
+                "username",
                 "password",
-                "token",
                 "api-key",
+                "token",
                 "database-password",
                 "database-username",
-                "username",
             ],
         )
         repeated = RECONCILER.normalise_item(

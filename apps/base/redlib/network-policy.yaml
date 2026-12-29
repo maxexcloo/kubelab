@@ -24,6 +24,16 @@ spec:
               app.kubernetes.io/name: studio
       ports:
         - port: 8080
+    # Today reads its subreddits and Reddit threads through it.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: today
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: today
+      ports:
+        - port: 8080
   podSelector:
     matchLabels:
       app.kubernetes.io/name: redlib

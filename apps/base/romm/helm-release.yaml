@@ -170,6 +170,7 @@ spec:
           gethomepage.dev/href: https://games.${public_domain}
           gethomepage.dev/icon: sh-romm
           gethomepage.dev/name: &title RoMM
+          gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_ROMM_API_KEY}}" }}'
           gethomepage.dev/widget.type: romm
           gethomepage.dev/widget.url: https://romm.${cluster_name}.excloo.dev
           monitoring.excloo.dev/enabled: "true"

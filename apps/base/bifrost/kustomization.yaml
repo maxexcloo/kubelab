@@ -5,7 +5,6 @@ resources:
   - external-secrets.yaml
   - helm-release.yaml
   - namespace.yaml
-  - network-policy.yaml
   - pocket-id.yaml
   - private-dns.yaml
   - route.yaml
@@ -21,5 +20,3 @@ configMapGenerator:
       - router.py
 configurations:
   - name-reference.yaml
-components:
-  - ../../components/default-deny

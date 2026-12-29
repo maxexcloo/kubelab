@@ -6,7 +6,7 @@ spec:
   client:
     callbackURLs:
       - https://studio.${public_domain}/api/auth/callback
-    icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.svg
+    icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.png
     id: studio
     launchURL: https://studio.${public_domain}
     name: Studio

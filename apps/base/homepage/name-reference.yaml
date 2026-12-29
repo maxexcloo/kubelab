@@ -7,7 +7,4 @@ nameReference:
         path: spec/values/persistence/background/name
       - group: helm.toolkit.fluxcd.io
         kind: HelmRelease
-        path: spec/values/persistence/endpoint-scripts/name
-      - group: helm.toolkit.fluxcd.io
-        kind: HelmRelease
-        path: spec/values/persistence/endpoint-source/name
+        path: spec/values/persistence/configuration/name

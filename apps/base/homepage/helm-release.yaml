@@ -51,113 +51,15 @@ spec:
             env:
               HOMEPAGE_ALLOWED_HOSTS: home.${public_domain},homepage.${cluster_name}.excloo.dev
               HOMEPAGE_FILE_TAILSCALE_API_TOKEN: /tailscale/token
+              # The configuration directory is read-only.
+              LOG_TARGETS: stdout
             envFrom:
               - secretRef:
                   name: homepage
-        initContainers:
-          endpoints:
-            dependsOn: tailscale
-            restartPolicy: Always
-            command:
-              - python
-              - /scripts/render_dashboard.py
-              - --watch
-              - /source
-              - /output
-              - /publish
-            env:
-              HOMELAB_DIRECTORY: /homelab
-              HOMELAB_INFRASTRUCTURE_FILE: /infrastructure/inventory.json
-              HOMEPAGE_CLUSTER: ${cluster_name}
-              HOMEPAGE_REVALIDATE_URL: http://127.0.0.1:3000/api/revalidate
-            image:
-              repository: docker.io/library/python
-              tag: 3.15.3-alpine3.24
-            probes:
-              startup:
-                custom: true
-                enabled: true
-                spec:
-                  failureThreshold: 60
-                  periodSeconds: 5
-                  exec:
-                    command:
-                      - /bin/sh
-                      - -c
-                      - test -s /output/settings.yaml
-            resources:
-              limits:
-                memory: 256Mi
-              requests:
-                cpu: 5m
-                memory: 16Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
-          # Joins the tailnet as tag:cluster-monitoring so only this pod reaches the targets
-          # Gatus monitors and the cluster API server; kernel mode because Homepage's HTTP agents ignore proxies.
-          tailscale:
-            restartPolicy: Always
-            env:
-              HOME: /tmp
-              TS_AUTH_ONCE: "true"
-              # Keeps Tailscale's packets (MTU plus 80) within the pod interface's 1280.
-              # Larger ones draw fragmentation-needed replies that lower peers' path MTU
-              # to the node's public address and stall the node's own Tailscale link.
-              TS_DEBUG_MTU: "1200"
-              # Peers that pick the pod address reach it through Cilium's tunnel, which
-              # fragments and drops full-size Tailscale packets.
-              TS_DEBUG_OMIT_LOCAL_ADDRS: "true"
-              TS_EXTRA_ARGS: --advertise-tags=tag:cluster-monitoring --netfilter-mode=off
-              TS_HOSTNAME: homepage-${cluster_name}
-              TS_KUBE_SECRET: ""
-              # Keeps the device's Tailnet Lock signature across pod replacements.
-              TS_STATE_DIR: /var/lib/tailscale
-              TS_USERSPACE: "false"
-            envFrom:
               - secretRef:
-                  name: homepage-tailscale
-            image:
-              repository: docker.io/tailscale/tailscale
-              tag: v1.106.6
-            probes:
-              startup:
-                custom: true
-                enabled: true
-                spec:
-                  failureThreshold: 60
-                  periodSeconds: 2
-                  timeoutSeconds: 5
-                  exec:
-                    command:
-                      - tailscale
-                      - --socket=/tmp/tailscaled.sock
-                      - status
-                      - --peers=false
-            resources:
-              limits:
-                memory: 128Mi
-              requests:
-                cpu: 5m
-                memory: 32Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              runAsNonRoot: false
-              runAsUser: 0
-              capabilities:
-                add:
-                  - MKNOD
-                  - NET_ADMIN
-                drop:
-                  - ALL
-        serviceAccount:
-          identifier: homepage
+                  name: homepage-infrastructure
     defaultPodOptions:
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       # The inherited OCI search suffix returns SERVFAIL for external names.
       dnsConfig:
         options:
@@ -189,62 +91,14 @@ spec:
           homepage:
             homepage:
               - path: /app/.next/cache
-      config-directory:
-        type: emptyDir
-        advancedMounts:
-          homepage:
-            endpoints:
-              - path: /output
-            homepage:
-              - path: /app/config
-      endpoint-scripts:
-        name: homepage-endpoints
-        type: configMap
-        advancedMounts:
-          homepage:
-            endpoints:
-              - path: /scripts
-                readOnly: true
-      endpoint-source:
+      configuration:
         name: homepage
         type: configMap
         advancedMounts:
           homepage:
-            endpoints:
-              - path: /source
-                readOnly: true
-      infrastructure:
-        name: homepage-infrastructure
-        type: secret
-        advancedMounts:
-          homepage:
-            endpoints:
-              - path: /infrastructure
-                readOnly: true
-      inventory:
-        name: homepage-inventory
-        type: configMap
-        advancedMounts:
-          homepage:
-            endpoints:
-              - path: /homelab
-                readOnly: true
-      published-routes:
-        type: emptyDir
-        advancedMounts:
-          homepage:
-            endpoints:
-              - path: /publish
             homepage:
-              - path: /app/public/dashboard
+              - path: /app/config
                 readOnly: true
-      tailscale-state:
-        existingClaim: tailscale-state
-        type: persistentVolumeClaim
-        advancedMounts:
-          homepage:
-            tailscale:
-              - path: /var/lib/tailscale
       tailscale-token:
         name: homepage-tailscale-token
         type: secret
@@ -267,7 +121,6 @@ spec:
           gethomepage.dev/icon: sh-homepage
           gethomepage.dev/name: &title Homepage
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - home.${public_domain}
@@ -284,7 +137,3 @@ spec:
           http:
             port: 3000
             protocol: HTTP
-    serviceAccount:
-      homepage:
-        automountServiceAccountToken: true
-        forceRename: homepage

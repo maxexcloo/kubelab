@@ -3,7 +3,7 @@
 ## Scope & Ownership
 
 - `kubelab` owns in-cluster workloads, routes and app-scoped integrations;
-  `homelab` owns cluster substrate and inventory.
+  `homelab` owns cluster substrate, inventory, B2 buckets and WAF rules.
 - Prefer upstream Helm charts, then `bjw-s/app-template`, then direct manifests.
 - Upgrade Flux manually with `flux install --export`.
 - Merge Renovate `kubectl` minor updates only once `homelab` runs that version.
@@ -47,13 +47,6 @@
   substitution on all ConfigMaps so mounted scripts and assets stay intact.
 - Cross-cluster and cluster `${variables}` live in `platform/settings` and
   `clusters/<cluster>/settings`; Flux substitution is strict.
-
-## Sorting Exceptions
-
-- Use conventional Kubernetes field and resource ordering, without blank
-  separator lines in project-owned manifests.
-- In Homepage service dashboards, list widgets before peer cards and alphabetise
-  within each group. Prefer stock coloured icons (light variants for dark art).
 
 ## Verification & Delivery
 

@@ -3,11 +3,16 @@ import json
 import os
 import secrets
 import ssl
+import time
 import urllib.error
 import urllib.request
 from collections import Counter
 
 ANNOTATION_PREFIX = "onepassword.excloo.dev/"
+# Credentials whose PushSecret is absent while OpenTofu can't read an adopted one back.
+COMPOSITE_CREDENTIALS = {
+    "pocketidclients": "oidc-client-secret",
+}
 KUBERNETES_HOST = "https://kubernetes.default.svc"
 KUBERNETES_SERVICE_ACCOUNT = "/var/run/secrets/kubernetes.io/serviceaccount"
 SECRET_WORDS = {"key", "password", "secret", "token"}
@@ -168,7 +173,6 @@ def is_dry_run():
 
 def discover_items():
     desired = {}
-    categories = {}
     routes = kubernetes_list("/apis/gateway.networking.k8s.io/v1/httproutes")
     namespace_items = {}
     for route in routes:
@@ -221,6 +225,16 @@ def discover_items():
         if owner_title:
             for key, value in item_configuration(resource).items():
                 desired[owner_title][key].update(value)
+    for plural, field in COMPOSITE_CREDENTIALS.items():
+        for resource in kubernetes_list(
+            f"/apis/automation.excloo.dev/v1alpha1/{plural}"
+        ):
+            # Public clients have no item because they have no secret.
+            title = resource["spec"].get("item")
+            if title:
+                item = desired.setdefault(title, new_item())
+                item["fields"].add(field)
+                item["pushed"].add(field)
     # Split public and private routes of one app share their item's URLs.
     app_hostnames = {}
     for route in routes:
@@ -231,8 +245,7 @@ def discover_items():
     # References are item titles in the cluster vault.
     for route in routes:
         namespace = route["metadata"]["namespace"]
-        route_annotations = annotations(route)
-        title = route_annotations.get(f"{ANNOTATION_PREFIX}item")
+        title = annotations(route).get(f"{ANNOTATION_PREFIX}item")
         if not title:
             continue
         hostnames = set(route.get("spec", {}).get("hostnames", []))
@@ -245,17 +258,7 @@ def discover_items():
                 f"1Password route {namespace}/{route['metadata']['name']} has no URL"
             )
         item = desired.setdefault(title, new_item())
-        category = route_annotations.get(f"{ANNOTATION_PREFIX}category", "LOGIN")
-        if category not in {"LOGIN", "SERVER"}:
-            raise RuntimeError(
-                f"1Password route {namespace}/{route['metadata']['name']} has unsupported category {category}"
-            )
-        if title in categories and categories[title] != category:
-            raise RuntimeError(
-                f"1Password item {title} has conflicting route categories"
-            )
-        categories[title] = category
-        item["login"] = category == "LOGIN"
+        item["login"] = True
         item["urls"].update(urls)
     return desired
 
@@ -306,6 +309,16 @@ def reconcile_urls(item, desired, *, allow_removal):
     item["urls"] = reconciled
 
 
+def ensure_section(item, label):
+    name = SECTIONS.get(label.split("-")[0], "Application")
+    sections = item["sections"] = item.get("sections") or []
+    section = next((entry for entry in sections if entry.get("label") == name), None)
+    if section is None:
+        section = {"id": name.lower().replace(" ", "-"), "label": name}
+        sections.append(section)
+    return section
+
+
 def place_fields(item):
     for field in item["fields"]:
         label = field_label(field)
@@ -316,15 +329,33 @@ def place_fields(item):
             or label in {"password", "username"}
         ):
             continue
-        name = SECTIONS.get(label.split("-")[0], "Application")
-        sections = item["sections"] = item.get("sections") or []
-        section = next(
-            (entry for entry in sections if entry.get("label") == name), None
+        field["section"] = dict(ensure_section(item, label))
+
+
+def section_order(section):
+    label = section.get("label") or section.get("id") or ""
+    managed = label in {"Application", *SECTIONS.values()}
+    return (not managed, label.casefold(), section.get("id") or "")
+
+
+def sort_item(item):
+    sections = item.get("sections") or []
+    sections.sort(key=section_order)
+    positions = {section.get("id"): index for index, section in enumerate(sections)}
+    sign_in = ["username", "password"]
+
+    def field_order(field):
+        label = field_label(field) or ""
+        section = field.get("section")
+        return (
+            field.get("id") == "notesPlain",
+            sign_in.index(label) if label in sign_in else len(sign_in),
+            positions.get(section.get("id"), len(positions)) if section else -1,
+            label.casefold(),
+            field.get("id") or "",
         )
-        if section is None:
-            section = {"id": name.lower().replace(" ", "-"), "label": name}
-            sections.append(section)
-        field["section"] = dict(section)
+
+    item["fields"].sort(key=field_order)
 
 
 def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
@@ -366,6 +397,9 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
     by_label = {field_label(field): field for field in fields}
     for label in sorted(required_fields):
         field = by_label.get(label)
+        if field is None and label in desired["pushed"]:
+            # An empty placeholder would reach consumers before the PushSecret's value.
+            continue
         if label in desired["constants"]:
             replacement = {"value": desired["constants"][label]}
         elif field and (field.get("value") or field.get("generate")):
@@ -399,13 +433,45 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
             else:
                 field.pop("purpose", None)
     place_fields(current)
+    sort_item(current)
     return current
+
+
+def create_item(vault_id, item):
+    path = f"/vaults/{vault_id}/items"
+
+    def matching_ids():
+        return {
+            summary["id"]
+            for summary in connect(path)
+            if summary["title"] == item["title"]
+        }
+
+    if matching_ids():
+        return False
+    created = connect(path, body=item, method="POST")["id"]
+    # Connect lists new items after a delay, in which a PushSecret can create the
+    # same title. Duplicates break every reference, so keep the PushSecret's item.
+    for _ in range(10):
+        ids = matching_ids()
+        if created in ids:
+            break
+        time.sleep(1)
+    if ids - {created}:
+        connect(f"{path}/{created}", method="DELETE")
+        return False
+    return True
 
 
 def comparable(item):
     ignored = {"createdAt", "lastEditedBy", "updatedAt", "version"}
     result = {key: value for key, value in item.items() if key not in ignored}
-    result["sections"] = result.get("sections") or []
+    # Connect always returns notes ahead of sectioned fields, whatever was written.
+    result["fields"] = sorted(
+        result.get("fields") or [], key=lambda field: field.get("id") == "notesPlain"
+    )
+    # Connect lists sections alphabetically; the order of their fields shows the real one.
+    result["sections"] = sorted(result.get("sections") or [], key=section_order)
     result["urls"] = result.get("urls") or []
     return result
 
@@ -443,14 +509,15 @@ def main():
         if title in duplicate_titles:
             continue
         if title not in ids:
-            # PushSecrets create their own items; creating one here too would race
-            # them into duplicate titles.
-            if configuration["pushed"]:
-                continue
-            # A missing item starts empty, so every referenced field gets a placeholder.
+            # PushSecrets create SERVER items, so provide the right category and
+            # sections first and leave them only their own fields to add.
             wanted = normalise_item({"title": title}, title, configuration, vault_id)
-            if not dry_run:
-                connect(f"/vaults/{vault_id}/items", body=wanted, method="POST")
+            for label in configuration["pushed"] - {"password", "username"}:
+                ensure_section(wanted, label)
+            sort_item(wanted)
+            if not dry_run and not create_item(vault_id, wanted):
+                print(f"{title} was created elsewhere; left for the next run")
+                continue
             changed += 1
             print(f"{title} {prefix}created")
             continue

@@ -25,8 +25,8 @@ spec:
               # Chained decode attention for Flash-Next at two ranks; output is byte-identical.
               R4D_ATTN_GQ_CHAIN: "1"
             image: &image
-              repository: ghcr.io/maxexcloo/radiance-mx
-              tag: 2.13.0-mx.6
+              repository: docker.io/stilldeadcode/radiance
+              tag: 2.14.0
             # Readiness only: /health answers once the listener is open, and models load on
             # request.
             probes:
@@ -122,7 +122,7 @@ spec:
                     name: radiance
             image:
               repository: ghcr.io/maxexcloo/studio-agent
-              tag: 2026.12.26.7598
+              tag: 2026.12.28.8282
             probes:
               liveness: &agentHealth
                 enabled: true
@@ -241,6 +241,14 @@ spec:
           main:
             main:
               - path: /state
+      # Streaming tiled restoration (FlashVSR+) writes 3 bytes per upscaled pixel under TMPDIR.
+      temporary:
+        type: emptyDir
+        sizeLimit: 16Gi
+        advancedMounts:
+          main:
+            main:
+              - path: /tmp
     route:
       private:
         annotations:
@@ -251,7 +259,6 @@ spec:
           gethomepage.dev/icon: https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg
           gethomepage.dev/name: &title Radiance
           monitoring.excloo.dev/path: /ping
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - radiance.${cluster_name}.excloo.dev

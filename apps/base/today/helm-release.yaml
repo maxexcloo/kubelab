@@ -1,0 +1,81 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            env:
+              DATA_DIR: /data
+              KARAKEEP_URL: http://karakeep.karakeep.svc.cluster.local:3000
+              MINIFLUX_URL: http://miniflux.miniflux.svc.cluster.local:8080
+              OPENAI_BASE_URL: http://bifrost.bifrost.svc.cluster.local:8080/openai/v1
+              OPENAI_MODEL: cloud/auto
+              PUBLIC_URL: https://today.${public_domain}
+              REDLIB_PUBLIC_URL: https://reddit.${public_domain}
+              REDLIB_URL: http://redlib.redlib.svc.cluster.local:8080
+              TZ: ${time_zone}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/maxexcloo/today
+              tag: 2026.12.29-140
+            resources:
+              limits:
+                memory: 256Mi
+              requests:
+                cpu: 10m
+                memory: 64Mi
+    persistence:
+      data:
+        existingClaim: data
+        type: persistentVolumeClaim
+        advancedMounts:
+          main:
+            main:
+              - path: /data
+    route:
+      private:
+        hostnames:
+          - today.${public_domain}
+          - today.${cluster_name}.excloo.dev
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+      public:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
+          gethomepage.dev/description: Daily Reading
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Applications
+          gethomepage.dev/href: https://today.${public_domain}
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg
+          gethomepage.dev/name: &title Today
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/path: /health
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - today.${public_domain}
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
+        parentRefs:
+          - name: public-tunnel
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+    service:
+      main:
+        ports:
+          http:
+            port: 8080

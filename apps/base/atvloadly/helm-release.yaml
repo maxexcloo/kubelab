@@ -18,7 +18,7 @@ spec:
               TZ: ${time_zone}
             image:
               repository: ghcr.io/maxexcloo/atvloadly
-              tag: v0.9.5-497
+              tag: v0.9.6-506
             # The kubelet shares the host network, so it probes loopback directly.
             probes:
               liveness: &health
@@ -36,7 +36,7 @@ spec:
                 spec: { <<: *health-spec, failureThreshold: 300, periodSeconds: 1 }
             resources:
               limits:
-                memory: 512Mi
+                memory: 2Gi
               requests:
                 cpu: 20m
                 memory: 128Mi
@@ -80,7 +80,6 @@ spec:
           gethomepage.dev/name: &title ATVLoadly
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /ping
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - atvloadly.${cluster_name}.excloo.dev

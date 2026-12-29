@@ -1,0 +1,108 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    configMaps:
+      config:
+        data:
+          talk.yaml: "{{ toYaml .Values.talk }}"
+    controllers:
+      main:
+        # Each conversation belongs to one connection, so old and new pods can overlap.
+        strategy: RollingUpdate
+        containers:
+          main:
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/maxexcloo/talk
+              tag: 2026.12.29-45
+            # Leave the Service before Talk stops accepting connections.
+            lifecycle:
+              preStop:
+                sleep:
+                  seconds: 5
+            probes:
+              liveness: &ping
+                path: /api/ping
+              readiness: *ping
+              startup: *ping
+            resources:
+              limits:
+                memory: 256Mi
+              requests:
+                cpu: 10m
+                memory: 32Mi
+        rollingUpdate:
+          maxSurge: 1
+          maxUnavailable: 0
+    defaultPodOptions:
+      # On SIGTERM Talk answers each phrase under way, within 90 seconds.
+      terminationGracePeriodSeconds: 100
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+    persistence:
+      configuration:
+        identifier: config
+        type: configMap
+        globalMounts:
+          - path: /etc/talk
+            readOnly: true
+    route:
+      # No private route: it would skip Cloudflare Access, Talk's only sign-in.
+      public:
+        forceRename: "{{ .Release.Name }}"
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
+          gethomepage.dev/description: Live Conversation Translator
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Artificial Intelligence
+          gethomepage.dev/href: https://talk.${public_domain}
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/talk/main/frontend/public/icon.svg
+          gethomepage.dev/name: &title Talk
+          monitoring.excloo.dev/enabled: "true"
+          monitoring.excloo.dev/path: /api/ping
+          onepassword.excloo.dev/item: *title
+        hostnames:
+          - talk.${public_domain}
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+          gateway.excloo.dev/public-access: "true"
+        parentRefs:
+          - name: public-tunnel
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: main
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Permissions-Policy
+                      value: microphone=(self)
+                    - name: Strict-Transport-Security
+                      value: max-age=31536000
+    service:
+      main:
+        ports:
+          http:
+            port: 8788
+    # Talk's settings (config/talk.yaml in maxexcloo/talk).
+    talk:
+      # How many phones may talk at once.
+      max-sessions: 4
+      radiance:
+        api-key-env: RADIANCE_API_KEY
+        recognition-model: qwen3-asr-1.7b
+        speech-model: ming3-tts
+        translation-model: qwen4-35b-a3b-1card
+        url: http://radiance.radiance.svc.cluster.local:8000
+      server:
+        host: 0.0.0.0
+        port: 8788
+      session-idle: 5m

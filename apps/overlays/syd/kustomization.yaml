@@ -10,7 +10,6 @@ resources:
   - ../../base/bifrost
   - ../../base/bookorbit
   - ../../base/cliproxyapi
-  - ../../base/home-assistant
   - ../../base/home-dashboard
   - ../../base/homepage
   - ../../base/immich
@@ -27,10 +26,13 @@ resources:
   - ../../base/reactive-resume
   - ../../base/redlib
   - ../../base/romm
+  - ../../base/sidestore-vpn
   - ../../base/signtools
   - ../../base/songmirror
   - ../../base/studio
   - ../../base/sure
+  - ../../base/talk
+  - ../../base/today
   - ../../base/trcc
   - ../../base/unifi-network-mcp
   - ../../sources/bifrost.yaml

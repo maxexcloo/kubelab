@@ -4,14 +4,12 @@ namespace: karakeep
 resources:
   - external-secrets.yaml
   - namespace.yaml
-  - network-policy.yaml
   - pocket-id.yaml
   - private-dns.yaml
   - storage.yaml
   - vm-service-scrape.yaml
 components:
   - ../../components/application
-  - ../../components/default-deny
 patches:
   - path: helm-release.yaml
     target:

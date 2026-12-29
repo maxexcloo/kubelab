@@ -56,7 +56,7 @@ spec:
             image:
               repository: ghcr.io/maxexcloo/microbenchmark
               # Upstream publishes no version tags; Renovate follows latest by digest.
-              tag: latest@sha256:6e4d58c7b83d585e8d04c2fc7cbe1bf5dbd0045e727bd0a3705c3104f1691b25
+              tag: latest@sha256:0ecb1bda94683c310ff08090f0452ce06145100d6601d6c75fd1e5e515e58898
             probes:
               liveness: &microbenchmarkHealth
                 enabled: true
@@ -159,7 +159,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/studio
-              tag: 2026.12.26.7625
+              tag: 2026.12.29.8527
             probes:
               liveness: &ping
                 path: /api/ping
@@ -258,10 +258,10 @@ spec:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Artificial Intelligence
           gethomepage.dev/href: https://studio.${public_domain}
-          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.svg
+          gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.png
           gethomepage.dev/name: &title Studio
           monitoring.excloo.dev/enabled: "true"
-          monitoring.excloo.dev/path: /api/ping
+          monitoring.excloo.dev/path: /api/ready
           onepassword.excloo.dev/item: *title
         hostnames:
           - studio.${public_domain}

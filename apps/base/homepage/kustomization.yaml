@@ -7,29 +7,26 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - private-dns.yaml
-  - rbac.yaml
-  - reconciliation.yaml
-  - storage.yaml
 components:
   - ../../../platform/components/app-template
   - ../../components/default-deny
 configMapGenerator:
   - name: homepage
     files:
+      - bookmarks.yaml
       - custom.css
       - custom.js
       - docker.yaml
       - kubernetes.yaml
-      - settings.json
-      - widgets.json
+      - proxmox.yaml
+      - generated/services.yaml
+      - generated/settings.yaml
+      - generated/widgets.yaml
   - name: homepage-background
     files:
       - background.jpg
     options:
       labels:
         app.kubernetes.io/name: homepage
-  - name: homepage-endpoints
-    files:
-      - render_dashboard.py
 configurations:
   - name-reference.yaml

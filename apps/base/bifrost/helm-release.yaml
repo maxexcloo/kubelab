@@ -445,7 +445,7 @@ spec:
             fallbacks:
               - model: deepseek-v4.1-flash-abliterated-fast
                 provider: refuseless
-              - model: abliterated-model-large-flash
+              - model: abliterated-model-large-flash-v2
                 provider: abliteration
             priority: 3
             scope: global
@@ -670,6 +670,9 @@ spec:
               - &mcp-tavily
                 mcp_client_name: tavily
                 tools_to_execute: ["*"]
+              - &mcp-today
+                mcp_client_name: today
+                tools_to_execute: ["*"]
               - &mcp-unifi-network
                 mcp_client_name: unifi_network
                 tools_to_execute: ["*"]
@@ -796,7 +799,7 @@ spec:
             # Agents pick cloud/ and local/ models. The rest are what the cloud rules route to.
             provider_configs: &agent-providers
               - provider: abliteration
-                allowed_models: [abliterated-model-large-flash, abliterated-model-large-v2]
+                allowed_models: [abliterated-model-large-flash-v2, abliterated-model-large-v2]
                 key_ids: ["*"]
               - provider: allmodels
                 allowed_models:
@@ -881,10 +884,10 @@ spec:
               - *mcp-karakeep
               - *mcp-kuroshiro
               - *mcp-reactive-resume
-              - &mcp-sure
-                mcp_client_name: sure
+              - mcp_client_name: sure
                 tools_to_execute: ["*"]
               - *mcp-tavily
+              - *mcp-today
               - *mcp-unifi-network
           - id: papra
             name: Papra
@@ -929,6 +932,10 @@ spec:
           - id: sure
             name: Sure
             value: env.VIRTUAL_KEY_SURE
+            provider_configs: *cloud-auto
+          - id: today
+            name: Today
+            value: env.VIRTUAL_KEY_TODAY
             provider_configs: *cloud-auto
       # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
       # only this pod through their network policies, except Home Assistant, which
@@ -1030,6 +1037,14 @@ spec:
             endpointSlug: tavily
             headers:
               Authorization: env.TAVILY_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: today
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://today.today.svc.cluster.local:8080/mcp
+            connectionType: http
+            endpointSlug: today
             toolsToExecute: ["*"]
           - name: unifi_network
             isCodeModeClient: true

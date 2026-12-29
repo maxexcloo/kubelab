@@ -1,0 +1,183 @@
+# Homepage's presentation of Homelab's machines, services and providers. Their
+# names, URLs and monitoring flags come from Homelab's inventory.json at this
+# revision; `mise run render:homepage --update` moves it to Homelab's main.
+homelab_revision: 394ea6e133bade759548cfe5f0d273958fdebffe
+# Tunnels in the Infrastructure Inventory item, named after a machine or cluster.
+cloudflare_tunnels:
+  - luna
+  - syd
+# Node labels and taints place each app's cards on the nodes its release can use.
+clusters:
+  syd:
+    nodes:
+      neptune:
+        labels:
+          kubernetes.io/hostname: neptune
+          node.excloo.dev/network: external
+      saturn:
+        labels:
+          kubernetes.io/hostname: saturn
+          node.excloo.dev/network: internal
+      venus:
+        labels:
+          kubernetes.io/hostname: venus
+          node.excloo.dev/dedicated: gpu
+          node.excloo.dev/network: internal
+        taints:
+          - node.excloo.dev/dedicated
+providers:
+  1password:
+    description: Passwords & Secrets
+    icon: si-1password-#ffffff
+  backblaze:
+    description: Object Storage
+    icon: si-backblaze-#ffffff
+  cloudflare:
+    description: DNS & Zero Trust
+    icon: si-cloudflare-#ffffff
+    widget:
+      key: "{{HOMEPAGE_VAR_CLOUDFLARE_API_TOKEN}}"
+      type: cloudflared
+  control_d:
+    description: DNS Filtering
+    icon: sh-control-d
+  fly:
+    description: App Platform
+    icon: si-flydotio-#ffffff
+  gatus:
+    description: Health Monitoring & Status Page • fly
+    group: Operations
+    icon: sh-gatus
+    widget:
+      type: gatus
+  github:
+    description: Source Control
+    icon: si-github-#ffffff
+  oracle_cloud:
+    description: Cloud VMs
+    icon: sh-oracle-light
+  resend:
+    description: Email API
+    icon: si-resend-#ffffff
+  tailscale:
+    description: VPN
+    icon: tailscale-light
+    widget:
+      key: "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}"
+      type: tailscale
+  unifi:
+    description: Network
+    icon: sh-ubiquiti-unifi-light
+services:
+  dashboard-tablet/management:
+    description: Dashboard Kiosk
+    group: Smart Home
+    icon: mdi-tablet-dashboard
+  glkvm/management:
+    description: Remote Console & Power Control
+    group: Infrastructure
+    icon: sh-gl-inet
+  living-room-air-conditioner/management:
+    description: Air Conditioner Controller
+    group: Smart Home
+    icon: mdi-air-conditioner
+  luna/esphome:
+    description: ESP Device Builder
+    group: Smart Home
+    icon: sh-esphome
+  luna/espresense-companion:
+    description: Room Presence
+    group: Smart Home
+    icon: https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png
+  luna/management:
+    description: Smart Home & Automations
+    group: Smart Home
+    icon: sh-home-assistant
+    widget:
+      key: "{{HOMEPAGE_VAR_HOME_ASSISTANT_ACCESS_TOKEN}}"
+      type: homeassistant
+  luna/matter-hub:
+    description: Matter Bridge
+    group: Smart Home
+    icon: sh-home-assistant-matter-hub
+  luna/matter-server:
+    description: Matter Device Management
+    group: Smart Home
+    icon: sh-matter-light
+  luna/roborock:
+    description: Local Vacuum Server
+    group: Smart Home
+    icon: mdi-robot-vacuum
+  luna/scrypted:
+    description: Camera Integration
+    group: Smart Home
+    icon: sh-scrypted
+  luna/ssh:
+    description: SSH & Web Terminal
+    group: Smart Home
+    icon: https://raw.githubusercontent.com/hassio-addons/addon-ssh/main/ssh/icon.png
+  luna/syncthing:
+    description: File Synchronisation
+    group: Infrastructure
+    icon: sh-syncthing
+  luna/vscode:
+    description: Browser IDE
+    group: Smart Home
+    icon: sh-visual-studio-code
+  luna/zigbee2mqtt:
+    description: Zigbee Coordinator
+    group: Smart Home
+    icon: sh-zigbee2mqtt
+  mars/punktfunk:
+    description: Game Streaming Console
+    group: Infrastructure
+    icon: mdi-gamepad-variant
+  mars/syncthing:
+    description: File Synchronisation
+    group: Infrastructure
+    icon: sh-syncthing
+  mercury/agent-browser:
+    description: Browser Automation
+    group: Infrastructure
+    icon: https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico
+  mercury/syncthing:
+    description: File Synchronisation
+    group: Infrastructure
+    icon: sh-syncthing
+  nanokvm/management:
+    description: Remote Console & Power Control
+    group: Infrastructure
+    icon: sh-sipeed
+  network-ups/management:
+    description: UPS Network Monitor
+    group: Infrastructure
+    icon: mdi-power-plug-battery
+  saturn/management:
+    description: Storage Appliance
+    group: Infrastructure
+    icon: sh-truenas-scale
+    widget:
+      enablePools: true
+      key: "{{HOMEPAGE_VAR_TRUENAS_API_KEY}}"
+      type: truenas
+      version: 2
+  saturn/netboot:
+    description: Network Boot Server
+    group: Infrastructure
+    icon: mdi-server-network-#ffffff
+  slzb-06m/management:
+    description: Zigbee Ethernet Adapter
+    group: Smart Home
+    icon: sh-smlight
+  sol/management:
+    description: Network Controller
+    group: Infrastructure
+    icon: sh-ubiquiti-unifi
+    widget:
+      password: "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}"
+      type: unifi
+      username: "{{HOMEPAGE_VAR_UNIFI_USERNAME}}"
+  spare-room-printer/management:
+    description: Printer & Scanner
+    group: Smart Home
+    icon: mdi-printer

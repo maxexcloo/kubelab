@@ -22,7 +22,7 @@ spec:
             image:
               repository: ghcr.io/ahnafnafee/songmirror
               # Upstream publishes no version tags; Renovate follows latest by digest.
-              tag: latest@sha256:967fee7d5b6a8fc7cfd1764b05f0cc9d862c8233700155fffb183c86aade896f
+              tag: latest@sha256:d65cc8eb95c4c8165b974b66c06ad46b5bb74659d52ab471c539103613a929e5
             probes:
               liveness: &health
                 port: 8080
@@ -74,7 +74,6 @@ spec:
           gethomepage.dev/name: &title SongMirror
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /ping
-          onepassword.excloo.dev/category: SERVER
           onepassword.excloo.dev/item: *title
         hostnames:
           - songmirror.${public_domain}
