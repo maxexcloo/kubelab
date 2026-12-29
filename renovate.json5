@@ -26,10 +26,7 @@
       matchPackageNames: [
         "ghcr.io/maxexcloo/atvloadly",
         "ghcr.io/maxexcloo/betterbench",
-        "ghcr.io/maxexcloo/home-dashboard",
         "ghcr.io/maxexcloo/qualitybench",
-        "ghcr.io/maxexcloo/talk",
-        "ghcr.io/maxexcloo/today",
         "ghcr.io/maxexcloo/trcc",
       ],
       // BetterBench has a fourth part; the ever-increasing build number orders it
@@ -68,6 +65,15 @@
       description: "Studio's Release workflow deploys its images through the studio-release pull request",
       enabled: false,
       matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-agent"],
+    },
+    {
+      description: "Home Dashboard, Talk and Today's workflows deploy their images directly through deploy-kubelab pull requests",
+      enabled: false,
+      matchPackageNames: [
+        "ghcr.io/maxexcloo/home-dashboard",
+        "ghcr.io/maxexcloo/talk",
+        "ghcr.io/maxexcloo/today",
+      ],
     },
     {
       automerge: false,
