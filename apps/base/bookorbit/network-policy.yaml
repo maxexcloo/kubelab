@@ -13,6 +13,15 @@ spec:
               app.kubernetes.io/name: traefik
       ports:
         - port: 3000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: today
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: today
+      ports:
+        - port: 3000
   podSelector:
     matchLabels:
       app.kubernetes.io/name: bookorbit
