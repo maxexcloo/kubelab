@@ -384,6 +384,21 @@ mcpServers:
         title: Personal API Key
     headers:
       x-bf-vk: "{{SURE_API_KEY}}"
+  today:
+    type: streamable-http
+    chatMenu: false
+    description: Read the daily briefing, reading queue, saved bookmarks and search in Today.
+    requiresOAuth: false
+    startup: false
+    title: Today
+    url: http://bifrost.bifrost.svc.cluster.local:8080/mcp/today
+    customUserVars:
+      TODAY_API_KEY:
+        description: Your personal Bifrost virtual key authorised for Today. Ordinary chat keys cannot access these tools.
+        sensitive: true
+        title: Personal API Key
+    headers:
+      x-bf-vk: "{{TODAY_API_KEY}}"
   unifi-network:
     type: streamable-http
     chatMenu: false

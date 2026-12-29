@@ -667,6 +667,9 @@ spec:
               - &mcp-tavily
                 mcp_client_name: tavily
                 tools_to_execute: ["*"]
+              - &mcp-today
+                mcp_client_name: today
+                tools_to_execute: ["*"]
               - &mcp-unifi-network
                 mcp_client_name: unifi_network
                 tools_to_execute: ["*"]
@@ -880,6 +883,7 @@ spec:
               - mcp_client_name: sure
                 tools_to_execute: ["*"]
               - *mcp-tavily
+              - *mcp-today
               - *mcp-unifi-network
           - id: papra
             name: Papra
@@ -1019,6 +1023,14 @@ spec:
             endpointSlug: tavily
             headers:
               Authorization: env.TAVILY_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: today
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://today.today.svc.cluster.local:8080/mcp
+            connectionType: http
+            endpointSlug: today
             toolsToExecute: ["*"]
           - name: unifi_network
             isCodeModeClient: true
