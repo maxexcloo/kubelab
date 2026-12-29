@@ -248,6 +248,14 @@
             }
           },
           {
+            "Tesserae": {
+              "description": "E-Paper Dashboards • syd/saturn",
+              "href": "https://tesserae.excloo.com",
+              "icon": "https://raw.githubusercontent.com/dmellok/tesserae/main/static/brand/icon.svg",
+              "weight": 0
+            }
+          },
+          {
             "Today": {
               "description": "Daily Reading • syd/saturn",
               "href": "https://today.excloo.com",
@@ -940,6 +948,14 @@
               "description": "Live Conversation Translator",
               "href": "https://talk.excloo.com",
               "icon": "https://raw.githubusercontent.com/maxexcloo/talk/main/frontend/public/icon.svg",
+              "weight": 0
+            }
+          },
+          {
+            "Tesserae": {
+              "description": "E-Paper Dashboards",
+              "href": "https://tesserae.excloo.com",
+              "icon": "https://raw.githubusercontent.com/dmellok/tesserae/main/static/brand/icon.svg",
               "weight": 0
             }
           },
@@ -1662,6 +1678,14 @@
               "description": "Live Conversation Translator",
               "href": "https://talk.excloo.com",
               "icon": "https://raw.githubusercontent.com/maxexcloo/talk/main/frontend/public/icon.svg",
+              "weight": 0
+            }
+          },
+          {
+            "Tesserae": {
+              "description": "E-Paper Dashboards",
+              "href": "https://tesserae.excloo.com",
+              "icon": "https://raw.githubusercontent.com/dmellok/tesserae/main/static/brand/icon.svg",
               "weight": 0
             }
           },
