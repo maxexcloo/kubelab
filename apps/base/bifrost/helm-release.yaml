@@ -445,7 +445,7 @@ spec:
             fallbacks:
               - model: deepseek-v4.1-flash-abliterated-fast
                 provider: refuseless
-              - model: abliterated-model-large-flash
+              - model: abliterated-model-large-flash-v2
                 provider: abliteration
             priority: 3
             scope: global
@@ -796,7 +796,7 @@ spec:
             # Agents pick cloud/ and local/ models. The rest are what the cloud rules route to.
             provider_configs: &agent-providers
               - provider: abliteration
-                allowed_models: [abliterated-model-large-flash, abliterated-model-large-v2]
+                allowed_models: [abliterated-model-large-flash-v2, abliterated-model-large-v2]
                 key_ids: ["*"]
               - provider: allmodels
                 allowed_models:
