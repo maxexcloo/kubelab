@@ -48,9 +48,9 @@ jobs:
       - if: steps.changes.outputs.tags_only != 'true'
         name: Run Checks
         run: mise run check
-      # Flylab runs its own checks, and later tag changes no longer retry a refresh that a failed check skipped.
+      # Homelab runs its own checks, and later tag changes no longer retry a refresh that a failed check skipped.
       - if: ${{ !cancelled() && github.event_name == 'push' && steps.changes.outcome == 'success' && steps.changes.outputs.tags_only != 'true' }}
         name: Refresh External Monitoring
         env:
-          GH_TOKEN: ${{ secrets.FLYLAB_DISPATCH_TOKEN }}
-        run: gh workflow run deploy.yaml --ref main --repo maxexcloo/flylab
+          GH_TOKEN: ${{ secrets.HOMELAB_DISPATCH_TOKEN }}
+        run: gh workflow run gatus.yaml --ref main --repo maxexcloo/homelab
