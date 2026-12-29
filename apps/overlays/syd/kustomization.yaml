@@ -32,6 +32,7 @@ resources:
   - ../../base/studio
   - ../../base/sure
   - ../../base/talk
+  - ../../base/tesserae
   - ../../base/today
   - ../../base/trcc
   - ../../base/unifi-network-mcp
