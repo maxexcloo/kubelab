@@ -23,6 +23,16 @@ spec:
               app.kubernetes.io/name: bifrost
       ports:
         - port: 8080
+    # Kuroshiro polls /api/briefing.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kuroshiro
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kuroshiro
+      ports:
+        - port: 8080
   podSelector:
     matchLabels:
       app.kubernetes.io/name: today
