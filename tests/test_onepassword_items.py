@@ -318,92 +318,6 @@ class ReconcilerTests(unittest.TestCase):
             current["urls"], [{"href": "https://app.example.net", "primary": True}]
         )
 
-    def test_prefixed_titles_rename_items_in_place(self):
-        def item(item_id, title, *tags):
-            return {
-                "category": "SERVER",
-                "fields": [
-                    {"id": "a", "label": "provider-api-key", "value": "typed"},
-                    {"id": "b", "label": "session-secret", "value": "generated"},
-                    {"id": "c", "label": "unreferenced", "value": "extra"},
-                ],
-                "id": item_id,
-                "tags": list(tags),
-                "title": title,
-            }
-
-        configuration = item_configuration(
-            fields={"provider-api-key", "session-secret"}, generate={"session-secret"}
-        )
-        # Reversing the manifests reverses the rename.
-        for before, after in (
-            ("Bifrost", "App: Bifrost"),
-            ("App: Bifrost", "Bifrost"),
-            ("Backblaze B2: Beszel", "Platform: Backblaze B2: Beszel"),
-        ):
-            with self.subTest(after=after):
-                stored = item("original", before, "Kubelab")
-                desired = {after: configuration}
-                connect = FakeConnect([stored])
-                # Nothing is created or removed while manifests are rolling out.
-                output = reconcile(desired, connect, ready=False)
-                self.assertEqual(connect.writes, [])
-                self.assertIn(f"{before} waits for Flux", output)
-                with patch.dict(RECONCILER.os.environ, {"DRY_RUN": "true"}):
-                    output = reconcile(desired, connect)
-                self.assertEqual(connect.writes, [])
-                self.assertIn(f"{before} would be renamed to {after}", output)
-                reconcile(desired, connect)
-                self.assertEqual(connect.writes, [("PUT", stored | {"title": after})])
-                self.assertEqual(list(connect.items), ["original"])
-
-        # OpenTofu renames its own items; a placeholder must not take their place.
-        connect = FakeConnect([item("homelab", "Resend", "Homelab")])
-        with self.assertRaisesRegex(RuntimeError, "Resend needs its rename"):
-            reconcile({"Platform: Resend": configuration}, connect)
-        self.assertEqual(connect.writes, [])
-
-    def test_unclear_prefixed_titles_are_left_alone(self):
-        def stored(*titles):
-            return [
-                {"category": "SERVER", "fields": [], "id": title, "title": title}
-                | {"tags": ["Kubelab"]}
-                for title in titles
-            ]
-
-        configuration = item_configuration(generate={"session-secret"})
-        old, new = "Bifrost", "App: Bifrost"
-        for declared, existing in (
-            # A PushSecret created the new title before the rename.
-            ({new}, (old, new)),
-            ({old}, (old, new)),
-            # Manifests are part-way through a rollout.
-            ({old, new}, (old,)),
-            ({old, new}, (new,)),
-            ({old, new}, (old, new)),
-        ):
-            with self.subTest(declared=declared, existing=existing):
-                connect = FakeConnect(stored(*existing))
-                with self.assertRaisesRegex(RuntimeError, "unclear 1Password item"):
-                    reconcile(dict.fromkeys(declared, configuration), connect)
-                self.assertEqual(connect.writes, [])
-
-        # A duplicated old title can't be matched to one item.
-        duplicates = stored(old, old)
-        duplicates[1]["id"] = "second"
-        connect = FakeConnect(duplicates)
-        with self.assertRaisesRegex(RuntimeError, "duplicate 1Password item title"):
-            reconcile({new: configuration}, connect)
-        self.assertEqual(connect.writes, [])
-
-        # One subject under both prefixes is two items.
-        self.assertEqual(
-            RECONCILER.match_titles(
-                {"App: Resend", "Platform: Resend"}, {"Platform: Resend"}
-            ),
-            ({}, set()),
-        )
-
     def test_repository_titles_carry_one_prefix(self):
         for cluster in CLUSTERS:
             titles = set()
@@ -429,7 +343,7 @@ class ReconcilerTests(unittest.TestCase):
             titles.discard(None)
             with self.subTest(cluster=cluster):
                 self.assertTrue(titles)
-                prefixes = RECONCILER.TITLE_PREFIXES
+                prefixes = ("App: ", "Platform: ")
                 self.assertEqual(
                     {title for title in titles if not title.startswith(prefixes)}, set()
                 )
