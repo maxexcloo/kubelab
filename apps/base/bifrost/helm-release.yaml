@@ -141,7 +141,7 @@ spec:
             readOnly: true
     image:
       repository: docker.io/maximhq/bifrost
-      tag: v2.9.2
+      tag: v2.10.0
     nodeSelector:
       node.excloo.dev/network: internal
     podSecurityContext:
@@ -220,7 +220,7 @@ spec:
         logRetentionDays: 7
       # Publishes the cloud/ aliases and their metadata. base_model becomes
       # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
-      # price, or none for a subscription. AllModels adds 5.5% to its cheapest host's price. Its limits are the smallest its fallbacks
+      # price, or none for a subscription. Its limits are the smallest its target and fallbacks
       # report, so a fallback never truncates a chat the alias accepted. Likewise an alias reads
       # images only when its target and every fallback do.
       datasheetOverrides:
@@ -244,11 +244,11 @@ spec:
           pricing_patch: &deepseek-flash-uncensored-pricing
             base_model: cloud-deepseek-flash-uncensored
             architecture: *reads-images
-            context_length: 1048576
+            context_length: 1000000
             max_output_tokens: 131072
-            input_cost_per_token: 1.16e-7
-            output_cost_per_token: 4.01e-7
-            cache_read_input_token_cost: 2.6e-8
+            input_cost_per_token: 1.2e-7
+            output_cost_per_token: 4.5e-7
+            cache_read_input_token_cost: 2.5e-8
         - <<: *cloud-alias
           model: glm
           pricing_patch:
@@ -273,24 +273,24 @@ spec:
           model: glm-flash-uncensored
           pricing_patch:
             base_model: cloud-glm-flash-uncensored
-            architecture: *reads-images
-            context_length: 1048576
-            max_output_tokens: 131072
-            input_cost_per_token: 1.27e-7
-            output_cost_per_token: 5.28e-7
-            cache_read_input_token_cost: 3.2e-8
-        - <<: *cloud-alias
-          model: glm-uncensored
-          pricing_patch:
-            base_model: cloud-glm-uncensored
-            architecture:
+            architecture: &reads-text
               input_modalities: [text]
               output_modalities: [text]
             context_length: 1000000
             max_output_tokens: 131072
-            input_cost_per_token: 1.055e-6
-            output_cost_per_token: 2.11e-6
-            cache_read_input_token_cost: 1.58e-7
+            input_cost_per_token: 1.2e-7
+            output_cost_per_token: 5.0e-7
+            cache_read_input_token_cost: 2.5e-8
+        - <<: *cloud-alias
+          model: glm-uncensored
+          pricing_patch:
+            base_model: cloud-glm-uncensored
+            architecture: *reads-text
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 3.9e-7
+            output_cost_per_token: 1.32e-6
+            cache_read_input_token_cost: 1.5e-7
         - <<: *cloud-alias
           model: kimi
           pricing_patch:
@@ -316,11 +316,11 @@ spec:
           pricing_patch:
             base_model: cloud-kimi-uncensored
             architecture: *reads-images
-            context_length: 1048576
+            context_length: 1000000
             max_output_tokens: 131072
-            input_cost_per_token: 1.477e-6
-            output_cost_per_token: 2.954e-6
-            cache_read_input_token_cost: 1.58e-7
+            input_cost_per_token: 2.25e-6
+            output_cost_per_token: 4.5e-6
+            cache_read_input_token_cost: 2.25e-7
         - <<: *cloud-alias
           model: minimax
           pricing_patch:
@@ -443,15 +443,17 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'deepseek-flash-uncensored'"
             enabled: true
             fallbacks:
-              - model: deepseek-v4.1-flash-abliterated-fast
-                provider: refuseless
+              - model: deepseek/deepseek-v4.1-flash-abliterated:floor
+                provider: allmodels
+              - model: deepseek-v4.1-flash-1214-uncensored
+                provider: openuncensored
               - model: abliterated-model-large-flash-v2
                 provider: abliteration
             priority: 3
             scope: global
             targets:
-              - provider: allmodels
-                model: deepseek/deepseek-v4.1-flash-abliterated:floor
+              - provider: refuseless
+                model: deepseek-v4.1-flash-abliterated-fast
                 weight: 1.0
           - id: cloud-glm
             name: Cloud GLM
@@ -490,13 +492,15 @@ spec:
             cel_expression: "provider == 'cloud' && model == 'glm-flash-uncensored'"
             enabled: true
             fallbacks:
-              - model: glm-5.3-flash-abliterated
-                provider: refuseless
+              - model: z-ai/glm-5.3-flash-abliterated:floor
+                provider: allmodels
+              - model: glm-5.3-flash-uncensored
+                provider: openuncensored
             priority: 6
             scope: global
             targets:
-              - provider: allmodels
-                model: z-ai/glm-5.3-flash-abliterated:floor
+              - provider: refuseless
+                model: glm-5.3-flash-abliterated
                 weight: 1.0
           - id: cloud-glm-uncensored
             name: Cloud GLM Uncensored
@@ -505,13 +509,15 @@ spec:
             fallbacks:
               - model: glm-5.3-abliterated
                 provider: refuseless
+              - model: z-ai/glm-5.3-abliterated:floor
+                provider: allmodels
               - model: abliterated-model-large-v2
                 provider: abliteration
             priority: 7
             scope: global
             targets:
-              - provider: allmodels
-                model: z-ai/glm-5.3-abliterated:floor
+              - provider: openuncensored
+                model: glm-5.3-uncensored
                 weight: 1.0
           - id: cloud-kimi
             name: Cloud Kimi
@@ -550,11 +556,13 @@ spec:
             fallbacks:
               - model: kimi-k3.1-pro-abliterated
                 provider: refuseless
+              - model: moonshotai/kimi-k3.1-pro-abliterated:floor
+                provider: allmodels
             priority: 10
             scope: global
             targets:
-              - provider: allmodels
-                model: moonshotai/kimi-k3.1-pro-abliterated:floor
+              - provider: openuncensored
+                model: kimi-k3.1-pro-uncensored
                 weight: 1.0
           - id: cloud-minimax
             name: Cloud MiniMax
@@ -776,6 +784,10 @@ spec:
                     z-ai/glm-5.3-flash,
                     z-ai/glm-5.4,
                   ]
+              - &openuncensored
+                provider: openuncensored
+                allowed_models: ["*"]
+                key_ids: ["*"]
               - &refuseless
                 provider: refuseless
                 allowed_models: ["*"]
@@ -846,6 +858,15 @@ spec:
                     xiaomi/mimo-v2.6-pro,
                     z-ai/glm-5.3-flash,
                     z-ai/glm-5.4,
+                  ]
+                key_ids: ["*"]
+              - provider: openuncensored
+                allowed_models:
+                  [
+                    deepseek-v4.1-flash-1214-uncensored,
+                    glm-5.3-flash-uncensored,
+                    glm-5.3-uncensored,
+                    kimi-k3.1-pro-uncensored,
                   ]
                 key_ids: ["*"]
               - provider: refuseless
@@ -925,6 +946,7 @@ spec:
               - *opencode-go
               - *opencode-zen
               - *openrouter-chat
+              - *openuncensored
               - *refuseless
               - *relace
               - *vercel
@@ -1188,6 +1210,15 @@ spec:
             - name: openrouter
               models: ["*"]
               value: env.OPENROUTER_API_KEY
+        openuncensored:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: openuncensored
+              models: ["*"]
+              value: env.OPENUNCENSORED_API_KEY
+          network_config:
+            base_url: https://api.openuncensored.com
         refuseless:
           custom_provider_config:
             base_provider_type: openai

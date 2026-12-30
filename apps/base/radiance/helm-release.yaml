@@ -37,9 +37,10 @@ spec:
                 type: HTTP
                 spec:
                   timeoutSeconds: 5
-            # Radiance keeps 8 GiB of the smaller of the host's available memory and the limit's
-            # room free, so a limit at venus's 64 GiB leaves the host's own figure to bound its
-            # pins (H3 and FastH3 pin about 41 GiB to load) and the 8 GiB to the system.
+            # Radiance keeps memory.host-floor-mib (6 GiB in radiance.yaml) of the smaller of the
+            # host's available memory and the limit's room free, so a limit at venus's 64 GiB leaves
+            # the host's own figure to bound its pins (H3 and FastH3 pin about 41 GiB to load) and
+            # that floor to the system.
             resources:
               limits:
                 memory: 64Gi
