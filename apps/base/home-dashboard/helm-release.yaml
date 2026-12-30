@@ -9,6 +9,16 @@ spec:
         containers:
           main:
             env:
+              HA_ACCESS_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    key: HA_ACCESS_TOKEN
+                    name: home-dashboard-home-assistant
+              HA_URL:
+                valueFrom:
+                  secretKeyRef:
+                    key: HA_URL
+                    name: home-dashboard-home-assistant
               IMMICH_API_KEY:
                 valueFrom:
                   secretKeyRef:
