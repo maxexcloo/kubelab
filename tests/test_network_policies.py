@@ -23,6 +23,22 @@ EXCEPTIONS = {
 # Services from charts whose pod labels and ports are not in the release's values:
 # (namespace, service) to the pod labels and each Service port's pod port.
 CHART_SERVICES = {
+    ("bifrost", "bifrost"): (
+        {
+            "app.kubernetes.io/component": "server",
+            "app.kubernetes.io/instance": "bifrost",
+            "app.kubernetes.io/name": "bifrost",
+        },
+        {8080: 8080},
+    ),
+    ("bifrost", "bifrost-oauth2-proxy"): (
+        {
+            "app.kubernetes.io/component": "server",
+            "app.kubernetes.io/instance": "bifrost",
+            "app.kubernetes.io/name": "bifrost",
+        },
+        {4180: 4180},
+    ),
     ("immich", "immich-server"): (
         {"app.kubernetes.io/instance": "immich", "app.kubernetes.io/name": "server"},
         {2283: 2283},
