@@ -65,10 +65,10 @@ spec:
           gethomepage.dev/group: Artificial Intelligence
           gethomepage.dev/href: https://cliproxy.${public_domain}/management.html
           gethomepage.dev/icon: mdi-api-#ffffff
-          gethomepage.dev/name: &title CLI Proxy API
+          gethomepage.dev/name: CLI Proxy API
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /healthz
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: CLI Proxy API"
         hostnames:
           - cliproxy.${public_domain}
           - cliproxyapi.${cluster_name}.excloo.dev

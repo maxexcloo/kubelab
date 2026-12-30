@@ -11,4 +11,4 @@ spec:
     launchURL: https://budget.${public_domain}
     name: Sure
     notes: Personal Finance
-  item: Sure
+  item: "App: Sure"

@@ -40,7 +40,8 @@ Set `HOMELAB_DIRECTORY` to preview a local Homelab checkout instead. `mise run c
 fails while the committed files are out of date.
 
 Add a node to `dashboard.yaml` when it joins a cluster. Provider IDs come from the
-`Infrastructure Inventory` 1Password item as `HOMEPAGE_VAR_*` variables, never Git.
+`Platform: Infrastructure Inventory` 1Password item as `HOMEPAGE_VAR_*` variables,
+never Git.
 
 ## Syncthing
 

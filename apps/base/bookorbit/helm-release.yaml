@@ -72,9 +72,9 @@ spec:
           gethomepage.dev/group: Media
           gethomepage.dev/href: https://books.${public_domain}
           gethomepage.dev/icon: bookorbit
-          gethomepage.dev/name: &title BookOrbit
+          gethomepage.dev/name: BookOrbit
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: BookOrbit"
         hostnames:
           - books.${public_domain}
         labels:

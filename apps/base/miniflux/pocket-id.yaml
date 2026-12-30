@@ -11,4 +11,4 @@ spec:
     launchURL: https://reader.${public_domain}
     name: Miniflux
     notes: RSS Reader
-  item: Miniflux
+  item: "App: Miniflux"

@@ -38,6 +38,6 @@ spec:
           gethomepage.dev/name: Syncthing (${cluster_name}-venus)
           gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_SYNCTHING_VENUS_API_KEY}}" }}'
           gethomepage.dev/widget.url: https://syncthing-venus.${cluster_name}.excloo.dev
-          onepassword.excloo.dev/item: Syncthing (Venus)
+          onepassword.excloo.dev/item: "App: Syncthing (Venus)"
         hostnames:
           - syncthing-venus.${cluster_name}.excloo.dev

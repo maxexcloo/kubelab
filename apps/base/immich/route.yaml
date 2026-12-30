@@ -9,7 +9,7 @@ metadata:
     gethomepage.dev/group: Media
     gethomepage.dev/href: https://photos.${public_domain}
     gethomepage.dev/icon: sh-immich
-    gethomepage.dev/name: &title Immich
+    gethomepage.dev/name: Immich
     gethomepage.dev/pod-selector: app.kubernetes.io/instance=immich,app.kubernetes.io/name=server
     gethomepage.dev/widget.fields: '["photos", "storage", "videos"]'
     gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_IMMICH_API_KEY}}"
@@ -17,7 +17,7 @@ metadata:
     gethomepage.dev/widget.url: https://immich.${cluster_name}.excloo.dev
     gethomepage.dev/widget.version: "2"
     monitoring.excloo.dev/enabled: "true"
-    onepassword.excloo.dev/item: *title
+    onepassword.excloo.dev/item: "App: Immich"
   labels:
     app.kubernetes.io/name: immich
     gateway.excloo.dev/public-access: "true"

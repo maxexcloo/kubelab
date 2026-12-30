@@ -9,10 +9,10 @@ metadata:
     gethomepage.dev/group: Applications
     gethomepage.dev/href: https://budget.${public_domain}
     gethomepage.dev/icon: https://raw.githubusercontent.com/we-promise/sure/main/public/logo-pwa.png
-    gethomepage.dev/name: &title Sure
+    gethomepage.dev/name: Sure
     monitoring.excloo.dev/enabled: "true"
     monitoring.excloo.dev/path: /up
-    onepassword.excloo.dev/item: *title
+    onepassword.excloo.dev/item: "App: Sure"
   labels:
     app.kubernetes.io/name: sure
     gateway.excloo.dev/public-access: "true"

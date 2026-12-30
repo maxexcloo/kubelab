@@ -71,10 +71,10 @@ spec:
           gethomepage.dev/group: Media
           gethomepage.dev/href: https://songmirror.${public_domain}
           gethomepage.dev/icon: https://raw.githubusercontent.com/ahnafnafee/songmirror/main/frontend/public/songmirror-favicon-64.png
-          gethomepage.dev/name: &title SongMirror
+          gethomepage.dev/name: SongMirror
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /ping
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: SongMirror"
         hostnames:
           - songmirror.${public_domain}
           - songmirror.${cluster_name}.excloo.dev

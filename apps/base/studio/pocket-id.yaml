@@ -12,4 +12,4 @@ spec:
     name: Studio
     notes: Image & Video Studio
     pkceEnabled: true
-  item: Studio
+  item: "App: Studio"

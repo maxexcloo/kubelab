@@ -3,4 +3,4 @@ kind: ResendKey
 metadata:
   name: resend
 spec:
-  item: Reactive Resume
+  item: "App: Reactive Resume"

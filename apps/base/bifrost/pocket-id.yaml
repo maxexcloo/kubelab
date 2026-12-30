@@ -12,4 +12,4 @@ spec:
     name: Bifrost
     notes: AI Gateway
     pkceEnabled: true
-  item: Bifrost
+  item: "App: Bifrost"

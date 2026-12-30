@@ -61,9 +61,9 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://docs.${public_domain}
           gethomepage.dev/icon: sh-papra
-          gethomepage.dev/name: &title Papra
+          gethomepage.dev/name: Papra
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Papra"
         hostnames:
           - docs.${public_domain}
           - papra.${cluster_name}.excloo.dev

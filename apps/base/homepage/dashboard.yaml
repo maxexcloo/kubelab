@@ -2,7 +2,7 @@
 # names, URLs and monitoring flags come from Homelab's inventory.json at this
 # revision; `mise run render:homepage --update` moves it to Homelab's main.
 homelab_revision: 812ec7d49a8524715f471b40351eb85f2cdc170f
-# Tunnels in the Infrastructure Inventory item, named after a machine or cluster.
+# Tunnels in the "Platform: Infrastructure Inventory" item, named after a machine or cluster.
 cloudflare_tunnels:
   - luna
   - syd

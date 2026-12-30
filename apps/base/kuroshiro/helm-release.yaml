@@ -106,10 +106,10 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://trmnl.${public_domain}
           gethomepage.dev/icon: sh-trmnl
-          gethomepage.dev/name: &title Kuroshiro
+          gethomepage.dev/name: Kuroshiro
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/url: https://kuroshiro.${cluster_name}.excloo.dev/ping
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Kuroshiro"
         hostnames:
           - trmnl.${public_domain}
           - kuroshiro.${cluster_name}.excloo.dev

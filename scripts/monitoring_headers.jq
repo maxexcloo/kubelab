@@ -1,5 +1,6 @@
 # Resolve monitoring header Secret references to 1Password references so
 # consumers need not interpret ExternalSecret and SecretStore manifests.
+# Item titles contain a colon, which op rejects, so match these as keys only.
 def single($description):
   if length == 1 then .[0] else error("expected one \($description)") end;
 

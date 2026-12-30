@@ -259,10 +259,10 @@ spec:
           gethomepage.dev/group: Artificial Intelligence
           gethomepage.dev/href: https://studio.${public_domain}
           gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/studio/main/frontend/public/favicon.png
-          gethomepage.dev/name: &title Studio
+          gethomepage.dev/name: Studio
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /api/ready
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Studio"
         hostnames:
           - studio.${public_domain}
         labels:

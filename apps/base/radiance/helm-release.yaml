@@ -258,9 +258,9 @@ spec:
           gethomepage.dev/group: Artificial Intelligence
           gethomepage.dev/href: https://radiance.${cluster_name}.excloo.dev
           gethomepage.dev/icon: https://codeberg.org/StillDeadcode/radiance/raw/branch/main/dashboard/logo/radiance-mark.svg
-          gethomepage.dev/name: &title Radiance
+          gethomepage.dev/name: Radiance
           monitoring.excloo.dev/path: /ping
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Radiance"
         hostnames:
           - radiance.${cluster_name}.excloo.dev
         parentRefs:

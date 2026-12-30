@@ -61,6 +61,6 @@ spec:
           gethomepage.dev/name: Syncthing (${cluster_name}-saturn)
           gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_SYNCTHING_SATURN_API_KEY}}" }}'
           gethomepage.dev/widget.url: https://syncthing-saturn.${cluster_name}.excloo.dev
-          onepassword.excloo.dev/item: Syncthing (Saturn)
+          onepassword.excloo.dev/item: "App: Syncthing (Saturn)"
         hostnames:
           - syncthing-saturn.${cluster_name}.excloo.dev

@@ -10,4 +10,4 @@ spec:
     launchURL: https://excloo.cloudflareaccess.com
     name: Cloudflare Access
     pkceEnabled: true
-  item: Cloudflare Access
+  item: "Platform: Cloudflare Access"

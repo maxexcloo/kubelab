@@ -59,10 +59,10 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://today.${public_domain}
           gethomepage.dev/icon: https://raw.githubusercontent.com/maxexcloo/today/main/static/icon.svg
-          gethomepage.dev/name: &title Today
+          gethomepage.dev/name: Today
           monitoring.excloo.dev/enabled: "true"
           monitoring.excloo.dev/path: /health
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Today"
         hostnames:
           - today.${public_domain}
         labels:

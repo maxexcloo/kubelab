@@ -11,4 +11,4 @@ spec:
     launchURL: https://games.${public_domain}
     name: RoMM
     notes: Game & ROM Library
-  item: RoMM
+  item: "App: RoMM"
