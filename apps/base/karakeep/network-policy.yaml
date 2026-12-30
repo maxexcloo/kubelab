@@ -1,0 +1,79 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: karakeep
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: karakeep-mcp
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: karakeep-mcp
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vmagent
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: today
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: today
+      ports:
+        - port: 3000
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: karakeep
+      app.kubernetes.io/name: karakeep
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: karakeep-chrome
+spec:
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: karakeep
+              app.kubernetes.io/name: karakeep
+      ports:
+        - port: 9222
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: chrome
+      app.kubernetes.io/name: karakeep
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: karakeep-meilisearch
+spec:
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: karakeep
+              app.kubernetes.io/name: karakeep
+      ports:
+        - port: 7700
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: meilisearch
+      app.kubernetes.io/name: karakeep
+  policyTypes:
+    - Ingress

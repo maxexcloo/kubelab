@@ -168,7 +168,6 @@ spec:
           gethomepage.dev/href: https://links.${public_domain}
           gethomepage.dev/icon: sh-karakeep-light
           gethomepage.dev/name: Karakeep
-          gethomepage.dev/pod-selector: app.kubernetes.io/name=karakeep,app.kubernetes.io/controller=karakeep
           gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_KARAKEEP_API_KEY}}" }}'
           gethomepage.dev/widget.type: karakeep
           gethomepage.dev/widget.url: https://links.${public_domain}

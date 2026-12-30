@@ -4,12 +4,14 @@ namespace: beszel
 resources:
   - external-secrets.yaml
   - namespace.yaml
+  - network-policy.yaml
   - pocket-id.yaml
   - private-dns.yaml
   - resend.yaml
   - storage.yaml
 components:
   - ../../components/application
+  - ../../components/default-deny
 patches:
   - path: helm-release.yaml
     target:

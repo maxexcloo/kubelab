@@ -11,8 +11,14 @@ EXTERNAL_CONSUMERS = [
     ("kuroshiro", "kuroshiro", "today.today", 8080),
 ]
 
-# Deliberately blocked URLs: (consumer namespace, host, port) to the reason.
-EXCEPTIONS = {}
+# URLs no NetworkPolicy admits: (consumer namespace, host, port) to the reason.
+EXCEPTIONS = {
+    (
+        "beszel-agent",
+        "beszel.beszel",
+        8090,
+    ): "Host-network agents, admitted by a CiliumNetworkPolicy",
+}
 
 # Services from charts whose pod labels and ports are not in the release's values:
 # (namespace, service) to the pod labels and each Service port's pod port.

@@ -1,0 +1,1 @@
+select(.apiVersion == "kustomize.toolkit.fluxcd.io/v1" and .kind == "Kustomization")

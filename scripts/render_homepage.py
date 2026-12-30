@@ -183,8 +183,6 @@ def route_details(annotations):
     """Expand dotted annotations, decoding the values Homepage expects as JSON."""
     card = {}
     for key, value in annotations.items():
-        if key in {"app", "instance", "pod-selector"}:
-            continue
         if key in {"widget.fields", "widget.version"}:
             value = json.loads(value)
         *parents, last = key.split(".")
