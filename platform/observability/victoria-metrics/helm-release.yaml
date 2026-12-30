@@ -147,6 +147,15 @@ spec:
                 expr: sum by (cluster) (increase(alertmanager_notifications_failed_total{integration="pushover"}[30m])) > 1
                 annotations:
                   summary: Pushover is not delivering alerts, so check Alertmanager for any that were missed
+      onepassword-items:
+        groups:
+          - name: onepassword-items
+            rules:
+              - alert: OnePasswordItemsOverdue
+                expr: time() - max by (cluster) (kube_cronjob_status_last_successful_time{cronjob="onepassword-items"}) > 3600
+                for: 5m
+                annotations:
+                  summary: 1Password items have not been reconciled for more than an hour
       radiance:
         groups:
           # Turnstone Cluster's names (https://github.com/geerlingguy/turnstone-cluster), read from
