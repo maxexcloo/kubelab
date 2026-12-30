@@ -435,5 +435,66 @@ const base = {
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
 
+# Deliberate differences between Bifrost's sidecar and the oauth2-proxy component.
+# Bifrost's /metrics serves in-cluster scrapes, so only its proxy skips sign-in there.
+SIDECAR_EXTRA_ARGS = ["--skip-auth-route=GET=^/metrics$"]
+# The sidecar states what the component's pods inherit from their pod defaults.
+SIDECAR_EXTRA_SECURITY_CONTEXT = {"runAsNonRoot": True}
+
+
+class BifrostSidecarTests(unittest.TestCase):
+    def test_sidecar_matches_the_oauth2_proxy_component(self):
+        source = "apps/base/bifrost/helm-release.yaml"
+        component_source = "apps/components/oauth2-proxy/helm-release.yaml"
+        sidecar = next(
+            container
+            for container in read_yaml(ROOT / source)["spec"]["values"][
+                "extraContainers"
+            ]
+            if container["name"] == "oauth2-proxy"
+        )
+        component = read_yaml(ROOT / component_source)["spec"]["values"]["controllers"][
+            "main"
+        ]["containers"]["oauth2-proxy"]
+        ports = {port["name"]: port["containerPort"] for port in sidecar["ports"]}
+        # Kubernetes and app-template default these alike when a probe omits them.
+        defaults = {"failureThreshold": 3, "periodSeconds": 10, "timeoutSeconds": 1}
+
+        def sidecar_probe(name):
+            probe = defaults | sidecar[f"{name}Probe"]
+            request = probe["httpGet"]
+            port = ports.get(request["port"], request["port"])
+            return probe | {"httpGet": request | {"port": port}}
+
+        def component_probe(name):
+            probe = component["probes"][name]
+            self.assertEqual((probe["enabled"], probe["type"]), (True, "HTTP"))
+            request = {"path": probe["path"], "port": probe["port"]}
+            return defaults | probe["spec"] | {"httpGet": request}
+
+        image = component["image"]
+        pairs = {
+            "args": (
+                sorted(sidecar["args"]),
+                sorted(component["args"] + SIDECAR_EXTRA_ARGS),
+            ),
+            "image": (sidecar["image"], f"{image['repository']}:{image['tag']}"),
+            "securityContext": (
+                sidecar["securityContext"],
+                component["securityContext"] | SIDECAR_EXTRA_SECURITY_CONTEXT,
+            ),
+        } | {
+            f"{name} probe": (sidecar_probe(name), component_probe(name))
+            for name in ("liveness", "readiness", "startup")
+        }
+        for field, (actual, expected) in pairs.items():
+            with self.subTest(field=field):
+                self.assertEqual(
+                    actual,
+                    expected,
+                    f"oauth2-proxy {field} in {source} differs from {component_source}",
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
