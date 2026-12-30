@@ -69,6 +69,8 @@ class Handler(BaseHTTPRequestHandler):
                     stdout=output,
                 )
                 Handler.process.wait()
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(Handler.process.pid, signal.SIGKILL)
                 # QualityBench exits with an error when one task failed, its results still written.
                 with contextlib.suppress(OSError), open(out_path, "rb") as results:
                     return 200, results.read(), "application/json"
