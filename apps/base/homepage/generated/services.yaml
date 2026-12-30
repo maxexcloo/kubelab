@@ -636,7 +636,7 @@
             "Roborock Local Server": {
               "description": "Local Vacuum Server • mbk-luna",
               "icon": "mdi-robot-vacuum",
-              "href": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "href": "https://api-rr.m8s.day:555/admin",
               "siteMonitor": "https://luna.mbk.excloo.net:555/admin",
               "weight": 0
             }
@@ -1215,7 +1215,7 @@
             "Roborock Local Server": {
               "description": "Local Vacuum Server",
               "icon": "mdi-robot-vacuum",
-              "href": "https://api-rr.luna.mbk.excloo.net:555/admin",
+              "href": "https://api-rr.m8s.day:555/admin",
               "siteMonitor": "https://luna.mbk.excloo.net:555/admin",
               "weight": 0
             }
