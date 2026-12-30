@@ -70,7 +70,7 @@ class FakeConnect:
         # Connect returns notes ahead of sectioned fields, lists sections by label
         # and omits empty values.
         stored = copy.deepcopy(body) | {"id": item_id}
-        stored.get("sections", []).sort(key=lambda section: section["label"])
+        stored.get("sections", []).sort(key=lambda section: section.get("label", ""))
         stored["fields"].sort(
             key=lambda field: (bool(field.get("section")), field["id"] != "notesPlain")
         )
@@ -490,7 +490,7 @@ class ReconcilerTests(unittest.TestCase):
         pending = RECONCILER.normalise_item(
             copy.deepcopy(current), "Application", desired, "vault"
         )
-        self.assertEqual(len(pending["fields"]), 7)
+        self.assertEqual(len(pending["fields"]), 5)
         ready = RECONCILER.normalise_item(
             copy.deepcopy(current),
             "Application",
@@ -500,8 +500,140 @@ class ReconcilerTests(unittest.TestCase):
         )
         self.assertEqual(
             {field["id"] for field in ready["fields"]},
-            {"kept", "notesPlain", "otp", "password", "username"},
+            {"kept", "notesPlain", "otp"},
         )
+
+    def test_empty_managed_sections_are_pruned_once_ready(self):
+        def section(name):
+            return {"id": name.lower(), "label": name}
+
+        connect = FakeConnect(
+            [
+                {
+                    "category": "LOGIN",
+                    "fields": [
+                        {
+                            "id": "old",
+                            "label": "retired-token",
+                            "section": section("Application"),
+                            "value": "old",
+                        },
+                        {
+                            "id": "kept",
+                            "label": "database-password",
+                            "section": {"id": "database"},
+                            "type": "CONCEALED",
+                            "value": "keep",
+                        },
+                    ],
+                    "id": "item",
+                    "sections": [
+                        section("Application"),
+                        section("Authentication"),
+                        section("Database"),
+                        section("Providers"),
+                        section("Weather"),
+                        {"id": "unlabelled"},
+                    ],
+                    "tags": ["Kubelab"],
+                    "title": "App",
+                }
+            ]
+        )
+        desired = {
+            "App": item_configuration(
+                fields={"database-password", "oidc-client-secret"},
+                login=True,
+                pushed={"oidc-client-secret", "password"},
+            )
+        }
+
+        def section_ids():
+            return {entry["id"] for entry in connect.items["item"]["sections"]}
+
+        reconcile(desired, connect, ready=False)
+        self.assertEqual(len(section_ids()), 6)
+        connect.writes.clear()
+        reconcile(desired, connect)
+        # The PushSecret has yet to publish into Authentication.
+        self.assertEqual(
+            section_ids(), {"authentication", "database", "unlabelled", "weather"}
+        )
+        reconcile(desired, connect)
+        self.assertEqual(len(connect.writes), 1)
+        # Nothing needs Authentication once its field is no longer pushed.
+        desired["App"]["pushed"].clear()
+        desired["App"]["fields"].remove("oidc-client-secret")
+        reconcile(desired, connect)
+        self.assertEqual(section_ids(), {"database", "unlabelled", "weather"})
+        reconcile(desired, connect)
+        self.assertEqual(len(connect.writes), 2)
+
+    def test_logins_drop_blank_sign_in_fields_without_perpetual_writes(self):
+        def sign_in(label, **extra):
+            return {
+                "id": label,
+                "label": label,
+                "purpose": label.upper(),
+                "type": "CONCEALED" if label == "password" else "STRING",
+            } | extra
+
+        class LoginConnect(FakeConnect):
+            """Restores blank sign-in fields on every write, as 1Password may."""
+
+            def __call__(self, path, *, body=None, method="GET"):
+                result = super().__call__(path, body=body, method=method)
+                for item in self.items.values() if method == "PUT" else ():
+                    labels = {field["label"] for field in item["fields"]}
+                    item["fields"] += [
+                        sign_in(label)
+                        for label in ("username", "password")
+                        if label not in labels
+                    ]
+                return result
+
+        def item(*fields):
+            return {
+                "category": "LOGIN",
+                "fields": list(fields),
+                "id": "item",
+                "tags": ["Kubelab"],
+                "title": "App",
+                "vault": {"id": "vault"},
+            }
+
+        blank = item(sign_in("username"), sign_in("password"))
+        desired = {"App": item_configuration(login=True)}
+        connect = LoginConnect([blank])
+        reconcile(desired, connect)
+        self.assertEqual(connect.writes, [])
+
+        # Another change drops them from the write, and their return is no drift.
+        desired["App"]["urls"] = {"https://app.example.net"}
+        reconcile(desired, connect)
+        reconcile(desired, connect)
+        [(method, updated)] = connect.writes
+        self.assertEqual((method, updated["fields"]), ("PUT", []))
+        self.assertEqual(len(connect.items["item"]["fields"]), 2)
+
+        # Real values stay, as do blank fields that a manifest references.
+        result = RECONCILER.normalise_item(
+            item(sign_in("username", value="owner"), sign_in("password")),
+            "App",
+            item_configuration(fields={"password"}, login=True),
+            "vault",
+            allow_removal=True,
+        )
+        self.assertEqual(
+            [field["label"] for field in result["fields"]], ["username", "password"]
+        )
+
+        # A missing referenced field still gets its placeholder.
+        connect = FakeConnect([item()])
+        desired = {"App": item_configuration(fields={"password"}, login=True)}
+        reconcile(desired, connect)
+        reconcile(desired, connect)
+        self.assertEqual(len(connect.writes), 1)
 
     def test_sectionless_fields_join_the_section_for_their_first_word(self):
         providers = {"id": "existing", "label": "Providers"}

@@ -24,6 +24,8 @@ SECTIONS = {
     "provider": "Providers",
     "virtual": "Virtual Keys",
 }
+MANAGED_SECTIONS = {"Application", *SECTIONS.values()}
+SIGN_IN_FIELDS = {"password", "username"}
 
 
 def request(url, *, token, body=None, context=None, method="GET"):
@@ -309,8 +311,12 @@ def reconcile_urls(item, desired, *, allow_removal):
     item["urls"] = reconciled
 
 
+def section_name(label):
+    return SECTIONS.get(label.split("-")[0], "Application")
+
+
 def ensure_section(item, label):
-    name = SECTIONS.get(label.split("-")[0], "Application")
+    name = section_name(label)
     sections = item["sections"] = item.get("sections") or []
     section = next((entry for entry in sections if entry.get("label") == name), None)
     if section is None:
@@ -332,9 +338,22 @@ def place_fields(item):
         field["section"] = dict(ensure_section(item, label))
 
 
+def prune_sections(item, pushed):
+    """Drop empty managed sections, except those awaiting a PushSecret's field."""
+    present = {field_label(field) for field in item["fields"]}
+    used = {(field.get("section") or {}).get("id") for field in item["fields"]}
+    pending = {section_name(label) for label in pushed - present - SIGN_IN_FIELDS}
+    item["sections"] = [
+        section
+        for section in item.get("sections") or []
+        if section.get("id") in used
+        or section.get("label") not in MANAGED_SECTIONS - pending
+    ]
+
+
 def section_order(section):
     label = section.get("label") or section.get("id") or ""
-    managed = label in {"Application", *SECTIONS.values()}
+    managed = label in MANAGED_SECTIONS
     return (not managed, label.casefold(), section.get("id") or "")
 
 
@@ -358,13 +377,28 @@ def sort_item(item):
     item["fields"].sort(key=field_order)
 
 
-def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
-    required_fields = (
+def required_labels(desired):
+    return (
         desired["fields"]
         | desired["generate"]
         | set(desired["constants"])
         | set(desired["defaults"])
     )
+
+
+def blank_sign_in(field, required):
+    """Whether a field is a sign-in placeholder that nothing references."""
+    label = field_label(field)
+    return (
+        label in SIGN_IN_FIELDS
+        and label not in required
+        and not field.get("value")
+        and not field.get("generate")
+    )
+
+
+def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
+    required_fields = required_labels(desired)
     if set(desired["formats"].values()) - {"alphanumeric", "bifrost"}:
         raise RuntimeError(f"1Password item {title} has unsupported field formats")
     current["category"] = "LOGIN" if desired["login"] else "SERVER"
@@ -384,16 +418,8 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
             or field_label(field).casefold() in {"password", "username"}
             or field.get("type", "STRING") not in {"CONCEALED", "STRING"}
         ]
-    if not desired["login"]:
-        # Server items have no empty sign-in placeholders; retain real credentials.
-        fields[:] = [
-            field
-            for field in fields
-            if field_label(field) not in {"password", "username"}
-            or field_label(field) in required_fields
-            or field.get("value")
-            or field.get("generate")
-        ]
+    # Retain only real or referenced sign-in credentials.
+    fields[:] = [field for field in fields if not blank_sign_in(field, required_fields)]
     by_label = {field_label(field): field for field in fields}
     for label in sorted(required_fields):
         field = by_label.get(label)
@@ -433,6 +459,8 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
             else:
                 field.pop("purpose", None)
     place_fields(current)
+    if allow_removal:
+        prune_sections(current, desired["pushed"])
     sort_item(current)
     return current
 
@@ -463,13 +491,16 @@ def create_item(vault_id, item):
     return True
 
 
-def comparable(item):
+def comparable(item, required=frozenset()):
     ignored = {"createdAt", "lastEditedBy", "updatedAt", "version"}
     result = {key: value for key, value in item.items() if key not in ignored}
+    fields = result.get("fields") or []
+    if item.get("category") == "LOGIN":
+        # Sign-in fields are built into logins, so 1Password may restore blank ones;
+        # their presence alone must not cause a rewrite on every run.
+        fields = [field for field in fields if not blank_sign_in(field, required)]
     # Connect always returns notes ahead of sectioned fields, whatever was written.
-    result["fields"] = sorted(
-        result.get("fields") or [], key=lambda field: field.get("id") == "notesPlain"
-    )
+    result["fields"] = sorted(fields, key=lambda field: field.get("id") == "notesPlain")
     # Connect lists sections alphabetically; the order of their fields shows the real one.
     result["sections"] = sorted(result.get("sections") or [], key=section_order)
     result["urls"] = result.get("urls") or []
@@ -512,7 +543,7 @@ def main():
             # PushSecrets create SERVER items, so provide the right category and
             # sections first and leave them only their own fields to add.
             wanted = normalise_item({"title": title}, title, configuration, vault_id)
-            for label in configuration["pushed"] - {"password", "username"}:
+            for label in configuration["pushed"] - SIGN_IN_FIELDS:
                 ensure_section(wanted, label)
             sort_item(wanted)
             if not dry_run and not create_item(vault_id, wanted):
@@ -548,7 +579,8 @@ def main():
             vault_id,
             allow_removal=archive_ready and category_matches,
         )
-        if comparable(current) == comparable(wanted):
+        required = required_labels(configuration)
+        if comparable(current, required) == comparable(wanted, required):
             continue
         if not dry_run:
             # Connect replaces the whole item; leave concurrent edits for the next run.
