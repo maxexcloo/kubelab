@@ -112,10 +112,10 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://reddit.${public_domain}
           gethomepage.dev/icon: sh-redlib
-          gethomepage.dev/name: &title Redlib
+          gethomepage.dev/name: Redlib
           monitoring.excloo.dev/alerts: "false"
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Redlib"
         hostnames:
           - reddit.${public_domain}
         labels:

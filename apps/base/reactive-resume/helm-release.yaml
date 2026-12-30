@@ -105,9 +105,9 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://resume.${public_domain}
           gethomepage.dev/icon: sh-reactive-resume-light
-          gethomepage.dev/name: &title Reactive Resume
+          gethomepage.dev/name: Reactive Resume
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Reactive Resume"
         hostnames:
           - resume.${public_domain}
         labels:

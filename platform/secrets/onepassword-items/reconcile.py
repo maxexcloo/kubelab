@@ -26,6 +26,9 @@ SECTIONS = {
 }
 MANAGED_SECTIONS = {"Application", *SECTIONS.values()}
 SIGN_IN_FIELDS = {"password", "username"}
+# Temporary: items titled before these prefixes are renamed in place rather than
+# recreated with new secrets. Remove once every cluster vault uses them.
+TITLE_PREFIXES = ("App: ", "Platform: ")
 
 
 def request(url, *, token, body=None, context=None, method="GET"):
@@ -465,6 +468,30 @@ def normalise_item(current, title, desired, vault_id, *, allow_removal=False):
     return current
 
 
+def match_titles(declared_titles, stored_titles):
+    """Pair titles that differ only by gaining or losing their prefix.
+
+    Returns stored titles by the declared title that replaces them, and titles
+    whose match is unclear, which must be neither filled nor removed.
+    """
+    renames = {}
+    unclear = set()
+    for title in declared_titles | stored_titles:
+        prefix = next(filter(title.startswith, TITLE_PREFIXES), "")
+        bare = title.removeprefix(prefix)
+        variants = {bare, *(prefix + bare for prefix in TITLE_PREFIXES)}
+        declared = variants & declared_titles
+        stored = variants & stored_titles
+        # The same subject under both prefixes is two separate items.
+        if not declared or bare not in declared | stored or declared | stored == {bare}:
+            continue
+        if len(declared) == len(stored) == 1:
+            renames[next(iter(declared))] = next(iter(stored))
+        else:
+            unclear |= declared | stored
+    return renames, unclear
+
+
 def create_item(vault_id, item):
     path = f"/vaults/{vault_id}/items"
 
@@ -523,6 +550,7 @@ def main():
         for title, count in Counter(item["title"] for item in summaries).items()
         if count > 1
     }
+    renames, unclear = match_titles(set(desired), set(ids))
     try:
         archive_ready = flux_ready()
     except RuntimeError as error:
@@ -535,9 +563,28 @@ def main():
     failed = [
         f"duplicate 1Password item title: {title}" for title in sorted(duplicate_titles)
     ]
+    failed += [f"unclear 1Password item title: {title}" for title in sorted(unclear)]
     prefix = "would be " if dry_run else ""
     for title, configuration in sorted(desired.items()):
-        if title in duplicate_titles:
+        if (
+            title in duplicate_titles | unclear
+            or renames.get(title) in duplicate_titles
+        ):
+            continue
+        if title in renames:
+            previous = renames[title]
+            if not archive_ready:
+                print(f"{previous} waits for Flux before its rename to {title}")
+                continue
+            path = f"/vaults/{vault_id}/items/{ids[previous]}"
+            current = connect(path)
+            if "Homelab" in current.get("tags", []):
+                failed.append(f"{previous} needs its rename to {title} in Homelab")
+                continue
+            if not dry_run:
+                connect(path, body={**current, "title": title}, method="PUT")
+            changed += 1
+            print(f"{previous} {prefix}renamed to {title}")
             continue
         if title not in ids:
             # PushSecrets create SERVER items, so provide the right category and
@@ -597,7 +644,7 @@ def main():
         print(f"{title} {prefix}updated")
     if archive_ready:
         for title, item_id in sorted(ids.items(), key=lambda entry: entry[0].lower()):
-            if title in desired or title in duplicate_titles:
+            if title in {*desired, *duplicate_titles, *unclear, *renames.values()}:
                 continue
             current = connect(f"/vaults/{vault_id}/items/{item_id}")
             if current.get("tags") != ["Kubelab"]:

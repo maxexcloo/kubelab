@@ -9,9 +9,9 @@ metadata:
     gethomepage.dev/group: Artificial Intelligence
     gethomepage.dev/href: https://chat.${public_domain}
     gethomepage.dev/icon: sh-librechat
-    gethomepage.dev/name: &title LibreChat
+    gethomepage.dev/name: LibreChat
     monitoring.excloo.dev/enabled: "true"
-    onepassword.excloo.dev/item: *title
+    onepassword.excloo.dev/item: "App: LibreChat"
   labels:
     app.kubernetes.io/name: librechat
     gateway.excloo.dev/public-access: "true"

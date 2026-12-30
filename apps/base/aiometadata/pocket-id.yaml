@@ -12,4 +12,4 @@ spec:
     name: AIOMetadata
     notes: Stremio Metadata
     pkceEnabled: true
-  item: AIOMetadata
+  item: "App: AIOMetadata"

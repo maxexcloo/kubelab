@@ -3,4 +3,4 @@ kind: ResendKey
 metadata:
   name: resend
 spec:
-  item: Beszel
+  item: "App: Beszel"

@@ -11,4 +11,4 @@ spec:
     name: Radiance
     notes: AI Inference
     pkceEnabled: true
-  item: Radiance
+  item: "App: Radiance"

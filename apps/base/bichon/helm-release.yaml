@@ -44,9 +44,9 @@ spec:
           gethomepage.dev/group: Infrastructure
           gethomepage.dev/href: https://bichon.${cluster_name}.excloo.dev
           gethomepage.dev/icon: sh-bichon
-          gethomepage.dev/name: &title Bichon
+          gethomepage.dev/name: Bichon
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Bichon"
         hostnames:
           - bichon.${cluster_name}.excloo.dev
         labels:

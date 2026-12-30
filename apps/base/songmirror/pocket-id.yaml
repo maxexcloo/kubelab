@@ -13,4 +13,4 @@ spec:
     name: SongMirror
     notes: Playlist Sync & Local Audio Mirror
     pkceEnabled: true
-  item: SongMirror
+  item: "App: SongMirror"

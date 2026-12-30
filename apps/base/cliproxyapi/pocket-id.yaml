@@ -13,4 +13,4 @@ spec:
     name: CLI Proxy API
     notes: Subscription Proxy
     pkceEnabled: true
-  item: CLI Proxy API
+  item: "App: CLI Proxy API"

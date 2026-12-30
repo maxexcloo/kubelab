@@ -12,4 +12,4 @@ spec:
     name: AIOStreams
     notes: Stremio Aggregator
     pkceEnabled: true
-  item: AIOStreams
+  item: "App: AIOStreams"

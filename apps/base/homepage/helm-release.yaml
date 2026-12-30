@@ -119,9 +119,9 @@ spec:
           gethomepage.dev/group: Infrastructure
           gethomepage.dev/href: https://home.${public_domain}
           gethomepage.dev/icon: sh-homepage
-          gethomepage.dev/name: &title Homepage
+          gethomepage.dev/name: Homepage
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Homepage"
         hostnames:
           - home.${public_domain}
           - homepage.${cluster_name}.excloo.dev

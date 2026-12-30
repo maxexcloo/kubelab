@@ -49,13 +49,13 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://reader.${public_domain}
           gethomepage.dev/icon: miniflux-light
-          gethomepage.dev/name: &title Miniflux
+          gethomepage.dev/name: Miniflux
           gethomepage.dev/widget.fields: '["unread"]'
           gethomepage.dev/widget.key: '{{ "{{HOMEPAGE_VAR_MINIFLUX_API_KEY}}" }}'
           gethomepage.dev/widget.type: miniflux
           gethomepage.dev/widget.url: https://reader.${public_domain}
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Miniflux"
         hostnames:
           - reader.${public_domain}
           - miniflux.${cluster_name}.excloo.dev

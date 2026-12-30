@@ -137,9 +137,9 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://apps.${public_domain}
           gethomepage.dev/icon: https://raw.githubusercontent.com/SignTools/SignTools/master/src/assets/favicon.png
-          gethomepage.dev/name: &title SignTools
+          gethomepage.dev/name: SignTools
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: SignTools"
         hostnames:
           - apps.${public_domain}
         labels:

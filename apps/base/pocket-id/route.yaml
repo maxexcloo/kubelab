@@ -9,9 +9,9 @@ metadata:
     gethomepage.dev/group: Infrastructure
     gethomepage.dev/href: https://${identity_host}
     gethomepage.dev/icon: sh-pocket-id
-    gethomepage.dev/name: &title Pocket ID
+    gethomepage.dev/name: Pocket ID
     monitoring.excloo.dev/enabled: "true"
-    onepassword.excloo.dev/item: *title
+    onepassword.excloo.dev/item: "App: Pocket ID"
   labels:
     app.kubernetes.io/name: pocket-id
     gateway.excloo.dev/public-access: "true"

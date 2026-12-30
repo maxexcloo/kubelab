@@ -11,4 +11,4 @@ spec:
     launchURL: https://resume.${public_domain}
     name: Reactive Resume
     notes: Resume Builder
-  item: Reactive Resume
+  item: "App: Reactive Resume"

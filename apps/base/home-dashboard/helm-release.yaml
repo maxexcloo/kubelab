@@ -58,9 +58,9 @@ spec:
           gethomepage.dev/group: Applications
           gethomepage.dev/href: https://home-dashboard.${cluster_name}.excloo.dev
           gethomepage.dev/icon: sh-home-assistant
-          gethomepage.dev/name: &title Home Dashboard
+          gethomepage.dev/name: Home Dashboard
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: Home Dashboard"
         hostnames:
           - home-dashboard.${cluster_name}.excloo.dev
         labels:

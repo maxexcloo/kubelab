@@ -13,8 +13,9 @@
 - Do not change a live route without explicit approval and a reviewed plan.
 - Crossplane resources owned by an app delete their external resource with it;
   shared or bootstrap resources orphan.
-- Renaming a 1Password item requires renaming it in 1Password and every
-  reference together. Keep Kubernetes resource names independent of item titles.
+- Title 1Password items `App: <name>` in `apps/`, else `Platform: <name>`,
+  without cluster names. Rename every reference too; keep Kubernetes names
+  independent.
 
 ## Secrets & Identity
 

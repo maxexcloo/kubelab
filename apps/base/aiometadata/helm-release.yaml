@@ -109,11 +109,11 @@ spec:
           gethomepage.dev/group: Media
           gethomepage.dev/href: https://aiometadata.${public_domain}
           gethomepage.dev/icon: sh-aiometadata
-          gethomepage.dev/name: &title AIOMetadata
+          gethomepage.dev/name: AIOMetadata
           monitoring.excloo.dev/enabled: "true"
           # The root page starts a Pocket ID sign-in on every probe.
           monitoring.excloo.dev/path: /health/ready
-          onepassword.excloo.dev/item: *title
+          onepassword.excloo.dev/item: "App: AIOMetadata"
         hostnames:
           - aiometadata.${public_domain}
           - aiometadata.${cluster_name}.excloo.dev

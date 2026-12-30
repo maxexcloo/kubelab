@@ -13,4 +13,4 @@ spec:
     launchURL: https://photos.${public_domain}
     name: Immich
     notes: Photo Manager
-  item: Immich
+  item: "App: Immich"

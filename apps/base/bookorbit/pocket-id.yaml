@@ -11,4 +11,4 @@ spec:
     launchURL: https://books.${public_domain}
     name: BookOrbit
     notes: Digital Library
-  item: BookOrbit
+  item: "App: BookOrbit"
