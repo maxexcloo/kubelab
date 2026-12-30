@@ -1,5 +1,5 @@
 [tools]
-# Matches the Flux components, which are upgraded by hand.
+# Matches the committed Flux components; bump it when upgrading them by hand.
 flux2 = "2.10.2"
 kubeconform = "0.8.0"
 # Follows the cluster Kubernetes version in Homelab.
