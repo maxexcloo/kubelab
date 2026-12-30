@@ -19,7 +19,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/maxexcloo/talk
-              tag: 2026.12.30-52
+              tag: 2026.12.30-54
             # Leave the Service before Talk stops accepting connections.
             lifecycle:
               preStop:
