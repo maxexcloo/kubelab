@@ -4,7 +4,7 @@ flux2 = "2.10.2"
 kubeconform = "0.8.0"
 # Follows the cluster Kubernetes version in Homelab.
 kubectl = "1.38.0"
-opentofu = "1.13.13"
+opentofu = "1.13.14"
 
 # Bootstrap
 [tasks.bootstrap]
