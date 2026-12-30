@@ -84,18 +84,21 @@ class Handler(BaseHTTPRequestHandler):
         try:
             upstream.request("GET", path, headers=self.forwarded())
             response = upstream.getresponse()
-            if response.status != 200:
-                self.relay_error(response)
-                return None
-            return json.load(response)
+            body = response.read()
+        except (OSError, http.client.HTTPException):
+            self.reply(502, {"error": {"message": "The upstream is unavailable"}})
+            return None
         finally:
             upstream.close()
+        if response.status != 200:
+            self.relay_error(response, body)
+            return None
+        return json.loads(body)
 
     def forwarded(self):
         return {k: v for k, v in self.headers.items() if k.lower() not in HOP_HEADERS}
 
-    def relay_error(self, response):
-        body = response.read()
+    def relay_error(self, response, body):
         self.send_response(response.status)
         for key, value in response.getheaders():
             if key.lower() not in HOP_HEADERS:

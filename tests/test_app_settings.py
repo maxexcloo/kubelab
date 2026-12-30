@@ -1,8 +1,15 @@
 """Shared app policy and derived settings must survive native composition."""
 
+import http.client
 import json
+import os
+import runpy
+import socket
 import subprocess
+import threading
 import unittest
+from http.server import ThreadingHTTPServer
+from unittest import mock
 
 from support import CLUSTERS, ROOT, read_resources, read_yaml, repository_resources
 
@@ -494,6 +501,44 @@ class BifrostSidecarTests(unittest.TestCase):
                     expected,
                     f"oauth2-proxy {field} in {source} differs from {component_source}",
                 )
+
+
+class BifrostRouterTests(unittest.TestCase):
+    def test_refused_upstream_is_answered_with_502(self):
+        # A bound socket that never listens refuses connections and keeps its port.
+        with socket.socket() as refused:
+            refused.bind(("127.0.0.1", 0))
+            url = f"http://127.0.0.1:{refused.getsockname()[1]}"
+            environment = {
+                "CLIPROXY_URL": url,
+                "LOCAL_AUTO": "",
+                "LOCAL_AUTO_UNCENSORED": "",
+                "PORT": "0",
+                "RADIANCE_URL": url,
+            }
+            with mock.patch.dict(os.environ, environment):
+                router = runpy.run_path(ROOT / "apps/base/bifrost/router.py")
+            handler = router["Handler"]
+            server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            self.addCleanup(server.server_close)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.shutdown)
+            for path in ("/cliproxy/v1/models", "/local/v1/models"):
+                with (
+                    self.subTest(path=path),
+                    mock.patch.object(handler, "log_message"),
+                ):
+                    client = http.client.HTTPConnection(
+                        *server.server_address, timeout=5
+                    )
+                    self.addCleanup(client.close)
+                    client.request("GET", path)
+                    response = client.getresponse()
+                    self.assertEqual(response.status, 502)
+                    self.assertEqual(
+                        json.load(response),
+                        {"error": {"message": "The upstream is unavailable"}},
+                    )
 
 
 if __name__ == "__main__":
