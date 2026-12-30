@@ -16,6 +16,12 @@
       matchFileNames: ["platform/bootstrap/flux-system/gotk-components.yaml"],
     },
     {
+      description: "The Flux CLI version follows the Flux components",
+      enabled: false,
+      matchDepNames: ["flux2"],
+      matchFileNames: [".mise.toml"],
+    },
+    {
       description: "GHCR lists more tags than Renovate pages through; Immich's releases match its image tags",
       matchPackageNames: ["ghcr.io/immich-app/immich-machine-learning"],
       overrideDatasource: "github-releases",
