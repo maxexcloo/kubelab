@@ -579,15 +579,6 @@
             }
           },
           {
-            "ESPresense Companion": {
-              "description": "Room Presence • mbk-luna",
-              "icon": "https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png",
-              "href": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
-              "siteMonitor": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
-              "weight": 0
-            }
-          },
-          {
             "Faikin": {
               "description": "Air Conditioner Controller • mbk-living-room-air-conditioner",
               "icon": "mdi-air-conditioner",
@@ -620,15 +611,6 @@
               "icon": "mdi-tablet-dashboard",
               "href": "http://dashboard-tablet.mbk.excloo.net:2324",
               "siteMonitor": "http://dashboard-tablet.mbk.excloo.net:2324",
-              "weight": 0
-            }
-          },
-          {
-            "Matter Server": {
-              "description": "Matter Device Management • mbk-luna",
-              "icon": "sh-matter-light",
-              "href": "https://luna.mbk.excloo.net/app/core_matter_server",
-              "siteMonitor": "https://luna.mbk.excloo.net/app/core_matter_server",
               "weight": 0
             }
           },
@@ -1185,29 +1167,11 @@
             }
           },
           {
-            "ESPresense Companion": {
-              "description": "Room Presence",
-              "icon": "https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png",
-              "href": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
-              "siteMonitor": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion",
-              "weight": 0
-            }
-          },
-          {
             "Home Assistant Matter Hub": {
               "description": "Matter Bridge",
               "icon": "sh-home-assistant-matter-hub",
               "href": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh",
               "siteMonitor": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh",
-              "weight": 0
-            }
-          },
-          {
-            "Matter Server": {
-              "description": "Matter Device Management",
-              "icon": "sh-matter-light",
-              "href": "https://luna.mbk.excloo.net/app/core_matter_server",
-              "siteMonitor": "https://luna.mbk.excloo.net/app/core_matter_server",
               "weight": 0
             }
           },
