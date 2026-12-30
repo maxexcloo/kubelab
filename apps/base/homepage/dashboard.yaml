@@ -1,7 +1,7 @@
 # Homepage's presentation of Homelab's machines, services and providers. Their
 # names, URLs and monitoring flags come from Homelab's inventory.json at this
 # revision; `mise run render:homepage --update` moves it to Homelab's main.
-homelab_revision: 3cd945e8adc464db45d112f167cf5b86272a7004
+homelab_revision: 812ec7d49a8524715f471b40351eb85f2cdc170f
 # Tunnels in the Infrastructure Inventory item, named after a machine or cluster.
 cloudflare_tunnels:
   - luna
@@ -85,10 +85,6 @@ services:
     description: ESP Device Builder
     group: Smart Home
     icon: sh-esphome
-  luna/espresense-companion:
-    description: Room Presence
-    group: Smart Home
-    icon: https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png
   luna/management:
     description: Smart Home & Automations
     group: Smart Home
@@ -100,10 +96,6 @@ services:
     description: Matter Bridge
     group: Smart Home
     icon: sh-home-assistant-matter-hub
-  luna/matter-server:
-    description: Matter Device Management
-    group: Smart Home
-    icon: sh-matter-light
   luna/roborock:
     description: Local Vacuum Server
     group: Smart Home
