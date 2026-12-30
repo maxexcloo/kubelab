@@ -496,8 +496,8 @@ def comparable(item, required=frozenset()):
     result = {key: value for key, value in item.items() if key not in ignored}
     fields = result.get("fields") or []
     if item.get("category") == "LOGIN":
-        # Sign-in fields are built into logins, so 1Password may restore blank ones;
-        # their presence alone must not cause a rewrite on every run.
+        # Connect restores blank sign-in fields that a login's write omits, so their
+        # presence alone must not cause a rewrite on every run.
         fields = [field for field in fields if not blank_sign_in(field, required)]
     # Connect always returns notes ahead of sectioned fields, whatever was written.
     result["fields"] = sorted(fields, key=lambda field: field.get("id") == "notesPlain")

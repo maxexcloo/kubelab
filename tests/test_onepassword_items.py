@@ -579,7 +579,7 @@ class ReconcilerTests(unittest.TestCase):
             } | extra
 
         class LoginConnect(FakeConnect):
-            """Restores blank sign-in fields on every write, as 1Password may."""
+            """Restores blank sign-in fields on every update, as Connect does."""
 
             def __call__(self, path, *, body=None, method="GET"):
                 result = super().__call__(path, body=body, method=method)
