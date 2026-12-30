@@ -1,9 +1,10 @@
 [tools]
-flux2 = "latest"
-kubeconform = "latest"
+# Matches the Flux components, which are upgraded by hand.
+flux2 = "2.10.2"
+kubeconform = "0.8.0"
 # Follows the cluster Kubernetes version in Homelab.
 kubectl = "1.38.0"
-opentofu = "latest"
+opentofu = "1.13.13"
 
 # Bootstrap
 [tasks.bootstrap]
