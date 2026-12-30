@@ -1,0 +1,90 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bifrost
+spec:
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 4180
+        - port: 8080
+    # Metrics, through the proxy that adds their sign-in.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vmagent
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: studio
+              app.kubernetes.io/name: studio
+      ports:
+        - port: 4180
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: karakeep
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: karakeep
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kuroshiro
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kuroshiro
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: librechat
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: librechat
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: papra
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: papra
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: reactive-resume
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: reactive-resume
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: studio
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/controller: studio
+              app.kubernetes.io/name: studio
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: sure
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: sure
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: today
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: today
+      ports:
+        - port: 8080
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bifrost
+  policyTypes:
+    - Ingress

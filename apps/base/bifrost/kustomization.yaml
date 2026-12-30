@@ -5,12 +5,15 @@ resources:
   - external-secrets.yaml
   - helm-release.yaml
   - namespace.yaml
+  - network-policy.yaml
   - pocket-id.yaml
   - private-dns.yaml
   - route.yaml
   - service.yaml
   - storage.yaml
   - vm-service-scrape.yaml
+components:
+  - ../../components/default-deny
 configMapGenerator:
   - name: oauth2-proxy
     files:
