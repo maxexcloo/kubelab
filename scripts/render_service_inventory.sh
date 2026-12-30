@@ -50,7 +50,8 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
       .cluster = strenv(CLUSTER)
     ' "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${secret_file}"
   done < <(
-    yq eval -N -r 'select(.apiVersion == "kustomize.toolkit.fluxcd.io/v1" and .kind == "Kustomization") | .spec.path' "${cluster_file}" |
+    yq eval --from-file scripts/flux_kustomizations.yq "${cluster_file}" |
+      yq eval -N -r '.spec.path' |
       sort -u
   )
 done

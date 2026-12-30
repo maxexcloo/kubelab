@@ -10,7 +10,6 @@ metadata:
     gethomepage.dev/href: https://openspeedtest-neptune.${cluster_name}.excloo.dev
     gethomepage.dev/icon: sh-openspeedtest
     gethomepage.dev/name: OpenSpeedTest (${cluster_name}-neptune)
-    gethomepage.dev/pod-selector: app.kubernetes.io/instance=openspeedtest-neptune
     monitoring.excloo.dev/enabled: "true"
   labels:
     app.kubernetes.io/name: openspeedtest-neptune
