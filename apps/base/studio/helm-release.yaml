@@ -30,7 +30,7 @@ spec:
               SUITE: betterbench
             image:
               repository: ghcr.io/maxexcloo/betterbench
-              tag: v26.12.2.2-441
+              tag: v26.12.2.2-549
             probes:
               liveness: &betterbenchHealth
                 enabled: true
@@ -84,7 +84,7 @@ spec:
               XDG_CACHE_HOME: /data/qualitybench/cache
             image:
               repository: ghcr.io/maxexcloo/qualitybench
-              tag: v0.5.0-448
+              tag: v0.5.0-549
             probes:
               liveness: &qualitybenchHealth
                 enabled: true
@@ -110,7 +110,7 @@ spec:
               - /data/benchmarks/qualitybench
             image:
               repository: ghcr.io/maxexcloo/betterbench
-              tag: v26.12.2.2-441
+              tag: v26.12.2.2-549
       main:
         pod:
           # kubectl exec and logs reach Studio, not the ctrld sidecar listed before it.
