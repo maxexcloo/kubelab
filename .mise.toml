@@ -1,6 +1,7 @@
 [tools]
 # Matches the committed Flux components; bump it when upgrading them by hand.
 flux2 = "2.10.2"
+flyctl = "latest"
 kubeconform = "0.8.0"
 # Follows the cluster Kubernetes version in Homelab.
 kubectl = "1.38.0"

@@ -1,0 +1,99 @@
+name: Gatus
+
+on:
+  pull_request:
+    paths:
+      - .github/scripts/fly.py
+      - .github/workflows/gatus.yaml
+      - .mise.toml
+      - apps/**
+      - clusters/**
+      - gatus/**
+      - platform/**
+      - scripts/**
+      - tests/test_fly.py
+      - tests/test_render.py
+  # Homelab still deploys this Fly app, so nothing starts a deployment here by itself.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy Even When The Rendered Configuration Is Unchanged
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: gatus-${{ github.ref }}
+
+env:
+  GATUS_RENDER_DIRECTORY: /tmp/gatus-render
+
+jobs:
+  render:
+    # Branch protection requires the Check workflow's job, so this one needs another name.
+    name: Check Gatus
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set Up Shared Tools & Tasks
+        uses: maxexcloo/dotfiles/.github/actions/mise@main
+        with:
+          # The Check workflow runs check:base.
+          base-tools: false
+          tools: flux2 jq kubectl python uv yq
+      # Deployments wait for these; the Check workflow runs the whole suite.
+      - name: Run Gatus Tests
+        run: |
+          python -B -m unittest discover -s tests -p test_fly.py
+          python -B -m unittest discover -s tests -p test_render.py
+      - name: Render
+        run: mise run gatus:render
+      - if: github.ref == 'refs/heads/main'
+        name: Upload Rendered Configuration
+        uses: actions/upload-artifact@v7
+        with:
+          if-no-files-found: error
+          name: gatus
+          path: ${{ env.GATUS_RENDER_DIRECTORY }}
+          retention-days: 1
+
+  deploy:
+    name: Deploy Gatus
+    if: github.ref == 'refs/heads/main'
+    needs: render
+    runs-on: ubuntu-latest
+    # Only jobs on main can read this environment's secrets.
+    environment: gatus
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set Up Shared Tools & Tasks
+        uses: maxexcloo/dotfiles/.github/actions/mise@main
+        with:
+          base-tools: false
+          tools: flyctl python
+      - name: Download Rendered Configuration
+        uses: actions/download-artifact@v8
+        with:
+          name: gatus
+          path: ${{ env.GATUS_RENDER_DIRECTORY }}
+      - name: Deploy
+        env:
+          CLOUDFLARE_ACCESS_CLIENT_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
+          CLOUDFLARE_ACCESS_CLIENT_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          GATUS_SKIP_UNCHANGED: ${{ !inputs.force }}
+          PUSHOVER_APPLICATION_TOKEN: ${{ secrets.PUSHOVER_APPLICATION_TOKEN }}
+          PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TAILSCALE_OAUTH_CLIENT_SECRET: ${{ secrets.TAILSCALE_OAUTH_CLIENT_SECRET }}
+        run: |
+          : "${FLY_API_TOKEN:?Apply the Homelab cloud stack to set the gatus environment secrets}"
+          python .github/scripts/fly.py

@@ -47,9 +47,22 @@ never Git.
 
 ## Gatus
 
-`gatus/` is a copy of Homelab's Gatus status page, which Homelab still deploys; nothing
-here deploys it yet. `mise run gatus:render` resolves no secrets, reads this checkout's
-routes and Homelab's inventory at the pinned commit, and prints its output directory. Set
+[status.excloo.com](https://status.excloo.com) runs Gatus on Fly.io, configured from
+this repository's routes and Homelab's `inventory.json` at the commit pinned for
+Homepage. A Homelab inventory change reaches it only when that pin moves.
+
+Homelab still deploys it. [gatus.yaml](.github/workflows/gatus.yaml) checks and renders
+pull requests here, and deploys only when run by hand on `main`; don't run it while
+Homelab's Gatus workflow is enabled, as both would deploy the same Fly app. It skips the
+deployment when the rendered configuration is unchanged and Gatus is healthy, unless run
+with `force`, and removes Fly secrets not declared in the rendered `secrets.toml`.
+
+Homelab's `cloud` stack writes the credentials to this repository's `gatus` environment,
+which only jobs on `main` can read. After rotating one, apply that stack, then run the
+workflow with `force`. Gatus alerts through Pushover, or by Resend email when either
+Pushover credential is empty.
+
+`mise run gatus:render` resolves no secrets and prints its output directory. Set
 `GATUS_RENDER_DIRECTORY` to choose an unused output path, or `HOMELAB_DIRECTORY` to read a
 local Homelab checkout.
 
