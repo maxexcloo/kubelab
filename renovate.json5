@@ -1,6 +1,9 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>maxexcloo/dotfiles//renovate/default.json5"],
+  // The Render workflow adds Homepage's files to the Homelab pin's branch; ignoring
+  // its commits keeps that branch Renovate's to update and automerge.
+  gitIgnoredAuthors: ["41898282+github-actions[bot]@users.noreply.github.com"],
   lockFileMaintenance: { enabled: false },
   packageRules: [
     {
@@ -26,6 +29,11 @@
       matchPackageNames: ["ghcr.io/immich-app/immich-machine-learning"],
       overrideDatasource: "github-releases",
       overridePackageName: "immich-app/immich",
+    },
+    {
+      description: "Homelab's main moves often; follow it once a night in Sydney",
+      matchDepNames: ["https://github.com/maxexcloo/homelab"],
+      schedule: ["* 15-18 * * *"],
     },
     {
       description: "Images publishes immutable <release>-<build> tags",
