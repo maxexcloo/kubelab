@@ -95,7 +95,6 @@ DASHBOARD = {
         },
         "two": {"nodes": {"rhea-2": {"labels": {"network": "external"}}}},
     },
-    "homelab_revision": "0" * 40,
     "providers": {
         "cloudflare": {
             "description": "DNS",
@@ -205,6 +204,37 @@ def render(*extra, dashboard=DASHBOARD, settings=None, widgets=None):
         settings or {"layout": {"Overview": {"columns": 3}, "Providers": {}}},
         widgets or [],
     )
+
+
+class PinTests(unittest.TestCase):
+    def pin(self, reference):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "kustomization.yaml"
+        path.write_text(
+            f"components:\n  - {render_homepage.HOMELAB}//clusters/one?ref={reference}\n"
+        )
+        patcher = mock.patch.object(render_homepage, "PIN", path)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_update_moves_the_pin_to_main(self):
+        self.pin("a" * 40)
+        self.assertEqual(render_homepage.homelab_revision(), "a" * 40)
+        with mock.patch.object(
+            render_homepage.subprocess,
+            "check_output",
+            return_value=f"{'b' * 40}\trefs/heads/main\n",
+        ):
+            render_homepage.update_revision()
+        self.assertEqual(render_homepage.homelab_revision(), "b" * 40)
+
+    def test_branches_and_short_commits_fail(self):
+        for reference in ("main", "a" * 7):
+            with self.subTest(reference=reference):
+                self.pin(reference)
+                with self.assertRaisesRegex(ValueError, "one full Homelab commit SHA"):
+                    render_homepage.homelab_revision()
 
 
 class RouteTests(unittest.TestCase):

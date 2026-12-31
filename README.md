@@ -32,10 +32,12 @@ Edit workload configuration in `apps/base/<application>` and select it through
 
 Homepage serves a static configuration in `apps/base/homepage/generated`, rendered
 from the `gethomepage.dev/*` route annotations in every cluster's manifests,
-`dashboard.yaml` and Homelab's `inventory.json` at the revision pinned there.
+`dashboard.yaml` and Homelab's `inventory.json`. `clusters/syd/settings/kustomization.yaml`
+pins the Homelab commit for both the inventory and the cluster settings Flux reads, so
+Homelab's setting changes reach the cluster only when that pin moves.
 
 Run `mise run render:homepage` after changing routes, placement or
-`dashboard.yaml`, and add `--update` to pick up Homelab changes from its `main`.
+`dashboard.yaml`, and add `--update` to move the pin to Homelab's `main`.
 Set `HOMELAB_DIRECTORY` to preview a local Homelab checkout instead. `mise run check`
 fails while the committed files are out of date.
 
