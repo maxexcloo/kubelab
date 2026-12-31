@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Homelab's Gatus renderer consumes this inventory.
+# The Gatus renderer consumes this inventory.
 all_routes=false
 manifest_directory=""
 

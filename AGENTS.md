@@ -2,8 +2,9 @@
 
 ## Scope & Ownership
 
-- `kubelab` owns in-cluster workloads, routes and app-scoped integrations;
-  `homelab` owns cluster substrate, inventory, B2 buckets and WAF rules.
+- `kubelab` owns in-cluster workloads, routes, app-scoped integrations and Gatus
+  (`status.excloo.com` on Fly.io); `homelab` owns cluster substrate, inventory, B2
+  buckets and WAF rules.
 - Prefer upstream Helm charts, then `bjw-s/app-template`, then direct manifests.
 - Upgrade Flux manually with `flux install --export`.
 - Merge Renovate `kubectl` minor updates only once `homelab` runs that version.

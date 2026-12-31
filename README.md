@@ -51,11 +51,10 @@ never Git.
 this repository's routes and Homelab's `inventory.json` at the commit pinned for
 Homepage. A Homelab inventory change reaches it only when that pin moves.
 
-Homelab still deploys it. [gatus.yaml](.github/workflows/gatus.yaml) checks and renders
-pull requests here, and deploys only when run by hand on `main`; don't run it while
-Homelab's Gatus workflow is enabled, as both would deploy the same Fly app. It skips the
-deployment when the rendered configuration is unchanged and Gatus is healthy, unless run
-with `force`, and removes Fly secrets not declared in the rendered `secrets.toml`.
+[gatus.yaml](.github/workflows/gatus.yaml) checks and renders pull requests, and deploys
+after each push to `main` that changes more than app image tags. It skips the deployment
+when the rendered configuration is unchanged and Gatus is healthy, unless run by hand with
+`force`, and removes Fly secrets not declared in the rendered `secrets.toml`.
 
 Homelab's `cloud` stack writes the credentials to this repository's `gatus` environment,
 which only jobs on `main` can read. After rotating one, apply that stack, then run the

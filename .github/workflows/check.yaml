@@ -19,6 +19,8 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
+    outputs:
+      refresh: ${{ steps.changes.outcome == 'success' && steps.changes.outputs.tags_only != 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -48,9 +50,17 @@ jobs:
       - if: steps.changes.outputs.tags_only != 'true'
         name: Run Checks
         run: mise run check
-      # Homelab runs its own checks, and later tag changes no longer retry a refresh that a failed check skipped.
-      - if: ${{ !cancelled() && github.event_name == 'push' && steps.changes.outcome == 'success' && steps.changes.outputs.tags_only != 'true' }}
-        name: Refresh External Monitoring
+
+  gatus:
+    name: Refresh Gatus
+    # Gatus runs its own checks, and later tag changes no longer retry a refresh that a failed check skipped.
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.check.outputs.refresh == 'true' }}
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch Gatus Workflow
         env:
-          GH_TOKEN: ${{ secrets.HOMELAB_DISPATCH_TOKEN }}
-        run: gh workflow run gatus.yaml --ref main --repo maxexcloo/homelab
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run gatus.yaml --ref main --repo "$GITHUB_REPOSITORY"
