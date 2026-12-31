@@ -27,8 +27,8 @@ spec:
               IMMICH_URL: http://immich-server.immich.svc.cluster.local:2283
               TZ: ${time_zone}
             image:
-              repository: ghcr.io/maxexcloo/home-dashboard
-              tag: 2026.12.31-45
+              repository: ghcr.io/maxexcloo/dashboard-tablet
+              tag: 2026.12.31-47
             probes:
               liveness: &health
                 path: /version

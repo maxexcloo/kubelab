@@ -81,10 +81,10 @@
       matchPackageNames: ["ghcr.io/maxexcloo/studio", "ghcr.io/maxexcloo/studio-agent"],
     },
     {
-      description: "Home Dashboard, Talk and Today's workflows deploy their images directly through deploy-kubelab pull requests",
+      description: "Dashboard Tablet, Talk and Today's workflows deploy their images directly through deploy-kubelab pull requests",
       enabled: false,
       matchPackageNames: [
-        "ghcr.io/maxexcloo/home-dashboard",
+        "ghcr.io/maxexcloo/dashboard-tablet",
         "ghcr.io/maxexcloo/talk",
         "ghcr.io/maxexcloo/today",
       ],
