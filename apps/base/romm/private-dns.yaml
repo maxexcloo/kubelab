@@ -3,7 +3,8 @@ kind: PrivateDNSRecord
 metadata:
   name: romm
 spec:
+  controlDOnly: true
   crossplane:
     compositionRef:
-      name: private-dns-record-control-d-only
+      name: private-dns-record
   hostname: games.${public_domain}
