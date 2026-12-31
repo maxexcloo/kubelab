@@ -1,9 +1,0 @@
-# Kubernetes creates this namespace; Flux only adds the label that admits its private routes.
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: kube-system
-  annotations:
-    kustomize.toolkit.fluxcd.io/prune: disabled
-  labels:
-    gateway.excloo.dev/private-access: "true"

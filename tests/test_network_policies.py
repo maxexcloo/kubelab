@@ -129,6 +129,8 @@ class NetworkPolicyTests(unittest.TestCase):
                 for item in resources
                 if item["kind"] == "Namespace"
             }
+            # Kubernetes creates this one, so no manifest declares it.
+            namespaces.add("kube-system")
             policies = {}
             for item in resources:
                 if item["kind"] == "NetworkPolicy" and "Ingress" in item["spec"].get(

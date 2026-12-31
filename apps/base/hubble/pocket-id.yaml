@@ -1,0 +1,15 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: hubble
+spec:
+  client:
+    callbackURLs:
+      - https://hubble.${cluster_name}.excloo.dev/oauth2/callback
+    icon: sh-cilium
+    id: hubble
+    launchURL: https://hubble.${cluster_name}.excloo.dev
+    name: Hubble
+    notes: Network Observability
+    pkceEnabled: true
+  item: "App: Hubble"
