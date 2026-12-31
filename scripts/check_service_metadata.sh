@@ -37,6 +37,7 @@ jq -e \
     ($resources | map(select(.kind == "PrivateDNSRecord") | {
       cluster, hostname: .spec.hostname, namespace: .metadata.namespace,
       composition: (.spec.crossplane.compositionRef.name // "private-dns-record"),
+      controlDOnly: (.spec.controlDOnly == true),
       source: ("PrivateDNSRecord/" + .metadata.namespace + "/" + .metadata.name)
     })) as $private_dns |
     def public_route:
@@ -99,13 +100,14 @@ jq -e \
             .cluster == $dns.cluster and public_route and (.hostnames | index($dns.hostname)) != null
           )) as $public |
           select(
-            if $public then .composition != "private-dns-record-control-d-only"
-            else .composition != "private-dns-record"
+            # Records may still choose Control D only with the Composition name.
+            if $public then (.controlDOnly or .composition == "private-dns-record-control-d-only") | not
+            else .controlDOnly or .composition != "private-dns-record"
             end
           ) |
           .source + " (" + .hostname + "): use " +
-          (if $public then "private-dns-record-control-d-only for a public hostname"
-           else "private-dns-record to publish a private hostname in Cloudflare" end)))
+          (if $public then "controlDOnly: true for a public hostname"
+           else "private-dns-record without controlDOnly: true to publish a private hostname in Cloudflare" end)))
     ] |
     if length > 0 then error(join("\n")) else true end
   ' "${route_file}" >/dev/null
