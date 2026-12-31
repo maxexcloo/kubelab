@@ -1,0 +1,53 @@
+name: Render
+
+on:
+  pull_request:
+    paths:
+      - clusters/syd/settings/kustomization.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  cancel-in-progress: true
+  group: render-${{ github.ref }}
+
+jobs:
+  homepage:
+    name: Render Homepage
+    # Renovate moves the Homelab pin but cannot render Homepage from it. Fork branches get no write token.
+    if: startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.head_ref }}
+      - name: Set Up Shared Tools & Tasks
+        uses: maxexcloo/dotfiles/.github/actions/mise@main
+        with:
+          base-tools: false
+          tools: flux2 kubectl python yq
+      - name: Render
+        run: mise run render:homepage
+      - name: Push Rendered Files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git add apps/base/homepage/generated
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          # Renovate ignores this author, so it keeps updating and automerging the branch.
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git commit -m "Render Homepage"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$HEAD_REF"
+          # Pushes with this token start no workflows, so run the required check on the new commit.
+          gh workflow run check.yaml --ref "$HEAD_REF" --repo "$GITHUB_REPOSITORY"

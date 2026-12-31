@@ -36,8 +36,13 @@ from the `gethomepage.dev/*` route annotations in every cluster's manifests,
 pins the Homelab commit for both the inventory and the cluster settings Flux reads, so
 Homelab's setting changes reach the cluster only when that pin moves.
 
+Renovate moves the pin to Homelab's `main` in a nightly pull request.
+[render.yaml](.github/workflows/render.yaml) commits the re-rendered files to that
+branch and reruns the required check, so the pull request merges itself only once
+the committed files match the pin.
+
 Run `mise run render:homepage` after changing routes, placement or
-`dashboard.yaml`, and add `--update` to move the pin to Homelab's `main`.
+`dashboard.yaml`, and add `--update` to move the pin by hand without waiting.
 Set `HOMELAB_DIRECTORY` to preview a local Homelab checkout instead. `mise run check`
 fails while the committed files are out of date.
 
