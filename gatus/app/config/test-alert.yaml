@@ -1,0 +1,11 @@
+# Temporary: proves alerts still arrive after the deployment moved; remove once confirmed.
+endpoints:
+  - group: Providers
+    name: Test Alert
+    url: https://status.excloo.com/health
+    interval: 30s
+    alerts:
+      - type: ${GATUS_ALERT_TYPE}
+    conditions:
+      # Never true, so the endpoint always fails.
+      - "[STATUS] == 599"
