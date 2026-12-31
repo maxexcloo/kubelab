@@ -44,27 +44,46 @@ class ServiceInventoryTests(unittest.TestCase):
                     check=False,
                 )
 
-            result = check()
-            self.assertEqual(result.returncode, 0, result.stderr)
+            private_message = (
+                "use private-dns-record without controlDOnly: true "
+                "to publish a private hostname in Cloudflare"
+            )
+            public_message = "use controlDOnly: true for a public hostname"
+
+            def assert_modes(cases):
+                for name, control_d_only, message in cases:
+                    with self.subTest(composition=name, controlDOnly=control_d_only):
+                        composition["name"] = name
+                        dns["spec"].pop("controlDOnly", None)
+                        if control_d_only is not None:
+                            dns["spec"]["controlDOnly"] = control_d_only
+                        result = check()
+                        if message is None:
+                            self.assertEqual(result.returncode, 0, result.stderr)
+                        else:
+                            self.assertNotEqual(result.returncode, 0)
+                            self.assertIn(message, result.stderr)
+
+            legacy = "private-dns-record-control-d-only"
+            public_cases = (
+                ("private-dns-record", True, None),
+                (legacy, None, None),
+                ("private-dns-record", None, public_message),
+                ("private-dns-record", False, public_message),
+            )
+            assert_modes(public_cases)
+
             public = routes.pop("public")
             routes["private"]["annotations"] = public["annotations"]
-            result = check()
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(
-                "use private-dns-record to publish a private hostname in Cloudflare",
-                result.stderr,
+            assert_modes(
+                (
+                    ("private-dns-record", None, None),
+                    ("private-dns-record", False, None),
+                    ("private-dns-record", True, private_message),
+                    (legacy, None, private_message),
+                )
             )
-            composition["name"] = "private-dns-record"
-            result = check()
-            self.assertEqual(result.returncode, 0, result.stderr)
+
             del routes["private"]["annotations"]
             routes["public"] = public
-            result = check()
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(
-                "use private-dns-record-control-d-only for a public hostname",
-                result.stderr,
-            )
-            composition["name"] = "private-dns-record-control-d-only"
-            result = check()
-            self.assertEqual(result.returncode, 0, result.stderr)
+            assert_modes(public_cases)
