@@ -5,7 +5,7 @@ components:
   # Homepage and Gatus read Homelab's inventory.json at this revision too. Renovate
   # moves it to Homelab's main nightly and the Render workflow re-renders Homepage.
   # renovate: datasource=git-refs depName=https://github.com/maxexcloo/homelab
-  - https://github.com/maxexcloo/homelab//clusters/syd/settings?ref=83e5bb576356b91b915bd6a4d25200c1886aafc9
+  - https://github.com/maxexcloo/homelab//clusters/syd/settings?ref=52944f7441cbc16a242a8f189c06f88d950a2c71
 patches:
   - path: settings.yaml
     target:
