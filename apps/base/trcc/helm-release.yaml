@@ -11,7 +11,7 @@ spec:
           main:
             image: &image
               repository: ghcr.io/maxexcloo/trcc
-              tag: v9.12.10-549
+              tag: v9.12.10-552
             probes:
               # Sends a frame over USB; the daemon reconnects a lost cooler itself.
               readiness: &health
