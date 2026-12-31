@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
 components:
   - ../../components/workload
+  - ../../components/default-deny
 configMapGenerator:
   - name: trcc
     files:

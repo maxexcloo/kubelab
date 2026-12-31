@@ -9,6 +9,8 @@ from support import CLUSTERS, repository_resources
 EXTERNAL_CONSUMERS = [
     # Kuroshiro keeps the Today plugin's polling URL in its database.
     ("kuroshiro", "kuroshiro", "today.today", 8080),
+    # Studio's image defaults to Radiance's address.
+    ("studio", "studio", "radiance.radiance", 8000),
 ]
 
 # URLs no NetworkPolicy admits: (consumer namespace, host, port) to the reason.
