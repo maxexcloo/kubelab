@@ -13,7 +13,7 @@ on:
       - scripts/**
       - tests/test_fly.py
       - tests/test_render.py
-  # Homelab still deploys this Fly app, so nothing starts a deployment here by itself.
+  # The Check workflow dispatches this when a push to main may have changed the rendered configuration.
   workflow_dispatch:
     inputs:
       force:

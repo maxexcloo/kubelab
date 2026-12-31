@@ -2,19 +2,20 @@
 
 ## Scope & Ownership
 
-- `kubelab` owns in-cluster workloads, routes and app-scoped integrations;
-  `homelab` owns cluster substrate, inventory, B2 buckets and WAF rules.
+- `kubelab` owns in-cluster workloads, routes, app-scoped integrations and Gatus
+  (`status.excloo.com` on Fly.io); `homelab` owns cluster substrate, inventory, B2
+  buckets and WAF rules.
 - Prefer upstream Helm charts, then `bjw-s/app-template`, then direct manifests.
 - Upgrade Flux manually with `flux install --export`.
 - Merge Renovate `kubectl` minor updates only once `homelab` runs that version.
 
 ## Safety & Live Changes
 
-- Do not change a live route without explicit approval and a reviewed plan.
+- Never change a live route without explicit approval and a reviewed plan.
 - Crossplane resources owned by an app delete their external resource with it;
   shared or bootstrap resources orphan.
 - Title 1Password items `App: <name>` in `apps/`, else `Platform: <name>`,
-  without cluster names. Rename every reference too; keep Kubernetes names
+  without cluster names. Rename every reference; keep Kubernetes names
   independent.
 
 ## Secrets & Identity
@@ -44,15 +45,15 @@
 - Preserve deployed names and immutable selector labels (`main` controller and
   service with `forceRename`). Use `apps/components/application` for standard
   app-template workloads and `apps/components/workload` for specialised ones.
-- Do not use `secretGenerator`. Cluster overlays disable Flux `postBuild`
+- Never use `secretGenerator`. Cluster overlays disable Flux `postBuild`
   substitution on all ConfigMaps so mounted scripts and assets stay intact.
 - Cross-cluster and cluster `${variables}` live in `platform/settings` and
   `clusters/<cluster>/settings`; Flux substitution is strict.
 
 ## Verification & Delivery
 
-- For a values change to a live `HelmRelease`, run
+- For values changes to a live `HelmRelease`, run
   `helm upgrade --dry-run=server` against the release (since `helm template`
-  misses upgrade-time checks). Land any new secrets in an earlier PR.
+  misses upgrade-time checks). Land new secrets in an earlier PR.
 - Deliver via pull request; Flux deploys `main` on merge (`mise run deploy`
   verifies the workload at the merged revision).
