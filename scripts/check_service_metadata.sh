@@ -100,13 +100,12 @@ jq -e \
             .cluster == $dns.cluster and public_route and (.hostnames | index($dns.hostname)) != null
           )) as $public |
           select(
-            # Records may still choose Control D only with the Composition name.
-            if $public then (.controlDOnly or .composition == "private-dns-record-control-d-only") | not
+            if $public then (.controlDOnly | not) or .composition != "private-dns-record"
             else .controlDOnly or .composition != "private-dns-record"
             end
           ) |
           .source + " (" + .hostname + "): use " +
-          (if $public then "controlDOnly: true for a public hostname"
+          (if $public then "private-dns-record with controlDOnly: true for a public hostname"
            else "private-dns-record without controlDOnly: true to publish a private hostname in Cloudflare" end)))
     ] |
     if length > 0 then error(join("\n")) else true end

@@ -48,7 +48,9 @@ class ServiceInventoryTests(unittest.TestCase):
                 "use private-dns-record without controlDOnly: true "
                 "to publish a private hostname in Cloudflare"
             )
-            public_message = "use controlDOnly: true for a public hostname"
+            public_message = (
+                "use private-dns-record with controlDOnly: true for a public hostname"
+            )
 
             def assert_modes(cases):
                 for name, control_d_only, message in cases:
@@ -67,7 +69,8 @@ class ServiceInventoryTests(unittest.TestCase):
             legacy = "private-dns-record-control-d-only"
             public_cases = (
                 ("private-dns-record", True, None),
-                (legacy, None, None),
+                (legacy, None, public_message),
+                (legacy, True, public_message),
                 ("private-dns-record", None, public_message),
                 ("private-dns-record", False, public_message),
             )
@@ -81,6 +84,7 @@ class ServiceInventoryTests(unittest.TestCase):
                     ("private-dns-record", False, None),
                     ("private-dns-record", True, private_message),
                     (legacy, None, private_message),
+                    (legacy, True, private_message),
                 )
             )
 
