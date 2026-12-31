@@ -524,6 +524,14 @@
             }
           },
           {
+            "Hubble": {
+              "description": "Network Observability • syd/saturn",
+              "href": "https://hubble.syd.excloo.dev",
+              "icon": "sh-cilium",
+              "weight": 0
+            }
+          },
+          {
             "OpenSpeedTest (Neptune)": {
               "description": "Network Speed Test • syd/neptune",
               "href": "https://openspeedtest-neptune.syd.excloo.dev",
@@ -794,6 +802,14 @@
               "description": "Home Assistant Wall Dashboard",
               "href": "https://home-dashboard.syd.excloo.dev",
               "icon": "sh-home-assistant",
+              "weight": 0
+            }
+          },
+          {
+            "Hubble": {
+              "description": "Network Observability",
+              "href": "https://hubble.syd.excloo.dev",
+              "icon": "sh-cilium",
               "weight": 0
             }
           },
@@ -1489,6 +1505,14 @@
               "description": "Home Assistant Wall Dashboard",
               "href": "https://home-dashboard.syd.excloo.dev",
               "icon": "sh-home-assistant",
+              "weight": 0
+            }
+          },
+          {
+            "Hubble": {
+              "description": "Network Observability",
+              "href": "https://hubble.syd.excloo.dev",
+              "icon": "sh-cilium",
               "weight": 0
             }
           },
