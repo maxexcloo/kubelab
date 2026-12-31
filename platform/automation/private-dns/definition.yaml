@@ -21,6 +21,10 @@ spec:
             spec:
               type: object
               properties:
+                controlDOnly:
+                  default: false
+                  description: Whether to publish only a Control D rule, for a hostname that public DNS already serves.
+                  type: boolean
                 controlDProfileID:
                   default: ${control_d_profile}
                   maxLength: 128
