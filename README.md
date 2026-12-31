@@ -32,16 +32,26 @@ Edit workload configuration in `apps/base/<application>` and select it through
 
 Homepage serves a static configuration in `apps/base/homepage/generated`, rendered
 from the `gethomepage.dev/*` route annotations in every cluster's manifests,
-`dashboard.yaml` and Homelab's `inventory.json` at the revision pinned there.
+`dashboard.yaml` and Homelab's `inventory.json`. `clusters/syd/settings/kustomization.yaml`
+pins the Homelab commit for both the inventory and the cluster settings Flux reads, so
+Homelab's setting changes reach the cluster only when that pin moves.
 
 Run `mise run render:homepage` after changing routes, placement or
-`dashboard.yaml`, and add `--update` to pick up Homelab changes from its `main`.
+`dashboard.yaml`, and add `--update` to move the pin to Homelab's `main`.
 Set `HOMELAB_DIRECTORY` to preview a local Homelab checkout instead. `mise run check`
 fails while the committed files are out of date.
 
 Add a node to `dashboard.yaml` when it joins a cluster. Provider IDs come from the
 `Platform: Infrastructure Inventory` 1Password item as `HOMEPAGE_VAR_*` variables,
 never Git.
+
+## Gatus
+
+`gatus/` is a copy of Homelab's Gatus status page, which Homelab still deploys; nothing
+here deploys it yet. `mise run gatus:render` resolves no secrets, reads this checkout's
+routes and Homelab's inventory at the pinned commit, and prints its output directory. Set
+`GATUS_RENDER_DIRECTORY` to choose an unused output path, or `HOMELAB_DIRECTORY` to read a
+local Homelab checkout.
 
 ## Syncthing
 
@@ -61,6 +71,7 @@ releases in a different namespace, use `namespace/release` as the application.
 | `mise run check`                                     | Validate manifests, metadata, formatting, scripts and tests       |
 | `mise run deploy <cluster> <application> [revision]` | Reconcile and verify the workload and its owning Kustomization    |
 | `mise run fmt`                                       | Format project files                                              |
+| `mise run gatus:render`                              | Render Gatus's configuration without deploying it                 |
 | `mise run render:homepage [--update]`                | Render Homepage's configuration, optionally from newer Homelab    |
 | `mise run setup`                                     | Install Git hooks                                                 |
 | `mise run status <cluster> [application]`            | Show reconciliation status or watch an application's Helm release |

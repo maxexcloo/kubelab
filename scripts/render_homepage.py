@@ -19,6 +19,8 @@ HOMELAB = "https://github.com/maxexcloo/homelab"
 INVENTORY_URL = (
     "https://raw.githubusercontent.com/maxexcloo/homelab/{revision}/inventory.json"
 )
+# Flux builds the cluster settings from Homelab at the revision pinned here.
+PIN = ROOT / "clusters/syd/settings/kustomization.yaml"
 TABS = ("Home", "Clusters", "Servers")
 
 
@@ -37,15 +39,27 @@ def to_yaml(value):
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 
-def update_revision(dashboard):
-    """Pin Homelab's main in dashboard.yaml."""
+def homelab_revision():
+    """Read the Homelab commit that the cluster settings pin."""
+    revisions = re.findall(
+        rf"{re.escape(HOMELAB)}//\S+\?ref=([0-9a-f]{{40}})$",
+        PIN.read_text("utf-8"),
+        re.MULTILINE,
+    )
+    if len(revisions) != 1:
+        raise ValueError(f"Expected one full Homelab commit SHA in {PIN}")
+    return revisions[0]
+
+
+def update_revision():
+    """Pin Homelab's main in the cluster settings."""
     reference = subprocess.check_output(
         ["git", "ls-remote", "--exit-code", HOMELAB, "refs/heads/main"], text=True
     )
-    path = APP / "dashboard.yaml"
-    old, new = dashboard["homelab_revision"], reference.split()[0]
-    path.write_text(path.read_text("utf-8").replace(old, new), encoding="utf-8")
-    dashboard["homelab_revision"] = new
+    content = PIN.read_text("utf-8")
+    PIN.write_text(
+        content.replace(homelab_revision(), reference.split()[0]), encoding="utf-8"
+    )
 
 
 def read_inventory(revision):
@@ -521,6 +535,12 @@ def main():
     arguments = parser.parse_args()
     if arguments.check and arguments.update:
         parser.error("--check and --update are mutually exclusive")
+    if arguments.manifests and arguments.update:
+        parser.error("--update renders the manifests again, so it takes none")
+
+    # The manifests include Homelab's cluster settings, so move the pin first.
+    if arguments.update:
+        update_revision()
 
     with tempfile.TemporaryDirectory(prefix="kubelab-homepage.") as temporary:
         manifests = arguments.manifests
@@ -531,12 +551,10 @@ def main():
             )
         (dashboard,) = read_yaml(APP / "dashboard.yaml")
         routes = read_routes(manifests, dashboard["clusters"])
-    if arguments.update:
-        update_revision(dashboard)
 
     files = render(
         routes,
-        read_inventory(dashboard["homelab_revision"]),
+        read_inventory(homelab_revision()),
         dashboard,
         json.loads((APP / "settings.json").read_text("utf-8")),
         json.loads((APP / "widgets.json").read_text("utf-8")),

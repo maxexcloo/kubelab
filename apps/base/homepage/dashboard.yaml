@@ -1,7 +1,6 @@
 # Homepage's presentation of Homelab's machines, services and providers. Their
-# names, URLs and monitoring flags come from Homelab's inventory.json at this
-# revision; `mise run render:homepage --update` moves it to Homelab's main.
-homelab_revision: 812ec7d49a8524715f471b40351eb85f2cdc170f
+# names, URLs and monitoring flags come from Homelab's inventory.json at the
+# revision pinned in clusters/syd/settings/kustomization.yaml.
 # Tunnels in the "Platform: Infrastructure Inventory" item, named after a machine or cluster.
 cloudflare_tunnels:
   - luna
