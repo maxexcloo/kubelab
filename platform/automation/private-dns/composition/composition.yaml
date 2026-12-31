@@ -20,7 +20,9 @@ spec:
             {{- $metadata := .observed.composite.resource.metadata }}
             {{- $spec := .observed.composite.resource.spec }}
             {{- /* Private hostnames resolve through public DNS; only public ones need a Control D rule. */}}
-            {{- if ne (dig "crossplane" "compositionRef" "name" "" $spec) "private-dns-record-control-d-only" }}
+            {{- /* Records choose that with controlDOnly or, until they all do, with the Composition's name. */}}
+            {{- $composition := dig "crossplane" "compositionRef" "name" "" $spec }}
+            {{- if not (or (dig "controlDOnly" false $spec) (eq $composition "private-dns-record-control-d-only")) }}
             apiVersion: externaldns.k8s.io/v1alpha1
             kind: DNSEndpoint
             metadata:
