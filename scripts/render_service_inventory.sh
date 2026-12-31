@@ -35,9 +35,9 @@ if [[ -z "${manifest_directory}" ]]; then
 fi
 
 inventory_file="${temporary_directory}/inventory.jsonl"
-secret_file="${temporary_directory}/secrets.jsonl"
+access_file="${temporary_directory}/access.jsonl"
 : >"${inventory_file}"
-: >"${secret_file}"
+: >"${access_file}"
 
 for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   cluster="$(basename "${cluster_file}" .yaml)"
@@ -46,9 +46,9 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
     ALL_ROUTES="${all_routes}" CLUSTER="${cluster}" yq eval --from-file scripts/service_routes.yq -I=0 -N -o=json \
       "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${inventory_file}"
     CLUSTER="${cluster}" yq eval -I=0 -N -o=json '
-      select(.kind == "ClusterSecretStore" or .kind == "CloudflareAccessApplication" or .kind == "ExternalSecret" or .kind == "SecretStore") |
+      select(.kind == "CloudflareAccessApplication") |
       .cluster = strenv(CLUSTER)
-    ' "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${secret_file}"
+    ' "${manifest_directory}/${target}.yaml" | sed '/^null$/d; /^$/d' >>"${access_file}"
   done < <(
     yq eval --from-file scripts/flux_kustomizations.yq "${cluster_file}" |
       yq eval -N -r '.spec.path' |
@@ -56,4 +56,4 @@ for cluster_file in "${manifest_directory}"/clusters/*.yaml; do
   )
 done
 
-jq -s --slurpfile resources "${secret_file}" --from-file scripts/monitoring_headers.jq "${inventory_file}"
+jq -s --slurpfile resources "${access_file}" --from-file scripts/monitoring_headers.jq "${inventory_file}"
