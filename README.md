@@ -45,6 +45,14 @@ Add a node to `dashboard.yaml` when it joins a cluster. Provider IDs come from t
 `Platform: Infrastructure Inventory` 1Password item as `HOMEPAGE_VAR_*` variables,
 never Git.
 
+## Gatus
+
+`gatus/` is a copy of Homelab's Gatus status page, which Homelab still deploys; nothing
+here deploys it yet. `mise run gatus:render` resolves no secrets, reads this checkout's
+routes and Homelab's inventory at the pinned commit, and prints its output directory. Set
+`GATUS_RENDER_DIRECTORY` to choose an unused output path, or `HOMELAB_DIRECTORY` to read a
+local Homelab checkout.
+
 ## Syncthing
 
 Manage Syncthing peers and folders in each instance's GUI. Keep Ignore Permissions
@@ -63,6 +71,7 @@ releases in a different namespace, use `namespace/release` as the application.
 | `mise run check`                                     | Validate manifests, metadata, formatting, scripts and tests       |
 | `mise run deploy <cluster> <application> [revision]` | Reconcile and verify the workload and its owning Kustomization    |
 | `mise run fmt`                                       | Format project files                                              |
+| `mise run gatus:render`                              | Render Gatus's configuration without deploying it                 |
 | `mise run render:homepage [--update]`                | Render Homepage's configuration, optionally from newer Homelab    |
 | `mise run setup`                                     | Install Git hooks                                                 |
 | `mise run status <cluster> [application]`            | Show reconciliation status or watch an application's Helm release |

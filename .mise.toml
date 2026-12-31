@@ -67,6 +67,22 @@ depends = [
   "test:python",
 ]
 
+[tasks."gatus:render"]
+description = "Render Gatus Without Resolving Secrets Or Deploying"
+run = '''
+set -eu
+if [ -n "${GATUS_RENDER_DIRECTORY:-}" ]; then
+  output=$GATUS_RENDER_DIRECTORY
+  mkdir -p -- "$(dirname -- "$output")"
+  mkdir -- "$output"
+else
+  output=$(mktemp -d)
+fi
+cp -R gatus/app gatus/Dockerfile gatus/fly.toml gatus/secrets.toml gatus/start.sh "$output"
+uv run --script gatus/render.py "$output"
+echo "$output"
+'''
+
 [tasks."render:homepage"]
 description = "Render Homepage's Configuration, With --update To Pin Homelab Main"
 run = "python3 scripts/render_homepage.py"
