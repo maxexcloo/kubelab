@@ -38,7 +38,6 @@ select(
   "cloudflareProxied": (.annotations."external-dns.kubernetes.io/cloudflare-proxied" // ""),
   "description": (.annotations."gethomepage.dev/description" // ""),
   "group": (.annotations."gethomepage.dev/group" // "Services"),
-  "headers": ((.annotations."monitoring.excloo.dev/headers" // "{}") | from_json),
   "hostnames": .hostnames,
   "href": (.annotations."gethomepage.dev/href" // ""),
   "icon": (.annotations."gethomepage.dev/icon" // ""),
