@@ -1,0 +1,128 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bifrost
+spec:
+  values:
+    bifrost:
+      # Each server is served at /mcp/<endpointSlug>. Servers without headers accept
+      # only this pod through their network policies, except Home Assistant, which
+      # uses a secret URL path.
+      mcp:
+        enabled: true
+        # Code Mode exposes each agent server through four discovery and execution
+        # meta-tools, so clients load tool definitions on demand instead of all 500+
+        # up front.
+        clientConfigs:
+          - name: beszel
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: http://beszel.beszel.svc.cluster.local:8090/mcp
+            connectionType: http
+            endpointSlug: beszel
+            headers:
+              Authorization: env.BESZEL_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: firecrawl
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: https://mcp.firecrawl.dev/v2/mcp
+            connectionType: http
+            endpointSlug: firecrawl
+            headers:
+              Authorization: env.FIRECRAWL_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: github
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: https://api.githubcopilot.com/mcp/x/all
+            connectionType: http
+            endpointSlug: github
+            headers:
+              Authorization: env.GITHUB_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: home_assistant
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: env.HOME_ASSISTANT_MCP_URL
+            connectionType: http
+            endpointSlug: home-assistant
+            toolsToExecute: ["*"]
+          - name: immich
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://immich-mcp.immich-mcp.svc.cluster.local:5000/mcp
+            connectionType: http
+            endpointSlug: immich
+            toolsToExecute: ["*"]
+          - name: karakeep
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://karakeep-mcp.karakeep-mcp.svc.cluster.local:8000/mcp
+            connectionType: http
+            endpointSlug: karakeep
+            toolsToExecute: ["*"]
+          - name: kuroshiro
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://kuroshiro.kuroshiro.svc.cluster.local:3000/mcp
+            connectionType: http
+            endpointSlug: kuroshiro
+            toolsToExecute: ["*"]
+          - name: reactive_resume
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: http://reactive-resume.reactive-resume.svc.cluster.local:3000/mcp
+            connectionType: http
+            endpointSlug: reactive-resume
+            headers:
+              X-API-Key: env.REACTIVE_RESUME_API_KEY
+            toolsToExecute: ["*"]
+          - name: sure
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: http://sure.sure.svc.cluster.local/mcp
+            connectionType: http
+            endpointSlug: sure
+            headers:
+              Authorization: env.SURE_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: tavily
+            isCodeModeClient: true
+            authType: headers
+            httpConfig:
+              url: https://mcp.tavily.com/mcp/
+            connectionType: http
+            endpointSlug: tavily
+            headers:
+              Authorization: env.TAVILY_MCP_AUTHORIZATION
+            toolsToExecute: ["*"]
+          - name: today
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://today.today.svc.cluster.local:8080/mcp
+            connectionType: http
+            endpointSlug: today
+            toolsToExecute: ["*"]
+          - name: unifi_network
+            isCodeModeClient: true
+            authType: none
+            httpConfig:
+              url: http://unifi-network-mcp.unifi-network-mcp.svc.cluster.local:3000/mcp
+            connectionType: http
+            endpointSlug: unifi-network
+            toolsToExecute: ["*"]
+        # Clients discover tools through /mcp, so injecting them into inference requests
+        # only duplicates them and adds every server's tool definitions to each prompt.
+        toolManagerConfig:
+          disableAutoToolInject: true

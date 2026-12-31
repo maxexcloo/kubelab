@@ -23,3 +23,8 @@ configMapGenerator:
       - router.py
 configurations:
   - name-reference.yaml
+patches:
+  - path: mcp.yaml
+  - path: models.yaml
+  - path: providers.yaml
+  - path: virtual-keys.yaml
