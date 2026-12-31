@@ -119,9 +119,14 @@ class AppSettingsTests(unittest.TestCase):
 class BifrostRoutingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        values = read_yaml(ROOT / "apps/base/bifrost/helm-release.yaml")["spec"][
-            "values"
-        ]
+        # The gateway sections are patches, so only the render holds the whole release.
+        values = next(
+            resource["spec"]["values"]
+            for resource in repository_resources("apps/overlays/syd")
+            if resource["kind"] == "HelmRelease"
+            and resource["metadata"]["name"] == "bifrost"
+        )
+        cls.containers = values["extraContainers"]
         cls.governance = values["bifrost"]["governance"]
         cls.mcp = values["bifrost"]["mcp"]
         cls.overrides = values["bifrost"]["datasheetOverrides"]
@@ -162,6 +167,18 @@ class BifrostRoutingTests(unittest.TestCase):
                     )
                 ]
                 self.assertEqual(len(matched), 1)
+
+    def test_router_lists_the_models_the_local_auto_rules_serve(self):
+        router = next(item for item in self.containers if item["name"] == "router")
+        environment = {item["name"]: item["value"] for item in router["env"]}
+        served = {
+            rule["id"]: rule["targets"][0]["model"]
+            for rule in self.governance["routingRules"]
+        }
+        self.assertEqual(environment["LOCAL_AUTO"], served["local-auto"])
+        self.assertEqual(
+            environment["LOCAL_AUTO_UNCENSORED"], served["local-auto-uncensored"]
+        )
 
     def test_cloud_routes_are_allowed_by_client_keys(self):
         for key in self.governance["virtualKeys"]:

@@ -1,0 +1,314 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bifrost
+spec:
+  values:
+    bifrost:
+      governance:
+        virtualKeys:
+          - id: antigravity
+            name: Antigravity
+            value: env.VIRTUAL_KEY_ANTIGRAVITY
+            mcp_configs: &agent-mcp
+              - &mcp-beszel
+                mcp_client_name: beszel
+                tools_to_execute: ["*"]
+              - &mcp-firecrawl
+                mcp_client_name: firecrawl
+                tools_to_execute: ["*"]
+              - &mcp-home-assistant
+                mcp_client_name: home_assistant
+                tools_to_execute: ["*"]
+              - &mcp-immich
+                mcp_client_name: immich
+                tools_to_execute: ["*"]
+              - &mcp-karakeep
+                mcp_client_name: karakeep
+                tools_to_execute: ["*"]
+              - &mcp-kuroshiro
+                mcp_client_name: kuroshiro
+                tools_to_execute: ["*"]
+              - &mcp-reactive-resume
+                mcp_client_name: reactive_resume
+                tools_to_execute: ["*"]
+              - &mcp-tavily
+                mcp_client_name: tavily
+                tools_to_execute: ["*"]
+              - &mcp-today
+                mcp_client_name: today
+                tools_to_execute: ["*"]
+              - &mcp-unifi-network
+                mcp_client_name: unifi_network
+                tools_to_execute: ["*"]
+          - id: claude
+            name: Claude
+            value: env.VIRTUAL_KEY_CLAUDE
+            mcp_configs: *agent-mcp
+          - id: karakeep
+            name: Karakeep
+            value: env.VIRTUAL_KEY_KARAKEEP
+            # The cloud rule's target and fallbacks need their own provider too.
+            provider_configs: &cloud-auto
+              - provider: cloud
+                allowed_models: [auto, deepseek-flash]
+                key_ids: ["*"]
+              - provider: deepseek
+                allowed_models: [deepseek-flash]
+                key_ids: ["*"]
+              - provider: deploy
+                allowed_models: [deepseek-ai/deepseek-v4.1-flash-1214]
+                key_ids: ["*"]
+              - provider: opencode-go
+                allowed_models: [deepseek-v4.1-flash]
+                key_ids: ["*"]
+              - provider: openrouter
+                allowed_models: [deepseek/deepseek-v4.1-flash-1214]
+                key_ids: ["*"]
+              - provider: relace
+                allowed_models: [deepseek-ai/DeepSeek-V4.1-Flash-1214]
+                key_ids: ["*"]
+              - provider: vercel-token-pass
+                allowed_models: [deepseek/deepseek-v4.1-flash-1214]
+                key_ids: ["*"]
+          - id: kuroshiro
+            name: Kuroshiro
+            value: env.VIRTUAL_KEY_KUROSHIRO
+            provider_configs: *cloud-auto
+          # LibreChat offers a section per provider.
+          - id: librechat
+            name: LibreChat
+            value: env.VIRTUAL_KEY_LIBRECHAT
+            provider_configs:
+              - &abliteration
+                provider: abliteration
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &allmodels
+                provider: allmodels
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &cliproxy-grok
+                provider: cliproxy-grok
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &cloud
+                provider: cloud
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &deepseek
+                provider: deepseek
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &deploy
+                provider: deploy
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &local
+                provider: local
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              # LibreChat's OpenAI image tools.
+              - provider: local-images
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &openai
+                provider: openai
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &opencode-go
+                provider: opencode-go
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &opencode-zen
+                provider: opencode-zen
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &openrouter-chat
+                provider: openrouter
+                key_ids: ["*"]
+                allowed_models:
+                  [
+                    deepseek/deepseek-v4.1-flash-1214,
+                    minimax/minimax-m3.1-flash,
+                    minimax/minimax-m4,
+                    moonshotai/kimi-k3.1-pro,
+                    moonshotai/kimi-k3.2-flash,
+                    openrouter/auto,
+                    qwen/qwen4-max,
+                    xiaomi/mimo-v2.6-flash,
+                    xiaomi/mimo-v2.6-pro,
+                    z-ai/glm-5.3-flash,
+                    z-ai/glm-5.4,
+                  ]
+              - &openuncensored
+                provider: openuncensored
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &refuseless
+                provider: refuseless
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &relace
+                provider: relace
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &vercel
+                provider: vercel
+                allowed_models: ["*"]
+                key_ids: ["*"]
+              - &vercel-token-pass
+                provider: vercel-token-pass
+                allowed_models: ["*"]
+                key_ids: ["*"]
+          - id: opencode
+            name: OpenCode
+            value: env.VIRTUAL_KEY_OPENCODE
+            mcp_configs: *agent-mcp
+            # Agents pick cloud/ and local/ models. The rest are what the cloud rules route to.
+            provider_configs: &agent-providers
+              - provider: abliteration
+                allowed_models: [abliterated-model-large-flash-v2, abliterated-model-large-v2]
+                key_ids: ["*"]
+              - provider: allmodels
+                allowed_models:
+                  [
+                    deepseek/deepseek-v4.1-flash-abliterated:floor,
+                    moonshotai/kimi-k3.1-pro-abliterated:floor,
+                    z-ai/glm-5.3-abliterated:floor,
+                    z-ai/glm-5.3-flash-abliterated:floor,
+                  ]
+                key_ids: ["*"]
+              - *cloud
+              - provider: deepseek
+                allowed_models: [deepseek-flash]
+                key_ids: ["*"]
+              - provider: deploy
+                allowed_models: [deepseek-ai/deepseek-v4.1-flash-1214, zai-org/glm-5.3-flash]
+                key_ids: ["*"]
+              - *local
+              - provider: opencode-go
+                allowed_models:
+                  [
+                    deepseek-v4.1-flash,
+                    glm-5.3-flash,
+                    glm-5.4,
+                    kimi-k3.1-pro,
+                    kimi-k3.2-flash,
+                    mimo-v2.6-flash,
+                    mimo-v2.6-pro,
+                    minimax-m3.1-flash,
+                    minimax-m4,
+                    qwen4-max,
+                  ]
+                key_ids: ["*"]
+              - provider: openrouter
+                allowed_models:
+                  [
+                    deepseek/deepseek-v4.1-flash-1214,
+                    minimax/minimax-m3.1-flash,
+                    minimax/minimax-m4,
+                    moonshotai/kimi-k3.1-pro,
+                    moonshotai/kimi-k3.2-flash,
+                    qwen/qwen4-max,
+                    xiaomi/mimo-v2.6-flash,
+                    xiaomi/mimo-v2.6-pro,
+                    z-ai/glm-5.3-flash,
+                    z-ai/glm-5.4,
+                  ]
+                key_ids: ["*"]
+              - provider: openuncensored
+                allowed_models:
+                  [
+                    deepseek-v4.1-flash-1214-uncensored,
+                    glm-5.3-flash-uncensored,
+                    glm-5.3-uncensored,
+                    kimi-k3.1-pro-uncensored,
+                  ]
+                key_ids: ["*"]
+              - provider: refuseless
+                allowed_models:
+                  [
+                    deepseek-v4.1-flash-abliterated-fast,
+                    glm-5.3-abliterated,
+                    glm-5.3-flash-abliterated,
+                    kimi-k3.1-pro-abliterated,
+                  ]
+                key_ids: ["*"]
+              - provider: relace
+                allowed_models: [deepseek-ai/DeepSeek-V4.1-Flash-1214, moonshotai/kimi-k3.1-pro]
+                key_ids: ["*"]
+              - provider: vercel-token-pass
+                allowed_models:
+                  [
+                    deepseek/deepseek-v4.1-flash-1214,
+                    moonshotai/kimi-k3.1-pro,
+                    zai/glm-5.3-flash,
+                    zai/glm-5.4,
+                  ]
+                key_ids: ["*"]
+          # The owner's personal key for LibreChat's restricted MCP servers.
+          - id: owner
+            name: Owner
+            value: env.VIRTUAL_KEY_OWNER
+            mcp_configs:
+              - *mcp-beszel
+              - mcp_client_name: github
+                tools_to_execute: ["*"]
+              - *mcp-home-assistant
+              - *mcp-immich
+              - *mcp-karakeep
+              - *mcp-kuroshiro
+              - mcp_client_name: sure
+                tools_to_execute: ["*"]
+              - *mcp-today
+              - *mcp-unifi-network
+          - id: papra
+            name: Papra
+            value: env.VIRTUAL_KEY_PAPRA
+            provider_configs: *cloud-auto
+          - id: pi
+            name: Pi
+            value: env.VIRTUAL_KEY_PI
+            mcp_configs: *agent-mcp
+            provider_configs: *agent-providers
+          - id: reactive-resume
+            name: Reactive Resume
+            value: env.VIRTUAL_KEY_REACTIVE_RESUME
+            provider_configs: *cloud-auto
+          # Unattended agents get models, web search and page fetching only.
+          - id: sandbox
+            name: Sandbox
+            value: env.VIRTUAL_KEY_SANDBOX
+            mcp_configs: [*mcp-firecrawl, *mcp-tavily]
+            provider_configs: *agent-providers
+          - id: studio
+            name: Studio
+            value: env.VIRTUAL_KEY_STUDIO
+            # The cloud rules' targets and fallbacks need their own provider too. Chat
+            # lists every chat model these providers serve.
+            provider_configs:
+              - *abliteration
+              - *allmodels
+              - *cliproxy-grok
+              - *cloud
+              - *deepseek
+              - *deploy
+              - *local
+              - *openai
+              - *opencode-go
+              - *opencode-zen
+              - *openrouter-chat
+              - *openuncensored
+              - *refuseless
+              - *relace
+              - *vercel
+              - *vercel-token-pass
+          - id: sure
+            name: Sure
+            value: env.VIRTUAL_KEY_SURE
+            provider_configs: *cloud-auto
+          - id: today
+            name: Today
+            value: env.VIRTUAL_KEY_TODAY
+            provider_configs: *cloud-auto

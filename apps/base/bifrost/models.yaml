@@ -1,0 +1,431 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bifrost
+spec:
+  values:
+    bifrost:
+      # Publishes the cloud/ aliases and their metadata. base_model becomes
+      # normalized_name. Costs are marginal USD per token, so an alias carries its first target's
+      # price, or none for a subscription. Its limits are the smallest its target and fallbacks
+      # report, so a fallback never truncates a chat the alias accepted. Likewise an alias reads
+      # images only when its target and every fallback do.
+      datasheetOverrides:
+        - &cloud-alias
+          provider: cloud
+          model: deepseek-flash
+          mode: chat
+          is_custom: true
+          pricing_patch: &deepseek-flash-pricing
+            base_model: cloud-deepseek-flash
+            architecture: &reads-images
+              input_modalities: [text, image]
+              output_modalities: [text]
+            context_length: 1000000
+            max_output_tokens: 262144
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: deepseek-flash-uncensored
+          pricing_patch: &deepseek-flash-uncensored-pricing
+            base_model: cloud-deepseek-flash-uncensored
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 1.2e-7
+            output_cost_per_token: 4.5e-7
+            cache_read_input_token_cost: 2.5e-8
+        - <<: *cloud-alias
+          model: glm
+          pricing_patch:
+            base_model: cloud-glm
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: glm-flash
+          pricing_patch:
+            base_model: cloud-glm-flash
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 131000
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: glm-flash-uncensored
+          pricing_patch:
+            base_model: cloud-glm-flash-uncensored
+            architecture: &reads-text
+              input_modalities: [text]
+              output_modalities: [text]
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 1.2e-7
+            output_cost_per_token: 5.0e-7
+            cache_read_input_token_cost: 2.5e-8
+        - <<: *cloud-alias
+          model: glm-uncensored
+          pricing_patch:
+            base_model: cloud-glm-uncensored
+            architecture: *reads-text
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 3.9e-7
+            output_cost_per_token: 1.32e-6
+            cache_read_input_token_cost: 1.5e-7
+        - <<: *cloud-alias
+          model: kimi
+          pricing_patch:
+            base_model: cloud-kimi
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 262144
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: kimi-flash
+          pricing_patch:
+            base_model: cloud-kimi-flash
+            architecture: *reads-images
+            context_length: 1048576
+            max_output_tokens: 943718
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: kimi-uncensored
+          pricing_patch:
+            base_model: cloud-kimi-uncensored
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 2.25e-6
+            output_cost_per_token: 4.5e-6
+            cache_read_input_token_cost: 2.25e-7
+        - <<: *cloud-alias
+          model: minimax
+          pricing_patch:
+            base_model: cloud-minimax
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 262144
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: minimax-flash
+          pricing_patch:
+            base_model: cloud-minimax-flash
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 524288
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: mimo
+          pricing_patch:
+            base_model: cloud-mimo
+            architecture: *reads-images
+            context_length: 1048576
+            max_output_tokens: 131072
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: mimo-flash
+          pricing_patch:
+            base_model: cloud-mimo-flash
+            architecture: *reads-images
+            context_length: 1048576
+            max_output_tokens: 131072
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        - <<: *cloud-alias
+          model: qwen
+          pricing_patch:
+            base_model: cloud-qwen
+            architecture: *reads-images
+            context_length: 1000000
+            max_output_tokens: 131072
+            input_cost_per_token: 0.0
+            output_cost_per_token: 0.0
+            cache_read_input_token_cost: 0.0
+        # The auto aliases copy the metadata of the alias they chain to.
+        - <<: *cloud-alias
+          model: auto
+          pricing_patch:
+            <<: *deepseek-flash-pricing
+            base_model: cloud-auto
+        - <<: *cloud-alias
+          model: auto-uncensored
+          pricing_patch:
+            <<: *deepseek-flash-uncensored-pricing
+            base_model: cloud-auto-uncensored
+      governance:
+        # Each cloud/ alias serves one model, falling back in order to the same model
+        # elsewhere. The uncensored aliases name the model they abliterate. The auto aliases
+        # are what apps use: cloud/ ones chain to another alias, and local/ ones never leave
+        # Radiance.
+        routingRules:
+          - id: cloud-auto
+            name: Cloud Auto
+            chain_rule: true
+            cel_expression: "provider == 'cloud' && model == 'auto'"
+            enabled: true
+            priority: 0
+            scope: global
+            targets:
+              - provider: cloud
+                model: deepseek-flash
+                weight: 1.0
+          - id: cloud-auto-uncensored
+            name: Cloud Auto Uncensored
+            chain_rule: true
+            cel_expression: "provider == 'cloud' && model == 'auto-uncensored'"
+            enabled: true
+            priority: 1
+            scope: global
+            targets:
+              - provider: cloud
+                model: deepseek-flash-uncensored
+                weight: 1.0
+          - id: cloud-deepseek-flash
+            name: Cloud DeepSeek Flash
+            cel_expression: "provider == 'cloud' && model == 'deepseek-flash'"
+            enabled: true
+            fallbacks:
+              - model: deepseek-v4.1-flash
+                provider: opencode-go
+              - model: deepseek-ai/deepseek-v4.1-flash-1214
+                provider: deploy
+              - model: deepseek-ai/DeepSeek-V4.1-Flash-1214
+                provider: relace
+              - model: deepseek-flash
+                provider: deepseek
+              - model: deepseek/deepseek-v4.1-flash-1214
+                provider: openrouter
+            priority: 2
+            scope: global
+            targets:
+              - provider: vercel-token-pass
+                model: deepseek/deepseek-v4.1-flash-1214
+                weight: 1.0
+          - id: cloud-deepseek-flash-uncensored
+            name: Cloud DeepSeek Flash Uncensored
+            cel_expression: "provider == 'cloud' && model == 'deepseek-flash-uncensored'"
+            enabled: true
+            fallbacks:
+              - model: deepseek/deepseek-v4.1-flash-abliterated:floor
+                provider: allmodels
+              - model: deepseek-v4.1-flash-1214-uncensored
+                provider: openuncensored
+              - model: abliterated-model-large-flash-v2
+                provider: abliteration
+            priority: 3
+            scope: global
+            targets:
+              - provider: refuseless
+                model: deepseek-v4.1-flash-abliterated-fast
+                weight: 1.0
+          - id: cloud-glm
+            name: Cloud GLM
+            cel_expression: "provider == 'cloud' && model == 'glm'"
+            enabled: true
+            fallbacks:
+              - model: glm-5.4
+                provider: opencode-go
+              - model: z-ai/glm-5.4
+                provider: openrouter
+            priority: 4
+            scope: global
+            targets:
+              - provider: vercel-token-pass
+                model: zai/glm-5.4
+                weight: 1.0
+          - id: cloud-glm-flash
+            name: Cloud GLM Flash
+            cel_expression: "provider == 'cloud' && model == 'glm-flash'"
+            enabled: true
+            fallbacks:
+              - model: glm-5.3-flash
+                provider: opencode-go
+              - model: zai-org/glm-5.3-flash
+                provider: deploy
+              - model: z-ai/glm-5.3-flash
+                provider: openrouter
+            priority: 5
+            scope: global
+            targets:
+              - provider: vercel-token-pass
+                model: zai/glm-5.3-flash
+                weight: 1.0
+          - id: cloud-glm-flash-uncensored
+            name: Cloud GLM Flash Uncensored
+            cel_expression: "provider == 'cloud' && model == 'glm-flash-uncensored'"
+            enabled: true
+            fallbacks:
+              - model: z-ai/glm-5.3-flash-abliterated:floor
+                provider: allmodels
+              - model: glm-5.3-flash-uncensored
+                provider: openuncensored
+            priority: 6
+            scope: global
+            targets:
+              - provider: refuseless
+                model: glm-5.3-flash-abliterated
+                weight: 1.0
+          - id: cloud-glm-uncensored
+            name: Cloud GLM Uncensored
+            cel_expression: "provider == 'cloud' && model == 'glm-uncensored'"
+            enabled: true
+            fallbacks:
+              - model: glm-5.3-abliterated
+                provider: refuseless
+              - model: z-ai/glm-5.3-abliterated:floor
+                provider: allmodels
+              - model: abliterated-model-large-v2
+                provider: abliteration
+            priority: 7
+            scope: global
+            targets:
+              - provider: openuncensored
+                model: glm-5.3-uncensored
+                weight: 1.0
+          - id: cloud-kimi
+            name: Cloud Kimi
+            cel_expression: "provider == 'cloud' && model == 'kimi'"
+            enabled: true
+            fallbacks:
+              - model: kimi-k3.1-pro
+                provider: opencode-go
+              - model: moonshotai/kimi-k3.1-pro
+                provider: relace
+              - model: moonshotai/kimi-k3.1-pro
+                provider: openrouter
+            priority: 8
+            scope: global
+            targets:
+              - provider: vercel-token-pass
+                model: moonshotai/kimi-k3.1-pro
+                weight: 1.0
+          - id: cloud-kimi-flash
+            name: Cloud Kimi Flash
+            cel_expression: "provider == 'cloud' && model == 'kimi-flash'"
+            enabled: true
+            fallbacks:
+              - model: moonshotai/kimi-k3.2-flash
+                provider: openrouter
+            priority: 9
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: kimi-k3.2-flash
+                weight: 1.0
+          - id: cloud-kimi-uncensored
+            name: Cloud Kimi Uncensored
+            cel_expression: "provider == 'cloud' && model == 'kimi-uncensored'"
+            enabled: true
+            fallbacks:
+              - model: kimi-k3.1-pro-abliterated
+                provider: refuseless
+              - model: moonshotai/kimi-k3.1-pro-abliterated:floor
+                provider: allmodels
+            priority: 10
+            scope: global
+            targets:
+              - provider: openuncensored
+                model: kimi-k3.1-pro-uncensored
+                weight: 1.0
+          - id: cloud-minimax
+            name: Cloud MiniMax
+            cel_expression: "provider == 'cloud' && model == 'minimax'"
+            enabled: true
+            fallbacks:
+              - model: minimax/minimax-m4
+                provider: openrouter
+            priority: 11
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: minimax-m4
+                weight: 1.0
+          - id: cloud-minimax-flash
+            name: Cloud MiniMax Flash
+            cel_expression: "provider == 'cloud' && model == 'minimax-flash'"
+            enabled: true
+            fallbacks:
+              - model: minimax/minimax-m3.1-flash
+                provider: openrouter
+            priority: 12
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: minimax-m3.1-flash
+                weight: 1.0
+          - id: cloud-mimo
+            name: Cloud MiMo
+            cel_expression: "provider == 'cloud' && model == 'mimo'"
+            enabled: true
+            fallbacks:
+              - model: xiaomi/mimo-v2.6-pro
+                provider: openrouter
+            priority: 13
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: mimo-v2.6-pro
+                weight: 1.0
+          - id: cloud-mimo-flash
+            name: Cloud MiMo Flash
+            cel_expression: "provider == 'cloud' && model == 'mimo-flash'"
+            enabled: true
+            fallbacks:
+              - model: xiaomi/mimo-v2.6-flash
+                provider: openrouter
+            priority: 14
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: mimo-v2.6-flash
+                weight: 1.0
+          - id: cloud-qwen
+            name: Cloud Qwen
+            cel_expression: "provider == 'cloud' && model == 'qwen'"
+            enabled: true
+            fallbacks:
+              - model: qwen/qwen4-max
+                provider: openrouter
+            priority: 15
+            scope: global
+            targets:
+              - provider: opencode-go
+                model: qwen4-max
+                weight: 1.0
+          - id: local-auto
+            name: Local Auto
+            cel_expression: "provider == 'local' && model == 'auto'"
+            enabled: true
+            priority: 16
+            scope: global
+            targets:
+              - provider: local
+                model: qwen4-35b-a3b
+                weight: 1.0
+          - id: local-auto-uncensored
+            name: Local Auto Uncensored
+            cel_expression: "provider == 'local' && model == 'auto-uncensored'"
+            enabled: true
+            priority: 17
+            scope: global
+            targets:
+              - provider: local
+                model: gemma-4-31b-heretic
+                weight: 1.0

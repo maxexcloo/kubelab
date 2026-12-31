@@ -1,0 +1,191 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bifrost
+spec:
+  values:
+    bifrost:
+      providers:
+        abliteration:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: abliteration
+              models: ["*"]
+              value: env.ABLITERATION_API_KEY
+          network_config:
+            base_url: https://api.abliteration.ai
+        allmodels:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: allmodels
+              models: ["*"]
+              value: env.ALLMODELS_API_KEY
+          network_config:
+            base_url: https://api.allmodels.io/oai
+        # The router lists CLIProxyAPI's models with their context; see router.py.
+        cliproxy-grok:
+          custom_provider_config:
+            base_provider_type: openai
+            request_path_overrides:
+              list_models: http://127.0.0.1:8090/cliproxy/v1/models
+          keys:
+            - name: cliproxy-grok
+              models: ["regex:^grok-.*"]
+              value: env.CLIPROXY_API_KEY
+          network_config:
+            allow_private_network: true
+            base_url: http://cliproxyapi.cliproxyapi.svc.cluster.local:8317
+        # The catalogue publishes the names from datasheetOverrides. Routing rules handle calls.
+        cloud:
+          custom_provider_config:
+            base_provider_type: openai
+            allowed_requests:
+              list_models: true
+          keys:
+            - name: cloud
+              models:
+                - auto
+                - auto-uncensored
+                - deepseek-flash
+                - deepseek-flash-uncensored
+                - glm
+                - glm-flash
+                - glm-flash-uncensored
+                - glm-uncensored
+                - kimi
+                - kimi-flash
+                - kimi-uncensored
+                - minimax
+                - minimax-flash
+                - mimo
+                - mimo-flash
+                - qwen
+              value: env.RADIANCE_API_KEY
+          network_config:
+            allow_private_network: true
+            base_url: http://127.0.0.1:8090/cloud
+        deepseek:
+          keys:
+            - name: deepseek
+              models: ["*"]
+              value: env.DEEPSEEK_API_KEY
+        deploy:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: deploy
+              models: ["*"]
+              value: env.DEPLOY_API_KEY
+          network_config:
+            base_url: https://api.deploy.com/api
+        # The router lists Radiance's chat/ aliases, so the Local section shows only chat models.
+        local:
+          custom_provider_config:
+            base_provider_type: openai
+            request_path_overrides:
+              list_models: http://127.0.0.1:8090/local/v1/models
+          keys:
+            - name: local
+              models: ["*"]
+              value: env.RADIANCE_API_KEY
+          network_config: &radiance-network
+            allow_private_network: true
+            base_url: http://radiance.radiance.svc.cluster.local:8000
+            # Leave time for Radiance's 600-second model load and the response to start.
+            default_request_timeout_in_seconds: 660
+        # Radiance's full model list for image requests; local lists only its chat aliases.
+        local-images:
+          custom_provider_config:
+            base_provider_type: openai
+            allowed_requests:
+              image_edit: true
+              image_generation: true
+              list_models: true
+              passthrough: true
+          keys:
+            - name: local-images
+              models: ["*"]
+              value: env.RADIANCE_API_KEY
+          network_config: *radiance-network
+          # The typed edit drops Radiance's scale and outscale fields and the reply's scale, so
+          # upscalers call /openai_passthrough/v1/images/edits with x-model-provider: local-images.
+          passthrough:
+            allowed_routes:
+              - methods: [POST]
+                path: /v1/images/edits
+        openai:
+          keys:
+            - name: openai
+              models: ["*"]
+              value: env.OPENAI_API_KEY
+        opencode-go:
+          keys:
+            - name: opencode-go
+              models: ["*"]
+              value: env.OPENCODE_API_KEY
+        opencode-zen:
+          keys:
+            - name: opencode-zen
+              models: ["*"]
+              value: env.OPENCODE_API_KEY
+        openrouter:
+          keys:
+            - name: openrouter
+              models: ["*"]
+              value: env.OPENROUTER_API_KEY
+        openuncensored:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: openuncensored
+              models: ["*"]
+              value: env.OPENUNCENSORED_API_KEY
+          network_config:
+            base_url: https://api.openuncensored.com
+        refuseless:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: refuseless
+              models: ["*"]
+              value: env.REFUSELESS_API_KEY
+          network_config:
+            base_url: https://api.refuseless.com
+        relace:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: relace
+              models: ["*"]
+              value: env.RELACE_API_KEY
+          network_config:
+            base_url: https://models.relace.ai
+        vercel:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: vercel
+              models: ["*"]
+              value: env.VERCEL_API_KEY
+          network_config:
+            base_url: https://ai-gateway.vercel.sh
+        vercel-token-pass:
+          custom_provider_config:
+            base_provider_type: openai
+          keys:
+            - name: vercel-token-pass
+              models:
+                - amazon/ergo-1.0
+                - deepseek/deepseek-v4.1-flash
+                - deepseek/deepseek-v4.1-flash-1017
+                - deepseek/deepseek-v4.1-flash-1214
+                - moonshotai/kimi-k3
+                - moonshotai/kimi-k3.1-pro
+                - zai/glm-5.3
+                - zai/glm-5.3-flash
+                - zai/glm-5.4
+              value: env.VERCEL_TOKEN_PASS_API_KEY
+          network_config:
+            base_url: https://ai-gateway.vercel.sh
