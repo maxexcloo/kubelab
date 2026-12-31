@@ -1,10 +1,13 @@
 import importlib.util
+import json
 import sys
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+from support import read_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("render", ROOT / "gatus/render.py")
@@ -46,6 +49,24 @@ class CredentialTests(unittest.TestCase):
         self.assertEqual(secrets["B"], {})
         self.assertTrue(secrets["PUSHOVER_USER_KEY"]["optional"])
         self.assertEqual(secrets["RESEND_API_KEY"], {})
+
+    def test_only_the_main_deploy_job_receives_every_secret(self):
+        declared = tomllib.loads((ROOT / "gatus/secrets.toml").read_text())["secrets"]
+        expected = {
+            "FLY_API_TOKEN",
+            *declared,
+            *render.CLOUDFLARE_ACCESS_HEADERS.values(),
+        }
+        workflow = read_yaml(ROOT / ".github/workflows/gatus.yaml")
+        deploy = workflow["jobs"].pop("deploy")
+        self.assertNotIn("secrets.", json.dumps(workflow))
+        self.assertEqual(deploy["environment"], "gatus")
+        self.assertEqual(deploy["if"], "github.ref == 'refs/heads/main'")
+        (step,) = [step for step in deploy["steps"] if "env" in step]
+        self.assertEqual(
+            {name: value for name, value in step["env"].items() if "secrets." in value},
+            {name: f"${{{{ secrets.{name} }}}}" for name in expected},
+        )
 
 
 def machine(**overrides):
