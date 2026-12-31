@@ -893,21 +893,17 @@ spec:
           # The owner's personal key for LibreChat's restricted MCP servers.
           - id: owner
             name: Owner
-            allow_all_providers: true
             value: env.VIRTUAL_KEY_OWNER
             mcp_configs:
               - *mcp-beszel
-              - *mcp-firecrawl
               - mcp_client_name: github
                 tools_to_execute: ["*"]
               - *mcp-home-assistant
               - *mcp-immich
               - *mcp-karakeep
               - *mcp-kuroshiro
-              - *mcp-reactive-resume
               - mcp_client_name: sure
                 tools_to_execute: ["*"]
-              - *mcp-tavily
               - *mcp-today
               - *mcp-unifi-network
           - id: papra
