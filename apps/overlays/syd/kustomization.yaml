@@ -12,6 +12,7 @@ resources:
   - ../../base/cliproxyapi
   - ../../base/home-dashboard
   - ../../base/homepage
+  - ../../base/hubble
   - ../../base/immich
   - ../../base/immich-mcp
   - ../../base/karakeep

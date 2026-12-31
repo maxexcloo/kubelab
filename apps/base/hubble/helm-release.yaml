@@ -1,0 +1,49 @@
+# The Cilium release runs Hubble UI in kube-system (platform/networking/cilium); this
+# release only signs browsers in before passing them to it.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: application
+spec:
+  values:
+    controllers:
+      main:
+        containers:
+          oauth2-proxy:
+            env:
+              OAUTH2_PROXY_REDIRECT_URL: https://hubble.${cluster_name}.excloo.dev/oauth2/callback
+              # Flow metadata covers every namespace, so only administrators may sign in.
+              OIDC_ALLOWED_GROUPS: '["administrators"]'
+              OIDC_SCOPE: openid profile email groups
+              UPSTREAM_URI: http://hubble-ui.kube-system.svc.cluster.local
+    defaultPodOptions:
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+    route:
+      private:
+        annotations:
+          gethomepage.dev/description: Network Observability
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: Operations
+          gethomepage.dev/href: https://hubble.${cluster_name}.excloo.dev
+          gethomepage.dev/icon: sh-cilium
+          gethomepage.dev/name: Hubble
+          onepassword.excloo.dev/item: "App: Hubble"
+        hostnames:
+          - hubble.${cluster_name}.excloo.dev
+        labels:
+          app.kubernetes.io/name: "{{ .Release.Name }}"
+        parentRefs:
+          - name: private
+            namespace: networking
+    service:
+      main:
+        controller: main
+        forceRename: "{{ .Release.Name }}"
+        ports:
+          http:
+            protocol: HTTP
