@@ -44,7 +44,12 @@ spec:
             secretKeyRef:
               name: forgejo-credentials
               key: metrics-token
-        # Encrypts stored credentials such as push mirrors'. The chart writes it only on first
+        - name: FORGEJO__MAILER__PASSWD
+          valueFrom:
+            secretKeyRef:
+              name: forgejo-credentials
+              key: smtp-password
+        # Encrypts stored credentials such as mirrors'. The chart writes it only on first
         # install, so changing it later has no effect.
         - name: FORGEJO__SECURITY__SECRET_KEY
           valueFrom:
@@ -65,6 +70,13 @@ spec:
           HOST: forgejo-database-rw:5432
           NAME: forgejo
           SSL_MODE: require
+        mailer:
+          ENABLED: true
+          FROM: forgejo@${mail_domain}
+          PROTOCOL: smtps
+          SMTP_ADDR: smtp.resend.com
+          SMTP_PORT: 465
+          USER: resend
         oauth2_client:
           ENABLE_AUTO_REGISTRATION: true
         openid:
@@ -74,13 +86,14 @@ spec:
         server:
           # The chart still creates an SSH Service, which has no listener.
           DISABLE_SSH: true
-          DOMAIN: forgejo.${cluster_name}.excloo.dev
+          DOMAIN: git.${public_domain}
           LFS_START_SERVER: true
-          ROOT_URL: https://forgejo.${cluster_name}.excloo.dev/
+          ROOT_URL: https://git.${public_domain}/
           START_SSH_SERVER: false
         service:
           # Blocks password sign-ups but not Excloo ID's.
           ALLOW_ONLY_EXTERNAL_REGISTRATION: true
+          ENABLE_NOTIFY_MAIL: true
           REQUIRE_SIGNIN_VIEW: true
         session:
           # Keep sign-ins across restarts.

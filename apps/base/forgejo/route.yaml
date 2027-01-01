@@ -6,7 +6,7 @@ metadata:
     gethomepage.dev/description: Git Hosting & Issues
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Applications
-    gethomepage.dev/href: https://forgejo.${cluster_name}.excloo.dev
+    gethomepage.dev/href: https://git.${public_domain}
     gethomepage.dev/icon: sh-forgejo
     gethomepage.dev/name: Forgejo
     monitoring.excloo.dev/enabled: "true"
@@ -16,7 +16,7 @@ metadata:
     app.kubernetes.io/name: forgejo
 spec:
   hostnames:
-    - forgejo.${cluster_name}.excloo.dev
+    - git.${public_domain}
   parentRefs:
     - name: private
       namespace: networking
@@ -24,3 +24,20 @@ spec:
     - backendRefs:
         - name: forgejo-http
           port: 3000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: forgejo-alias
+spec:
+  hostnames:
+    - forgejo.${cluster_name}.excloo.dev
+  parentRefs:
+    - name: private
+      namespace: networking
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            hostname: git.${public_domain}
+            statusCode: 302

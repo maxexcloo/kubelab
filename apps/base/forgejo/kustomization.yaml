@@ -8,6 +8,8 @@ resources:
   - namespace.yaml
   - network-policy.yaml
   - pocket-id.yaml
+  - private-dns.yaml
+  - resend.yaml
   - route.yaml
   - storage.yaml
   - vm-service-scrape.yaml

@@ -186,7 +186,7 @@
           {
             "Forgejo": {
               "description": "Git Hosting & Issues • syd/saturn",
-              "href": "https://forgejo.syd.excloo.dev",
+              "href": "https://git.excloo.com",
               "icon": "sh-forgejo",
               "weight": 0
             }
@@ -816,7 +816,7 @@
           {
             "Forgejo": {
               "description": "Git Hosting & Issues",
-              "href": "https://forgejo.syd.excloo.dev",
+              "href": "https://git.excloo.com",
               "icon": "sh-forgejo",
               "weight": 0
             }
@@ -1527,7 +1527,7 @@
           {
             "Forgejo": {
               "description": "Git Hosting & Issues",
-              "href": "https://forgejo.syd.excloo.dev",
+              "href": "https://git.excloo.com",
               "icon": "sh-forgejo",
               "weight": 0
             }

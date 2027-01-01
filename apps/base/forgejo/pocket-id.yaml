@@ -5,10 +5,10 @@ metadata:
 spec:
   client:
     callbackURLs:
-      - https://forgejo.${cluster_name}.excloo.dev/user/oauth2/Excloo-ID/callback
+      - https://git.${public_domain}/user/oauth2/Excloo-ID/callback
     icon: sh-forgejo
     id: forgejo
-    launchURL: https://forgejo.${cluster_name}.excloo.dev
+    launchURL: https://git.${public_domain}
     name: Forgejo
     notes: Git Hosting & Issues
   item: "App: Forgejo"
