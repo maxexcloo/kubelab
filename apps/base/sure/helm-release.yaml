@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: sure
         namespace: flux-system
-      version: 0.7.7
+      version: 0.7.8
   values:
     cnpg:
       enabled: false
