@@ -46,32 +46,6 @@ spec:
               requests:
                 cpu: 20m
                 memory: 128Mi
-          microbenchmark:
-            command:
-              - python3
-              - /etc/bench/bench.py
-            env:
-              PORT: "8790"
-              SUITE: microbenchmark
-            image:
-              repository: ghcr.io/maxexcloo/microbenchmark
-              # Upstream publishes no version tags; Renovate follows latest by digest.
-              tag: latest@sha256:929ee21dcfeb4485aa588480e32155c9bb4ae54c69c9dd102e01503126a74f96
-            probes:
-              liveness: &microbenchmarkHealth
-                enabled: true
-                path: /healthz
-                port: 8790
-                type: HTTP
-                spec:
-                  timeoutSeconds: 5
-              readiness: *microbenchmarkHealth
-            resources:
-              limits:
-                memory: 4Gi
-              requests:
-                cpu: 50m
-                memory: 128Mi
           qualitybench:
             command:
               - python3
@@ -96,7 +70,7 @@ spec:
               readiness: *qualitybenchHealth
             resources:
               limits:
-                memory: 4Gi
+                memory: 8Gi
               requests:
                 cpu: 50m
                 memory: 256Mi
@@ -192,7 +166,6 @@ spec:
             betterbench: &bench
               - path: /etc/bench
                 readOnly: true
-            microbenchmark: *bench
             qualitybench: *bench
       configuration:
         identifier: config
@@ -286,8 +259,6 @@ spec:
         ports:
           betterbench:
             port: 8788
-          microbenchmark:
-            port: 8790
           qualitybench:
             port: 8789
       main:
@@ -312,7 +283,6 @@ spec:
       # Isolated benchmark runners in the studio-benchmarks pod.
       benchmarks:
         betterbench: http://studio-benchmarks.studio.svc.cluster.local:8788
-        microbenchmark: http://studio-benchmarks.studio.svc.cluster.local:8790
         qualitybench: http://studio-benchmarks.studio.svc.cluster.local:8789
       data-dir: /data
       plugins:
