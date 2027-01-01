@@ -1,4 +1,4 @@
-# Creates Orca's account and the organisation that owns the repositories. Only Forgejo can issue
+# Creates Orca's account and the organisations that own the repositories and GitHub mirrors. Only Forgejo can issue
 # its API tokens, so mint Orca's here and publish it to 1Password; rename the token to rotate it.
 # Two-factor sign-in on forgejo-admin would block this.
 apiVersion: opentofu.m.upbound.io/v1beta1
@@ -19,6 +19,13 @@ spec:
       resource "forgejo_organization" "main" {
         full_name  = "Excloo"
         name       = "excloo"
+        visibility = "private"
+      }
+
+      # Pull mirrors of GitHub repositories, for code only.
+      resource "forgejo_organization" "mirrors" {
+        full_name  = "Mirrors"
+        name       = "mirrors"
         visibility = "private"
       }
 
@@ -45,8 +52,21 @@ spec:
         }
       }
 
+      resource "forgejo_team" "orca_mirrors" {
+        includes_all_repositories = true
+        name                      = "orca"
+        organization_id           = forgejo_organization.mirrors.id
+        permission                = "read"
+        units_map                 = { "repo.code" = "read" }
+      }
+
       resource "forgejo_team_member" "orca" {
         team_id = forgejo_team.orca.id
+        user    = forgejo_user.orca.login
+      }
+
+      resource "forgejo_team_member" "orca_mirrors" {
+        team_id = forgejo_team.orca_mirrors.id
         user    = forgejo_user.orca.login
       }
 
