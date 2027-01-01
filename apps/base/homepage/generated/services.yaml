@@ -184,6 +184,14 @@
             }
           },
           {
+            "Forgejo": {
+              "description": "Git Hosting & Issues • syd/saturn",
+              "href": "https://git.excloo.com",
+              "icon": "sh-forgejo",
+              "weight": 0
+            }
+          },
+          {
             "Karakeep": {
               "description": "Bookmark Manager • syd/saturn",
               "href": "https://links.excloo.com",
@@ -802,6 +810,14 @@
               "description": "Home Assistant Wall Dashboard",
               "href": "https://dashboard-tablet.syd.excloo.dev",
               "icon": "sh-home-assistant",
+              "weight": 0
+            }
+          },
+          {
+            "Forgejo": {
+              "description": "Git Hosting & Issues",
+              "href": "https://git.excloo.com",
+              "icon": "sh-forgejo",
               "weight": 0
             }
           },
@@ -1505,6 +1521,14 @@
               "description": "Home Assistant Wall Dashboard",
               "href": "https://dashboard-tablet.syd.excloo.dev",
               "icon": "sh-home-assistant",
+              "weight": 0
+            }
+          },
+          {
+            "Forgejo": {
+              "description": "Git Hosting & Issues",
+              "href": "https://git.excloo.com",
+              "icon": "sh-forgejo",
               "weight": 0
             }
           },

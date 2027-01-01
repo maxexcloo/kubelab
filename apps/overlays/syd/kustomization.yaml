@@ -11,6 +11,7 @@ resources:
   - ../../base/bookorbit
   - ../../base/cliproxyapi
   - ../../base/dashboard-tablet
+  - ../../base/forgejo
   - ../../base/homepage
   - ../../base/hubble
   - ../../base/immich
@@ -37,6 +38,7 @@ resources:
   - ../../base/trcc
   - ../../base/unifi-network-mcp
   - ../../sources/bifrost.yaml
+  - ../../sources/forgejo.yaml
   - ../../sources/immich.yaml
   - ../../sources/librechat.yaml
   - ../../sources/pocket-id.yaml

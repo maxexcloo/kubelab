@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: forgejo
+resources:
+  - external-secrets.yaml
+  - helm-release.yaml
+  - namespace.yaml
+  - network-policy.yaml
+  - orca.yaml
+  - pocket-id.yaml
+  - private-dns.yaml
+  - resend.yaml
+  - route.yaml
+  - storage.yaml
+  - vm-service-scrape.yaml
+components:
+  - ../../../platform/backups/credentials
+  - ../../../platform/databases/postgres-minimal
+  - ../../components/default-deny

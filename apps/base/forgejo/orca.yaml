@@ -1,0 +1,89 @@
+# Creates Orca's account and the organisation that owns the repositories. Only Forgejo can issue
+# its API tokens, so mint Orca's here and publish it to 1Password; rename the token to rotate it.
+# Two-factor sign-in on forgejo-admin would block this.
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: Workspace
+metadata:
+  name: orca
+  annotations:
+    # Workspaces of every namespace keep their state together, so the name carries the namespace.
+    crossplane.io/external-name: forgejo.orca
+spec:
+  managementPolicies: ["*"]
+  forProvider:
+    # A new provider version would otherwise conflict with the saved lock file.
+    initArgs: [-upgrade]
+    source: Inline
+    module: |
+      # Forgejo refuses to delete an organisation that still owns repositories.
+      resource "forgejo_organization" "main" {
+        full_name  = "Excloo"
+        name       = "excloo"
+        visibility = "private"
+      }
+
+      resource "forgejo_user" "orca" {
+        email                = "orca@${mail_domain}"
+        full_name            = "Orca"
+        login                = "orca"
+        must_change_password = false
+        password             = file("orca-password")
+        send_notify          = false
+      }
+
+      # Write access can't delete repositories or change their settings.
+      resource "forgejo_team" "orca" {
+        includes_all_repositories = true
+        name                      = "orca"
+        organization_id           = forgejo_organization.main.id
+        units_map = {
+          "repo.code"     = "write"
+          "repo.issues"   = "write"
+          "repo.pulls"    = "write"
+          "repo.releases" = "write"
+        }
+      }
+
+      resource "forgejo_team_member" "orca" {
+        team_id = forgejo_team.orca.id
+        user    = forgejo_user.orca.login
+      }
+
+      resource "forgejo_personal_access_token" "orca" {
+        name   = "orca"
+        scopes = ["read:user", "write:issue", "write:repository"]
+        user   = forgejo_user.orca.login
+      }
+
+      output "orca-api-token" {
+        sensitive = true
+        value     = forgejo_personal_access_token.orca.token
+      }
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: forgejo
+  writeConnectionSecretToRef:
+    name: orca-api-token
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: orca-api-token
+spec:
+  data:
+    - match:
+        secretKey: orca-api-token
+        remoteRef:
+          property: orca-api-token
+          remoteKey: "App: Forgejo"
+      metadata:
+        apiVersion: kubernetes.external-secrets.io/v1alpha1
+        kind: PushSecretMetadata
+        spec:
+          tags: [Kubelab]
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: onepassword
+  selector:
+    secret:
+      name: orca-api-token

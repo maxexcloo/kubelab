@@ -1,0 +1,14 @@
+apiVersion: automation.excloo.dev/v1alpha1
+kind: PocketIDClient
+metadata:
+  name: forgejo
+spec:
+  client:
+    callbackURLs:
+      - https://git.${public_domain}/user/oauth2/Excloo-ID/callback
+    icon: sh-forgejo
+    id: forgejo
+    launchURL: https://git.${public_domain}
+    name: Forgejo
+    notes: Git Hosting & Issues
+  item: "App: Forgejo"
