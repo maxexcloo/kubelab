@@ -13,17 +13,17 @@ spec:
                 valueFrom:
                   secretKeyRef:
                     key: HA_ACCESS_TOKEN
-                    name: home-dashboard-home-assistant
+                    name: dashboard-tablet-home-assistant
               HA_URL:
                 valueFrom:
                   secretKeyRef:
                     key: HA_URL
-                    name: home-dashboard-home-assistant
+                    name: dashboard-tablet-home-assistant
               IMMICH_API_KEY:
                 valueFrom:
                   secretKeyRef:
                     key: IMMICH_API_KEY
-                    name: home-dashboard-immich
+                    name: dashboard-tablet-immich
               IMMICH_URL: http://immich-server.immich.svc.cluster.local:2283
               TZ: ${time_zone}
             image:
@@ -42,7 +42,7 @@ spec:
                 memory: 32Mi
     persistence:
       configuration:
-        name: home-dashboard
+        name: dashboard-tablet
         type: secret
         advancedMounts:
           main:
@@ -56,13 +56,13 @@ spec:
           gethomepage.dev/description: Home Assistant Wall Dashboard
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: Applications
-          gethomepage.dev/href: https://home-dashboard.${cluster_name}.excloo.dev
+          gethomepage.dev/href: https://dashboard-tablet.${cluster_name}.excloo.dev
           gethomepage.dev/icon: sh-home-assistant
-          gethomepage.dev/name: Home Dashboard
+          gethomepage.dev/name: Dashboard Tablet
           monitoring.excloo.dev/enabled: "true"
           onepassword.excloo.dev/item: "App: Home Dashboard"
         hostnames:
-          - home-dashboard.${cluster_name}.excloo.dev
+          - dashboard-tablet.${cluster_name}.excloo.dev
         labels:
           app.kubernetes.io/name: "{{ .Release.Name }}"
         parentRefs:

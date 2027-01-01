@@ -176,9 +176,9 @@
             }
           },
           {
-            "Home Dashboard": {
+            "Dashboard Tablet": {
               "description": "Home Assistant Wall Dashboard • syd/saturn",
-              "href": "https://home-dashboard.syd.excloo.dev",
+              "href": "https://dashboard-tablet.syd.excloo.dev",
               "icon": "sh-home-assistant",
               "weight": 0
             }
@@ -798,9 +798,9 @@
             }
           },
           {
-            "Home Dashboard": {
+            "Dashboard Tablet": {
               "description": "Home Assistant Wall Dashboard",
-              "href": "https://home-dashboard.syd.excloo.dev",
+              "href": "https://dashboard-tablet.syd.excloo.dev",
               "icon": "sh-home-assistant",
               "weight": 0
             }
@@ -1501,9 +1501,9 @@
             }
           },
           {
-            "Home Dashboard": {
+            "Dashboard Tablet": {
               "description": "Home Assistant Wall Dashboard",
-              "href": "https://home-dashboard.syd.excloo.dev",
+              "href": "https://dashboard-tablet.syd.excloo.dev",
               "icon": "sh-home-assistant",
               "weight": 0
             }
