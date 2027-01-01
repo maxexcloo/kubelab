@@ -24,6 +24,12 @@ spec:
       username = file("username")
     }
   credentials:
+    - filename: orca-password
+      source: Secret
+      secretRef:
+        key: orca-password
+        name: forgejo-credentials
+        namespace: forgejo
     - filename: password
       source: Secret
       secretRef:

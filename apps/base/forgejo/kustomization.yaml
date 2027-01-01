@@ -2,11 +2,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: forgejo
 resources:
-  - api-token.yaml
   - external-secrets.yaml
   - helm-release.yaml
   - namespace.yaml
   - network-policy.yaml
+  - orca.yaml
   - pocket-id.yaml
   - private-dns.yaml
   - resend.yaml

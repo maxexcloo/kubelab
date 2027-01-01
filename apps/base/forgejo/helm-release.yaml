@@ -107,6 +107,7 @@ spec:
           autoDiscoverUrl: https://${identity_host}/.well-known/openid-configuration
           existingSecret: forgejo-credentials
           groupClaimName: groups
+          groupTeamMap: '{"administrators":{"excloo":["Owners"]}}'
           provider: openidConnect
           scopes: openid,email,groups,profile
     initContainers:

@@ -5,7 +5,7 @@ metadata:
 spec:
   ingress:
     - from:
-        # OpenTofu mints Orca's API token.
+        # OpenTofu manages Orca's account.
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: crossplane-system
