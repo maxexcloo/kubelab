@@ -36,6 +36,7 @@ spec:
         includes_all_repositories = true
         name                      = "orca"
         organization_id           = forgejo_organization.main.id
+        permission                = "write"
         units_map = {
           "repo.code"     = "write"
           "repo.issues"   = "write"
