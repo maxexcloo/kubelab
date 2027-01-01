@@ -12,7 +12,7 @@ spec:
               TZ: ${time_zone}
             image:
               repository: docker.io/eceasy/cli-proxy-api
-              tag: v8.1.41
+              tag: v8.1.42
             probes:
               liveness: &health
                 path: /healthz
