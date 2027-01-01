@@ -60,7 +60,7 @@ spec:
           gethomepage.dev/icon: sh-home-assistant
           gethomepage.dev/name: Dashboard Tablet
           monitoring.excloo.dev/enabled: "true"
-          onepassword.excloo.dev/item: "App: Home Dashboard"
+          onepassword.excloo.dev/item: "App: Dashboard Tablet"
         hostnames:
           - dashboard-tablet.${cluster_name}.excloo.dev
         labels:
