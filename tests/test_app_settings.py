@@ -93,7 +93,10 @@ class AppSettingsTests(unittest.TestCase):
                 chart = release["spec"].get("chart", {}).get("spec", {}).get("chart")
                 if chart == "sure":
                     workloads = {name: values[name] for name in ("web", "worker")}
-                elif release["spec"].get("chartRef", {}).get("name") == "pocket-id":
+                elif release["spec"].get("chartRef", {}).get("name") in (
+                    "forgejo",
+                    "pocket-id",
+                ):
                     workloads = {"pod": values}
                 else:
                     workloads = {"defaultPodOptions": values["defaultPodOptions"]}
