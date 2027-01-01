@@ -10,7 +10,7 @@ resources:
   - ../../base/bifrost
   - ../../base/bookorbit
   - ../../base/cliproxyapi
-  - ../../base/home-dashboard
+  - ../../base/dashboard-tablet
   - ../../base/homepage
   - ../../base/hubble
   - ../../base/immich

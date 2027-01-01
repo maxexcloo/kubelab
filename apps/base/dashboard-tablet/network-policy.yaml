@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: home-dashboard
+  name: dashboard-tablet
 spec:
   ingress:
     - from:
@@ -15,6 +15,6 @@ spec:
         - port: 8080
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: home-dashboard
+      app.kubernetes.io/name: dashboard-tablet
   policyTypes:
     - Ingress
