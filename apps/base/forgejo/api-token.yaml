@@ -1,0 +1,54 @@
+# Only Forgejo can issue its API tokens, so mint Orca's as the administrator and publish it to
+# 1Password. Rename the token to rotate it. Two-factor sign-in on forgejo-admin would block this.
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: Workspace
+metadata:
+  name: orca-api-token
+  annotations:
+    # Workspaces of every namespace keep their state together, so the name carries the namespace.
+    crossplane.io/external-name: forgejo.orca-api-token
+spec:
+  managementPolicies: ["*"]
+  forProvider:
+    # A new provider version would otherwise conflict with the saved lock file.
+    initArgs: [-upgrade]
+    source: Inline
+    module: |
+      resource "forgejo_personal_access_token" "orca" {
+        name   = "orca"
+        scopes = ["read:user", "write:issue", "write:repository"]
+        user   = file("username")
+      }
+
+      output "orca-api-token" {
+        sensitive = true
+        value     = forgejo_personal_access_token.orca.token
+      }
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: forgejo
+  writeConnectionSecretToRef:
+    name: orca-api-token
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: orca-api-token
+spec:
+  data:
+    - match:
+        secretKey: orca-api-token
+        remoteRef:
+          property: orca-api-token
+          remoteKey: "App: Forgejo"
+      metadata:
+        apiVersion: kubernetes.external-secrets.io/v1alpha1
+        kind: PushSecretMetadata
+        spec:
+          tags: [Kubelab]
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: onepassword
+  selector:
+    secret:
+      name: orca-api-token

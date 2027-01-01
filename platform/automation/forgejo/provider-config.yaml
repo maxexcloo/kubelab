@@ -1,0 +1,38 @@
+apiVersion: opentofu.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: forgejo
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        in_cluster_config = true
+        namespace         = "crossplane-system"
+        secret_suffix     = "forgejo"
+      }
+      required_providers {
+        forgejo = {
+          source  = "svalabs/forgejo"
+          # renovate: datasource=terraform-provider depName=svalabs/forgejo
+          version = "1.7.1"
+        }
+      }
+    }
+    provider "forgejo" {
+      host     = "http://forgejo-http.forgejo.svc.cluster.local:3000"
+      password = file("password")
+      username = file("username")
+    }
+  credentials:
+    - filename: password
+      source: Secret
+      secretRef:
+        key: password
+        name: forgejo-credentials
+        namespace: forgejo
+    - filename: username
+      source: Secret
+      secretRef:
+        key: username
+        name: forgejo-credentials
+        namespace: forgejo

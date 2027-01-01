@@ -131,6 +131,29 @@ class ModuleTests(unittest.TestCase):
             },
         )
 
+    def test_forgejo_token_for_orca_belongs_to_the_administrator(self):
+        workspace = next(
+            resource
+            for resource in repository_resources("apps/overlays/syd")
+            if resource["kind"] == "Workspace"
+            and resource["metadata"]["name"] == "orca-api-token"
+        )
+        self.plan_module(
+            workspace["spec"]["forProvider"]["module"],
+            "forgejo",
+            """
+            mock_provider "forgejo" {}
+            run "configured" {
+              command = plan
+              assert {
+                condition     = forgejo_personal_access_token.orca.user == "admin-user"
+                error_message = "The token must belong to the administrator."
+              }
+            }
+            """,
+            {"password": "password", "username": "admin-user"},
+        )
+
     def test_access_applications_choose_policies_from_paths(self):
         policies = {"bypass": "bypass", "excloo_id": "login", "gatus": "gatus"}
         self.plan(

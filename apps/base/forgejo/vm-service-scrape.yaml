@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: forgejo
+spec:
+  endpoints:
+    - port: http
+      bearerTokenSecret:
+        key: metrics-token
+        name: forgejo-credentials
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: http
+      app.kubernetes.io/name: forgejo
