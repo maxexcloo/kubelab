@@ -23,7 +23,7 @@ spec:
                   name: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/sirkirby/unifi-network-mcp
-              tag: 0.65.0
+              tag: 0.67.0
             # The server has no health endpoint.
             probes:
               liveness: &health
